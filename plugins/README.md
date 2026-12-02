@@ -37,3 +37,5 @@ It basically selects a subdirectory (which would be a plugin), so that the insta
 `plugin-auto-gamemode` → `deeadly137/autogamemode` → Game mode on while a game window is open, opaque windows
 
 `plugins/better-lyrics` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/betterlyrics` → Better Lyrics desktop lyrics
+
+`plugins/astra-strike` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/astra` → Astra Strike, a quick-toggle arcade game (Rust engine built locally)
