@@ -43,6 +43,8 @@ MiDnight Shell's features, one plugin per feature area. They replace the old `Mi
 
 `plugin-notes` → `deeadly137/notes` → Notes tab in the dashboard (based on ItsXyzzy's Caelestia-Notes-Dashboard)
 
+`plugin-equalizer` → `deeadly137/equalizer` → EasyEffects equalizer tab in the dashboard (based on DevMagician543's caelestia-equalizer)
+
 `plugins/better-lyrics` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/betterlyrics` → Better Lyrics desktop lyrics
 
 `plugins/astra-strike` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/astra` → Astra Strike, a quick-toggle arcade game (Rust engine built locally)

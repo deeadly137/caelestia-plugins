@@ -1,0 +1,37 @@
+{
+    "name": "equalizer",
+    "displayName": "Equalizer",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "equalizer",
+    "description": "An EasyEffects output equalizer in the dashboard: animated band sliders, a gain curve, nine presets and an on/off switch. Needs EasyEffects 8.3+ with an Equalizer effect.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-equalizer",
+    "permissions": [
+        "processes",
+        "audio"
+    ],
+    "tags": [
+        "dashboard",
+        "audio",
+        "equalizer",
+        "easyeffects"
+    ],
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "Equalizer.qml"
+        },
+        {
+            "type": "dashboard-tab",
+            "source": "EqualizerTab.qml",
+            "properties": {
+                "name": "equalizer",
+                "label": "Equalizer",
+                "icon": "equalizer",
+                "order": 70
+            }
+        }
+    ]
+}
