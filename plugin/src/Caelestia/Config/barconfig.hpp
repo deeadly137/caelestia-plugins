@@ -132,10 +132,6 @@ class BarConfig : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, persistent, true)
     CONFIG_PROPERTY(bool, showOnHover, true)
     CONFIG_PROPERTY(int, dragThreshold, 20)
-    // "left", "right", "top" or "bottom". The shell itself renders all four; the value names the
-    // screen edge and defaults to the left edge. A plugin can override the effective position
-    // through the `bar.position` hook without writing the shell config.
-    CONFIG_PROPERTY(QString, position, u"left"_s)
     CONFIG_SUBOBJECT(BarScrollActions, scrollActions)
     CONFIG_SUBOBJECT(BarPopouts, popouts)
     CONFIG_SUBOBJECT(BarWorkspaces, workspaces)

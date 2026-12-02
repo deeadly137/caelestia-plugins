@@ -13,8 +13,9 @@ PageBase {
     title: Tr.tr("Taskbar")
     isSubPage: true
 
-    // Bar sides. The shell draws the bar on any edge (`bar.position`); a plugin can still override
-    // the effective edge through the `bar.position` hook.
+    // Bar sides. The shell can draw the bar on any edge, but which edge is in use is decided by a
+    // plugin through the `bar.position` hook, so the row below only appears while one offers
+    // `bar.setPosition`.
     readonly property list<MenuItem> sideItems: [
         MenuItem {
             icon: "west"
@@ -44,32 +45,29 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Position. Stock dropdown (same widget as Language & region → Clock format). It writes the
-        // shell's own `bar.position`; a plugin that registers `bar.setPosition` takes the choice
-        // over instead. Always shown, so the edge in use is never a hidden setting. Kept first on
-        // the page because it changes the whole layout.
+        // Position. Stock dropdown (same widget as Language & region → Clock format): the value
+        // comes from the hook, the choice goes back through it, so the plugin keeps owning the
+        // setting. Kept first on the page because it changes the whole layout.
         SectionHeader {
+            visible: Hooks.hasFunction("bar.setPosition")
             first: true
             text: Tr.tr("Position")
         }
 
         SelectRow {
+            visible: Hooks.hasFunction("bar.setPosition")
             first: true
             last: true
             label: Tr.tr("Bar position")
             subtext: Tr.tr("Screen edge the taskbar sits on")
             menuItems: root.sideItems
-            active: root.sideItems.find(item => item.value === Hooks.value("bar.position", Config.bar.position)) ?? root.sideItems[0]
-            onSelected: item => {
-                if (Hooks.hasFunction("bar.setPosition"))
-                    Hooks.call("bar.setPosition", [item.value]);
-                else
-                    GlobalConfig.bar.position = item.value;
-            }
+            active: root.sideItems.find(item => item.value === Hooks.value("bar.position", GlobalConfig.bar.position)) ?? root.sideItems[0]
+            onSelected: item => Hooks.call("bar.setPosition", [item.value])
         }
 
         // Behaviour
         SectionHeader {
+            first: !Hooks.hasFunction("bar.setPosition")
             text: Tr.tr("Behaviour")
         }
 

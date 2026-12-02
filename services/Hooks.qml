@@ -224,8 +224,11 @@ Singleton {
     // Thin wrappers for the hook points the shell itself exposes, so call sites stay short and the
     // fallback to the configured value is handled in one place.
 
-    // `bar.position`: the effective screen edge. Falls back to the per-screen configured value.
+    // `bar.position`: the screen edge the bar sits on. The shell can draw it on any edge but, like
+    // upstream, has no setting for it: it is the left edge unless a plugin sets this hook. `config`
+    // is kept so callers bound to a screen's Config re-evaluate with it.
     function barPosition(config: var): string {
-        return value("bar.position", config ? config.bar.position : GlobalConfig.bar.position);
+        void config;
+        return value("bar.position", "left");
     }
 }

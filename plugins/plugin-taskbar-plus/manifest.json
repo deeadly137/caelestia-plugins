@@ -2,10 +2,10 @@
     "name": "taskbarplus",
     "displayName": "Taskbar+",
     "author": "deeadly137",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "api": 1,
     "icon": "dock_to_bottom",
-    "description": "Notification and peripheral battery status icons for the bar.",
+    "description": "Put the bar on any screen edge (left, right, top or bottom) from Nexus, plus notification and peripheral battery status icons.",
     "tags": [
         "midnight",
         "taskbar",
@@ -16,6 +16,7 @@
         {
             "id": "deeadly137/dimessentials",
             "keys": [
+                "barPosition",
                 "showNotifications",
                 "showPeripheralBattery",
                 "peripheralBatteryExcluded"
@@ -23,6 +24,10 @@
         }
     ],
     "entryPoints": [
+        {
+            "type": "custom",
+            "source": "TaskbarPlus.qml"
+        },
         {
             "type": "status-icon",
             "source": "NotificationsIcon.qml",

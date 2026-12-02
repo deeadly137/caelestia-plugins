@@ -26,10 +26,12 @@ Item {
     readonly property var bar: screen ? ShellState.componentsFor(screen)?.bar : null
     readonly property real barExclusiveZone: bar?.exclusiveZone ?? (Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness))
 
-    readonly property real floorOffset: Config.bar.position === "bottom" ? barExclusiveZone : 0
-    readonly property real ceilingOffset: Config.bar.position === "top" ? barExclusiveZone : 0
-    readonly property real leftOffset: Config.bar.position === "left" ? barExclusiveZone : 0
-    readonly property real rightOffset: Config.bar.position === "right" ? barExclusiveZone : 0
+    // The bar edge comes from the hook a plugin such as Taskbar+ sets; the shell itself is left only.
+    readonly property string barEdge: Hooks.barPosition(Config)
+    readonly property real floorOffset: barEdge === "bottom" ? barExclusiveZone : 0
+    readonly property real ceilingOffset: barEdge === "top" ? barExclusiveZone : 0
+    readonly property real leftOffset: barEdge === "left" ? barExclusiveZone : 0
+    readonly property real rightOffset: barEdge === "right" ? barExclusiveZone : 0
 
     readonly property var monitor: screen ? Hypr.monitorFor(screen) : null
     readonly property bool shouldBeVisible: !autoHide || (monitor?.activeWorkspace?.toplevels?.values.every(toplevel => toplevel.lastIpcObject?.floating) ?? true)
