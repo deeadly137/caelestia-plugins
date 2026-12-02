@@ -1,0 +1,34 @@
+{
+    "name": "notes",
+    "displayName": "Notes",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "edit_note",
+    "description": "A notes tab in the dashboard with a markdown preview. Notes save as you type and never get overwritten if the file cannot be read.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-notes",
+    "permissions": [
+        "files"
+    ],
+    "tags": [
+        "dashboard",
+        "notes"
+    ],
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "Notes.qml"
+        },
+        {
+            "type": "dashboard-tab",
+            "source": "NotesTab.qml",
+            "properties": {
+                "name": "notes",
+                "label": "Notes",
+                "icon": "edit_note",
+                "order": 60
+            }
+        }
+    ]
+}
