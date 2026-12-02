@@ -120,6 +120,10 @@ public:
 
     Q_INVOKABLE bool isManaged(const QString& pluginId) const;
 
+    // Why a manifest fetched by the plugin browser cannot be installed here (bad id, newer plugin
+    // API, unmet `requires`), or an empty string. Same rules as discovery uses.
+    Q_INVOKABLE static QString compatibilityError(const QVariantMap& manifest);
+
 signals:
     void pluginsChanged();
     void loadedPluginsChanged();

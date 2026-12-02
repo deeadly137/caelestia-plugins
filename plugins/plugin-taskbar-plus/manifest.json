@@ -6,6 +6,8 @@
     "api": 1,
     "icon": "dock_to_bottom",
     "description": "Put the bar on any screen edge (left, right, top or bottom) from Nexus, plus notification and peripheral battery status icons.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-taskbar-plus",
     "tags": [
         "midnight",
         "taskbar",

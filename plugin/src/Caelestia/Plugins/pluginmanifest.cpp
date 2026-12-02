@@ -72,6 +72,41 @@ bool satisfiesRequirement(const QString& requirement, const QVersionNumber& shel
     return cmp >= 0;
 }
 
+int parseApi(const QVariant& value) {
+    // Only a number or a numeric string counts; anything else is a typo and is treated as unset,
+    // since rejecting a manifest for that would be worse.
+    bool ok = false;
+    const int api = value.toString().toInt(&ok);
+    return ok ? api : kPluginApiVersion;
+}
+
+// Both halves of the id become module URI segments, so they inherit QML's constraint on them:
+// anything else would be a parse error at the author's import, not at registration.
+QString idProblem(const QString& name, const QString& author) {
+    if (name.isEmpty())
+        return QStringLiteral("Manifest is missing 'name'");
+    if (!PluginModule::isValidUriSegment(name))
+        return QStringLiteral(
+            "Plugin name '%1' may only contain letters, digits or '_', and may not start with a digit")
+            .arg(name);
+    if (!PluginModule::isValidUriSegment(author))
+        return QStringLiteral(
+            "Plugin author '%1' may only contain letters, digits or '_', and may not start with a digit")
+            .arg(author);
+    return {};
+}
+
+QString versionProblem(int api, const QString& requirement) {
+    if (api < 1)
+        return QStringLiteral("Plugin API %1 is not a valid version").arg(api);
+    if (api > kPluginApiVersion)
+        return QStringLiteral("Requires plugin API %1 (the shell provides %2)").arg(api).arg(kPluginApiVersion);
+    if (!satisfiesRequirement(requirement, parseVersion(QStringLiteral(CAELESTIA_VERSION))))
+        return QStringLiteral("Requires Caelestia %1 (current is %2)")
+            .arg(requirement, QStringLiteral(CAELESTIA_VERSION));
+    return {};
+}
+
 // Paths a plugin points at are relative to its directory. Absolute paths and `..` would let a
 // manifest load code from anywhere on the system, including another plugin or the shell itself.
 std::optional<QString> cleanPluginPath(
@@ -122,6 +157,10 @@ void PluginManifest::parse() {
     QString author;
     QString requirement;
     QStringList tags;
+    QString homepage;
+    QString repository;
+    QString license;
+    QStringList permissions;
     QList<SettingsMigration> settingsMigrations;
     QString migrationError;
     QString banner;
@@ -164,15 +203,21 @@ void PluginManifest::parse() {
 
         // Only read `api` when it is actually a number or a numeric string; anything else is a
         // typo, and rejecting a manifest for that would be worse than treating it as unset.
-        const auto apiValue = obj.value(QStringLiteral("api"));
-        if (apiValue.isDouble())
-            api = apiValue.toInt();
-        else if (apiValue.isString())
-            api = apiValue.toString().toInt();
+        if (obj.contains(QStringLiteral("api")))
+            api = parseApi(obj.value(QStringLiteral("api")).toVariant());
 
         icon = obj.value(QStringLiteral("icon")).toString();
         description = obj.value(QStringLiteral("description")).toString();
         requirement = obj.value(QStringLiteral("requires")).toString();
+
+        homepage = obj.value(QStringLiteral("homepage")).toString().trimmed();
+        repository = obj.value(QStringLiteral("repository")).toString().trimmed();
+        license = obj.value(QStringLiteral("license")).toString().trimmed();
+        for (const auto& value : obj.value(QStringLiteral("permissions")).toArray()) {
+            const auto permission = value.toString().trimmed().toLower();
+            if (!permission.isEmpty() && !permissions.contains(permission))
+                permissions.append(permission);
+        }
 
         for (const auto& value : obj.value(QStringLiteral("tags")).toArray()) {
             const auto tag = value.toString().trimmed();
@@ -269,32 +314,16 @@ void PluginManifest::parse() {
             }
         }
 
-        // Both halves of the id become module URI segments, so they inherit QML's constraint on
-        // them: anything else is a parse error at the author's import, not at registration.
-        if (name.isEmpty())
-            parseError = QStringLiteral("Manifest is missing 'name'");
-        else if (!PluginModule::isValidUriSegment(name))
-            parseError = QStringLiteral("Plugin name '%1' may only contain letters, digits or '_', and "
-                                        "may not start with a digit")
-                             .arg(name);
-        else if (!PluginModule::isValidUriSegment(author))
-            parseError = QStringLiteral("Plugin author '%1' may only contain letters, digits or '_', and "
-                                        "may not start with a digit")
-                             .arg(author);
+        if (const auto problem = idProblem(name, author); !problem.isEmpty())
+            parseError = problem;
         else if (!pathError.isEmpty())
             parseError = pathError;
         else if (!entryPointError.isEmpty())
             parseError = entryPointError;
         else if (!migrationError.isEmpty())
             parseError = migrationError;
-        else if (api < 1)
-            parseError = QStringLiteral("Plugin API %1 is not a valid version").arg(api);
-        else if (api > kPluginApiVersion)
-            parseError =
-                QStringLiteral("Requires plugin API %1 (the shell provides %2)").arg(api).arg(kPluginApiVersion);
-        else if (!satisfiesRequirement(requirement, parseVersion(QStringLiteral(CAELESTIA_VERSION))))
-            parseError = QStringLiteral("Requires Caelestia %1 (current is %2)")
-                             .arg(requirement, QStringLiteral(CAELESTIA_VERSION));
+        else
+            parseError = versionProblem(api, requirement);
     }
 
     // Set before the field assignments so anything reacting to those signals already observes
@@ -324,6 +353,13 @@ void PluginManifest::parse() {
     ASSIGN(m_author, author, authorChanged)
     ASSIGN(m_requires, requirement, requirementChanged)
     ASSIGN(m_tags, tags, tagsChanged)
+    if (m_homepage != homepage || m_repository != repository || m_license != license || m_permissions != permissions) {
+        m_homepage = homepage;
+        m_repository = repository;
+        m_license = license;
+        m_permissions = permissions;
+        emit linksChanged();
+    }
     if (m_banner != banner) {
         m_banner = banner;
         emit bannerChanged();
@@ -393,6 +429,32 @@ QString PluginManifest::requirement() const {
 
 QStringList PluginManifest::tags() const {
     return m_tags;
+}
+
+QString PluginManifest::homepage() const {
+    return m_homepage;
+}
+
+QString PluginManifest::repository() const {
+    return m_repository;
+}
+
+QString PluginManifest::license() const {
+    return m_license;
+}
+
+QStringList PluginManifest::permissions() const {
+    return m_permissions;
+}
+
+QString PluginManifest::compatibilityError(const QVariantMap& manifest) {
+    auto author = manifest.value(QStringLiteral("author")).toString();
+    if (author.isEmpty())
+        author = QStringLiteral("unknown");
+    const int api = manifest.contains(QStringLiteral("api")) ? parseApi(manifest.value(QStringLiteral("api")))
+                                                             : kPluginApiVersion;
+    const auto problem = idProblem(manifest.value(QStringLiteral("name")).toString(), author);
+    return problem.isEmpty() ? versionProblem(api, manifest.value(QStringLiteral("requires")).toString()) : problem;
 }
 
 QString PluginManifest::banner() const {

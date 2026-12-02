@@ -49,6 +49,14 @@ class PluginManifest : public QObject {
     Q_PROPERTY(QString author READ author NOTIFY authorChanged)
     Q_PROPERTY(QString requires READ requirement NOTIFY requirementChanged)
     Q_PROPERTY(QStringList tags READ tags NOTIFY tagsChanged)
+    // Links and licence shown in Nexus. `homepage` is the PR #1703 field; `repository` is where
+    // the source lives when it differs; `license` is an SPDX id such as GPL-3.0-only.
+    Q_PROPERTY(QString homepage READ homepage NOTIFY linksChanged)
+    Q_PROPERTY(QString repository READ repository NOTIFY linksChanged)
+    Q_PROPERTY(QString license READ license NOTIFY linksChanged)
+    // What the plugin says it uses ("network", "processes", ...). Informational only: plugins run
+    // with the shell's permissions; this is shown before install so the user knows what to expect.
+    Q_PROPERTY(QStringList permissions READ permissions NOTIFY linksChanged)
 
     // Optional card artwork. The raw values are relative to the manifest directory (or absolute
     // URLs); the Source variants resolve them for use in Image.source and are generation stamped.
@@ -106,6 +114,14 @@ public:
     [[nodiscard]] QString author() const;
     [[nodiscard]] QString requirement() const;
     [[nodiscard]] QStringList tags() const;
+    [[nodiscard]] QString homepage() const;
+    [[nodiscard]] QString repository() const;
+    [[nodiscard]] QString license() const;
+    [[nodiscard]] QStringList permissions() const;
+
+    // Why a manifest (as parsed JSON) cannot be installed on this shell, or an empty string. The
+    // same rules the parser applies, for the plugin browser to check before downloading anything.
+    [[nodiscard]] static QString compatibilityError(const QVariantMap& manifest);
     [[nodiscard]] QString banner() const;
     [[nodiscard]] QString logo() const;
     [[nodiscard]] QString bannerSource() const;
@@ -208,6 +224,7 @@ signals:
     void authorChanged();
     void requirementChanged();
     void tagsChanged();
+    void linksChanged();
     void bannerChanged();
     void logoChanged();
     void bannerSourceChanged();
@@ -254,6 +271,10 @@ private:
     QString m_author;
     QString m_requires;
     QStringList m_tags;
+    QString m_homepage;
+    QString m_repository;
+    QString m_license;
+    QStringList m_permissions;
     QString m_banner;
     QString m_logo;
 

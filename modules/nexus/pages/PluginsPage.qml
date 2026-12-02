@@ -34,7 +34,8 @@ PageBase {
     // Install all button; everything not in a collection is listed after them.
     readonly property var collectionSections: Array.from(PluginList.collections).map(collection => ({
                 collection: collection,
-                available: root.storePlugins.filter(plugin => collection.plugins.includes(plugin.listedId))
+                available: root.storePlugins.filter(plugin => collection.plugins.includes(plugin.listedId)),
+                installable: root.storePlugins.filter(plugin => collection.plugins.includes(plugin.listedId) && !plugin.compatibility && !plugin.metadataLoading)
             }))
     readonly property var otherStorePlugins: root.storePlugins.filter(plugin => !Array.from(PluginList.collections).some(collection => collection.plugins.includes(plugin.listedId)))
 
@@ -228,10 +229,10 @@ PageBase {
                                 return qsTr("Installing %1/%2").arg(Math.min(PluginList.installDone + 1, PluginList.installTotal)).arg(PluginList.installTotal);
                             if (section.modelData.available.length === 0)
                                 return qsTr("All installed");
-                            return qsTr("Install all (%1)").arg(section.modelData.available.length);
+                            return qsTr("Install all (%1)").arg(section.modelData.installable.length);
                         }
-                        disabled: Plugins.installing || PluginList.batchInstalling || section.modelData.available.length === 0
-                        onClicked: PluginList.installAll(section.modelData.available)
+                        disabled: Plugins.installing || PluginList.batchInstalling || section.modelData.installable.length === 0
+                        onClicked: PluginList.installAll(section.modelData.installable)
                     }
                 }
 
@@ -518,6 +519,19 @@ PageBase {
                 elide: Text.ElideRight
             }
 
+            // Checked before downloading: the same rules the shell would reject the plugin with
+            StyledText {
+                Layout.fillWidth: true
+                Layout.topMargin: Tokens.spacing.extraSmall
+                visible: !plugin.isInstalled && (plugin.modelData.compatibility ?? "").length > 0
+                text: qsTr("Cannot be installed: %1").arg(plugin.modelData.compatibility ?? "")
+                color: Colours.palette.m3error
+                font: Tokens.font.body.small
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                maximumLineCount: 3
+                elide: Text.ElideRight
+            }
+
             StyledText {
                 Layout.topMargin: Tokens.spacing.extraSmall
                 Layout.fillWidth: true
@@ -573,7 +587,7 @@ PageBase {
                         fillWidth: true
                         readonly property bool installingThis: Plugins.installingPlugin === plugin.modelData.id
                         text: installingThis ? qsTr("Cancel") : qsTr("Install")
-                        disabled: (Plugins.installing && !installingThis) || !(plugin.modelData.repo ?? "")
+                        disabled: (Plugins.installing && !installingThis) || !(plugin.modelData.repo ?? "") || (!installingThis && (plugin.modelData.compatibility ?? "").length > 0)
                         font: Tokens.font.body.builders.small.width(110).build()
                         onClicked: {
                             if (installingThis) {

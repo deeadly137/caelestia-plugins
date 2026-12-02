@@ -18,6 +18,21 @@ Singleton {
     // Named groups of index entries, e.g. every MiDnight port: [{id, name, description, icon,
     // plugins: [listed ids]}]. A plugin still has its own index entry; a collection only groups it.
     property var collections: []
+    // Readable names for the `permissions` values plugins commonly declare. Purely informational:
+    // a plugin runs with the shell's own permissions whatever it declares.
+    readonly property var permissionLabels: ({
+            network: qsTr("Connects to the internet"),
+            processes: qsTr("Runs programs and commands"),
+            files: qsTr("Reads or writes files outside its own data"),
+            clipboard: qsTr("Reads or writes the clipboard"),
+            hyprland: qsTr("Changes Hyprland settings or windows"),
+            audio: qsTr("Controls audio devices or volume"),
+            bluetooth: qsTr("Uses Bluetooth devices"),
+            privileged: qsTr("Asks for administrator rights (pkexec)")
+        })
+
+    // Newest `index.json` schema this shell understands.
+    readonly property int supportedSchema: 2
     property int _pending: 0
     property int _generation: 0
 
@@ -104,7 +119,10 @@ Singleton {
                 if (!payload || !Array.isArray(payload.plugins))
                     throw new Error(qsTr("Invalid plugin index"));
 
-                entries = payload.plugins.filter(plugin => plugin && typeof plugin.id === "string" && plugin.id.trim().length > 0 && typeof plugin.repo === "string" && plugin.repo.trim().length > 0).map(plugin => fallbackEntry(plugin));
+                if (Number(payload.schema ?? 2) > root.supportedSchema)
+                    throw new Error(qsTr("The plugin index needs a newer shell (schema %1)").arg(payload.schema));
+
+                entries = payload.plugins.map(plugin => root.normaliseEntry(plugin)).filter(plugin => plugin !== null).map(plugin => fallbackEntry(plugin));
             } catch (e) {
                 loading = false;
                 error = e.message || qsTr("Invalid plugin index");
@@ -157,6 +175,29 @@ Singleton {
                 })).filter(c => c.plugins.length > 0);
     }
 
+    // Index entries are `{id, repo, path}`. Entries written in PR #1703's listing-manifest shape
+    // (`author`, `name`, `repository`, ...) are accepted too, so a listing made for upstream works.
+    function permissionLabel(permission: string): string {
+        return root.permissionLabels[permission] ?? permission;
+    }
+
+    function normaliseEntry(plugin): var {
+        if (!plugin || typeof plugin !== "object")
+            return null;
+
+        let id = typeof plugin.id === "string" ? plugin.id.trim() : "";
+        if (!id && typeof plugin.author === "string" && typeof plugin.name === "string")
+            id = `${plugin.author}/${plugin.name}`;
+        const repo = String(plugin.repo ?? plugin.repository ?? "").trim();
+        if (!id || !repo)
+            return null;
+
+        return Object.assign({}, plugin, {
+            id: id,
+            repo: repo
+        });
+    }
+
     function fallbackEntry(plugin): var {
         const id = String(plugin.id).trim().toLowerCase();
         const slash = id.indexOf("/");
@@ -175,6 +216,10 @@ Singleton {
             banner: "",
             logo: "",
             image: "",
+            homepage: typeof plugin.homepage === "string" ? plugin.homepage : "",
+            license: "",
+            permissions: [],
+            compatibility: "",
             metadataLoading: true,
             metadataError: ""
         };
@@ -296,6 +341,17 @@ Singleton {
         if (Array.isArray(manifest.tags)) {
             entry.tags = manifest.tags.map(tag => String(tag).trim()).filter(tag => tag.length > 0);
         }
+
+        entry.homepage = String(manifest.homepage || entry.homepage || "");
+        entry.license = String(manifest.license || "");
+        entry.permissions = Array.isArray(manifest.permissions) ? manifest.permissions.map(p => String(p).trim().toLowerCase()).filter(p => p.length > 0) : [];
+
+        // The same rules discovery applies, checked before anything is downloaded. A repository
+        // that declares a different id than the index entry is refused too: the index, not the
+        // repository, decides what an entry installs.
+        entry.compatibility = Plugins.compatibilityError(manifest);
+        if (!entry.compatibility && actualId.length > 0 && actualId !== entry.listedId)
+            entry.compatibility = qsTr("The repository declares %1, but the index lists %2").arg(actualId).arg(entry.listedId);
 
         entry.banner = resolveAsset(manifestUrl, manifest.banner || manifest.image || "");
         entry.logo = resolveAsset(manifestUrl, manifest.logo || "");

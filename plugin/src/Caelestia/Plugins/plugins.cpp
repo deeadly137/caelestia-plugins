@@ -946,6 +946,10 @@ bool Plugins::isManagedDir(const QString& dir) const {
     return pathInside(dir, pluginDataDir()) || pathInside(dir, configDir() + QStringLiteral("plugins"));
 }
 
+QString Plugins::compatibilityError(const QVariantMap& manifest) {
+    return PluginManifest::compatibilityError(manifest);
+}
+
 bool Plugins::isManaged(const QString& pluginId) const {
     const auto* plugin = manifestForId(pluginId);
     return plugin && isManagedDir(plugin->dir());

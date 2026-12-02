@@ -6,6 +6,12 @@
     "api": 1,
     "icon": "view_sidebar",
     "description": "MiDnight's sidebar: an AI assistant tab (Ollama, OpenRouter, OpenClaw) and an Arch Linux news tab next to the notifications, with the utilities panel kept separate.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-better-sidebar",
+    "permissions": [
+        "network",
+        "processes"
+    ],
     "tags": [
         "midnight",
         "sidebar",

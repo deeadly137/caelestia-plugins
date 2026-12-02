@@ -6,6 +6,13 @@
     "api": 1,
     "icon": "apps",
     "description": "Launcher extras: clipboard history (>clipboard), emoji search (>emoji), a Hyprland keybind list (>keybinds), and a button on each app to hide it from the launcher.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-launcher-plus",
+    "permissions": [
+        "clipboard",
+        "processes",
+        "hyprland"
+    ],
     "tags": [
         "midnight",
         "launcher",

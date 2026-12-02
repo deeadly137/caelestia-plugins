@@ -5,6 +5,12 @@
     "version": "0.1.0",
     "icon": "dock",
     "description": "An application dock for the bar: pinned apps, running windows, live hover previews and a pin/open/end-task context menu.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-dock",
+    "permissions": [
+        "processes",
+        "hyprland"
+    ],
     "tags": [
         "bar",
         "dock",

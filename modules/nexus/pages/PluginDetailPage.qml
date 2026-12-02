@@ -348,6 +348,34 @@ PageBase {
         }
 
         InfoRow {
+            visible: (root.plugin?.license ?? "").length > 0
+            icon: "gavel"
+            label: Tr.tr("License")
+            value: root.plugin?.license ?? ""
+        }
+
+        InfoRow {
+            visible: (root.plugin?.homepage ?? "").length > 0
+            icon: "home"
+            label: Tr.tr("Homepage")
+            value: root.plugin?.homepage ?? ""
+        }
+
+        InfoRow {
+            visible: (root.plugin?.repository ?? "").length > 0
+            icon: "code"
+            label: Tr.tr("Repository")
+            value: root.plugin?.repository ?? ""
+        }
+
+        InfoRow {
+            visible: (root.plugin?.permissions ?? []).length > 0
+            icon: "shield"
+            label: Tr.tr("Declares it uses")
+            value: Array.from(root.plugin?.permissions ?? []).map(p => PluginList.permissionLabel(p)).join(", ")
+        }
+
+        InfoRow {
             last: !root.managed
             icon: "extension"
             label: Tr.tr("Entry points")

@@ -5,6 +5,11 @@
     "version": "0.1.0",
     "icon": "picture_in_picture_alt",
     "description": "Keeps Picture in Picture windows sized and parked in a screen quadrant, following the focused monitor, with a utilities card for pause and position.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-pipmanager",
+    "permissions": [
+        "hyprland"
+    ],
     "tags": [
         "midnight",
         "pip",

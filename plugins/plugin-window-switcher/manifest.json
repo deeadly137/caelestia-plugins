@@ -5,6 +5,11 @@
     "version": "0.2.0",
     "icon": "window",
     "description": "Search open Hyprland windows in the launcher and focus one, optionally limited to the active workspace.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-window-switcher",
+    "permissions": [
+        "hyprland"
+    ],
     "tags": [
         "launcher",
         "hyprland",

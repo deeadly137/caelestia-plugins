@@ -45,6 +45,22 @@ rejected rather than half-loaded. `settings` and `settingsUi` name files relativ
 directory; `icon`, `banner` and `logo` are resolved the same way. Paths may not escape the plugin
 directory.
 
+`homepage` (as in PR #1703), `repository` and `license` (an SPDX id such as `GPL-3.0-only`) are
+shown on the plugin's Nexus page. `permissions` lists what the plugin uses, from `network`,
+`processes`, `files`, `clipboard`, `hyprland`, `audio`, `bluetooth` and `privileged`; it is shown
+before install and on the plugin page. It is informational only: every plugin runs with the shell's
+own permissions, whatever it declares, so be honest in it.
+
+The plugin browser checks a fetched manifest with the same rules before downloading it (valid
+author/name, `api`, `requires`) and refuses an entry whose repository declares a different id than
+the index lists. Repositories must be `https://` (absolute local paths are allowed for
+development), and an installed plugin may not contain symbolic links that point outside its own
+directory. Removing a plugin that is itself a symlink (a linked working copy) only removes the link.
+
+The index (`plugins/index.json`, schema 2) lists `{id, repo, path}` entries; entries in PR #1703's
+listing-manifest shape (`author`, `name`, `repository`, ...) are accepted too. An optional
+`collections` list groups entries in Nexus.
+
 The plugin's QML files are registered as a module whose URI is the id with `/` replaced by `.`
 (`deeadly137/desktoppet` → `deeadly137.desktoppet`), one submodule per subdirectory that holds
 types. Files whose base name starts with an uppercase letter become types; everything else is

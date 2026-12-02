@@ -114,6 +114,8 @@ private slots:
     void cleanup();
 
     void manifestParsesMetadata();
+    void manifestParsesLinksAndPermissions();
+    void compatibilityErrorMatchesDiscovery();
     void manifestAcceptsImageAsBanner();
     void manifestRejectsMissingName();
     void manifestRejectsEscapingPaths();
@@ -273,6 +275,39 @@ void TestPlugins::manifestParsesMetadata() {
     QCOMPARE(manifest.banner(), QStringLiteral("banner.png"));
     QCOMPARE(manifest.entryPoints().size(), 1);
     QCOMPARE(manifest.entryPoints().first().type(), EntryPointType::DesktopWidget);
+}
+
+void TestPlugins::manifestParsesLinksAndPermissions() {
+    const auto dir = writePlugin(QStringLiteral("links"),
+        R"({"name":"links","author":"a","homepage":"https://example.com","repository":"https://github.com/a/links",
+            "license":"GPL-3.0-only","permissions":["Network","processes","network",""],
+            "entryPoints":[{"type":"custom","source":"S.qml"}]})");
+    const PluginManifest manifest(dir, dir + QStringLiteral("/manifest.json"));
+
+    QVERIFY2(manifest.valid(), qUtf8Printable(manifest.error()));
+    QCOMPARE(manifest.homepage(), QStringLiteral("https://example.com"));
+    QCOMPARE(manifest.repository(), QStringLiteral("https://github.com/a/links"));
+    QCOMPARE(manifest.license(), QStringLiteral("GPL-3.0-only"));
+    QCOMPARE(manifest.permissions(), (QStringList { QStringLiteral("network"), QStringLiteral("processes") }));
+}
+
+void TestPlugins::compatibilityErrorMatchesDiscovery() {
+    const auto ok = QVariantMap { { QStringLiteral("name"), QStringLiteral("good") }, { QStringLiteral("author"), QStringLiteral("someone") } };
+    QVERIFY(PluginManifest::compatibilityError(ok).isEmpty());
+
+    auto hyphen = ok;
+    hyphen.insert(QStringLiteral("author"), QStringLiteral("dim-ghub"));
+    QVERIFY(PluginManifest::compatibilityError(hyphen).contains(QStringLiteral("author 'dim-ghub'")));
+
+    auto newer = ok;
+    newer.insert(QStringLiteral("api"), kPluginApiVersion + 1);
+    QVERIFY(PluginManifest::compatibilityError(newer).contains(QStringLiteral("plugin API")));
+
+    auto future = ok;
+    future.insert(QStringLiteral("requires"), QStringLiteral(">99.0.0"));
+    QVERIFY(PluginManifest::compatibilityError(future).contains(QStringLiteral("Requires Caelestia")));
+
+    QVERIFY(PluginManifest::compatibilityError({}).contains(QStringLiteral("missing 'name'")));
 }
 
 void TestPlugins::manifestAcceptsImageAsBanner() {

@@ -4,6 +4,11 @@
     "version": "0.3.0",
     "icon": "widgets",
     "description": "Shape-based desktop widgets inspired by Nebula: clock, calendar, battery, images, and notes.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-nebula-widgets",
+    "permissions": [
+        "network"
+    ],
     "tags": [
         "desktop",
         "widget",
