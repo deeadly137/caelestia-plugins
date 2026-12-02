@@ -157,6 +157,10 @@ private slots:
     void installRejectsIdMismatch();
     void installRejectsMissingRepository();
     void installSucceedsForLocalRepository();
+    void installRejectsSymlinkedSubpath();
+    void installRejectsSymlinksLeavingThePlugin();
+    void installRejectsInsecureRepositoryUrls();
+    void removeOnlyUnlinksASymlinkedPlugin();
 
 private:
     [[nodiscard]] QString pluginsRoot() const { return m_root->path() + QStringLiteral("/plugins"); }
@@ -1244,6 +1248,116 @@ void TestPlugins::installSucceedsForLocalRepository() {
 
     QVERIFY(found);
     QVERIFY(!plugins.enabled().contains(QStringLiteral("author/plugin")));
+}
+
+namespace {
+
+void commitAll(const QString& dir) {
+    QProcess::execute(QStringLiteral("git"), { QStringLiteral("-C"), dir, QStringLiteral("add"), QStringLiteral("-A") });
+    QProcess::execute(QStringLiteral("git"),
+        { QStringLiteral("-C"), dir, QStringLiteral("-c"), QStringLiteral("user.email=test@example.com"),
+            QStringLiteral("-c"), QStringLiteral("user.name=test"), QStringLiteral("commit"), QStringLiteral("-q"),
+            QStringLiteral("-m"), QStringLiteral("more") });
+}
+
+} // namespace
+
+void TestPlugins::installRejectsSymlinkedSubpath() {
+    if (QStandardPaths::findExecutable(QStringLiteral("git")).isEmpty())
+        QSKIP("git is not installed");
+
+    // A directory outside the repository that a malicious index entry points the install at
+    const auto victim = m_root->path() + QStringLiteral("/victim");
+    QDir().mkpath(victim);
+    writeFile(victim + QStringLiteral("/manifest.json"), R"({"name":"plugin","author":"author","version":"1.0.0"})");
+    writeFile(victim + QStringLiteral("/secret.txt"), "keep me");
+
+    const auto repo = makeRepo(QStringLiteral("symlinked-subpath"), QStringLiteral("author"), QStringLiteral("unused"));
+    QDir().mkpath(repo + QStringLiteral("/plugins"));
+    QVERIFY(QFile::link(victim, repo + QStringLiteral("/plugins/link")));
+    commitAll(repo);
+
+    Plugins plugins;
+    plugins.componentComplete();
+
+    QSignalSpy spy(&plugins, &Plugins::installFinished);
+    plugins.installPlugin(repo, QStringLiteral("plugins/link"), QStringLiteral("author/plugin"));
+
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 20000);
+    QVERIFY(!spy.first().at(1).toBool());
+    QVERIFY2(spy.first().at(2).toString().contains(QStringLiteral("symbolic link")),
+        qUtf8Printable(spy.first().at(2).toString()));
+    QVERIFY(!QFileInfo::exists(dataDir() + QStringLiteral("/author-plugin")));
+    QVERIFY(QFile::exists(victim + QStringLiteral("/secret.txt")));
+}
+
+void TestPlugins::installRejectsSymlinksLeavingThePlugin() {
+    if (QStandardPaths::findExecutable(QStringLiteral("git")).isEmpty())
+        QSKIP("git is not installed");
+
+    const auto outside = m_root->path() + QStringLiteral("/outside.qml");
+    writeFile(outside, "import QtQuick\nItem {}\n");
+
+    // A link to a sibling inside the plugin is fine
+    const auto okRepo = makeRepo(QStringLiteral("inner-link"), QStringLiteral("author"), QStringLiteral("inner"));
+    writeFile(okRepo + QStringLiteral("/Real.qml"), "import QtQuick\nItem {}\n");
+    QVERIFY(QFile::link(QStringLiteral("Real.qml"), okRepo + QStringLiteral("/Alias.qml")));
+    commitAll(okRepo);
+
+    // A link that leaves the plugin is not
+    const auto badRepo = makeRepo(QStringLiteral("outer-link"), QStringLiteral("author"), QStringLiteral("outer"));
+    QVERIFY(QFile::link(outside, badRepo + QStringLiteral("/Entry.qml")));
+    commitAll(badRepo);
+
+    Plugins plugins;
+    plugins.componentComplete();
+    QSignalSpy spy(&plugins, &Plugins::installFinished);
+
+    plugins.installPlugin(okRepo, {}, QStringLiteral("author/inner"));
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 20000);
+    QVERIFY2(spy.at(0).at(1).toBool(), qUtf8Printable(spy.at(0).at(2).toString()));
+
+    plugins.installPlugin(badRepo, {}, QStringLiteral("author/outer"));
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 2, 20000);
+    QVERIFY(!spy.at(1).at(1).toBool());
+    QVERIFY2(spy.at(1).at(2).toString().contains(QStringLiteral("Entry.qml")), qUtf8Printable(spy.at(1).at(2).toString()));
+    QVERIFY(!QFileInfo::exists(dataDir() + QStringLiteral("/author-outer")));
+}
+
+void TestPlugins::installRejectsInsecureRepositoryUrls() {
+    Plugins plugins;
+    plugins.componentComplete();
+    QSignalSpy spy(&plugins, &Plugins::installFinished);
+
+    for (const auto& repo : { QStringLiteral("http://example.com/plugin.git"), QStringLiteral("git://example.com/plugin.git"),
+             QStringLiteral("ssh://git@example.com/plugin.git"), QStringLiteral("git@github.com:author/plugin.git"),
+             QStringLiteral("ext::sh -c touch% /tmp/pwned") }) {
+        spy.clear();
+        plugins.installPlugin(repo, {}, QStringLiteral("author/plugin"));
+        QCOMPARE(spy.count(), 1);
+        QVERIFY2(!spy.first().at(1).toBool(), qUtf8Printable(repo));
+        QVERIFY(!plugins.installing());
+    }
+}
+
+void TestPlugins::removeOnlyUnlinksASymlinkedPlugin() {
+    // A developer links a working copy into the managed directory; removing it from Nexus must not
+    // delete the working copy.
+    const auto source = m_root->path() + QStringLiteral("/workcopy");
+    QDir().mkpath(source);
+    writeFile(source + QStringLiteral("/manifest.json"),
+        R"({"name":"linked","author":"author","version":"1.0.0","entryPoints":[{"type":"custom","source":"S.qml"}]})");
+    writeFile(source + QStringLiteral("/S.qml"), "import QtQuick\nQtObject {}\n");
+    QVERIFY(QFile::link(source, dataDir() + QStringLiteral("/author-linked")));
+
+    Plugins plugins;
+    plugins.componentComplete();
+
+    QVERIFY2(plugins.removePlugin(QStringLiteral("author/linked")), qUtf8Printable(plugins.removeError()));
+    QVERIFY(!QFileInfo(dataDir() + QStringLiteral("/author-linked")).isSymLink());
+    QVERIFY(!QFileInfo::exists(dataDir() + QStringLiteral("/author-linked")));
+    QVERIFY(QFile::exists(source + QStringLiteral("/manifest.json")));
+    QVERIFY(QFile::exists(source + QStringLiteral("/S.qml")));
 }
 
 QTEST_GUILESS_MAIN(TestPlugins)

@@ -4,6 +4,7 @@
 
 #include <qcoreapplication.h>
 #include <qdir.h>
+#include <qdiriterator.h>
 #include <qelapsedtimer.h>
 #include <qfile.h>
 #include <qfileinfo.h>
@@ -92,6 +93,35 @@ bool pathInside(const QString& path, const QString& root) {
     if (!cleanRoot.endsWith(QLatin1Char('/')))
         cleanRoot.append(QLatin1Char('/'));
     return cleanPath == cleanRoot.chopped(1) || cleanPath.startsWith(cleanRoot);
+}
+
+// The relative path of the first symlink under `root` that resolves outside it (or dangles), or an
+// empty string. Path checks elsewhere are lexical, so a link is the only way out of a plugin
+// directory: an entry point could load any file, and deleting through a link destroys its target.
+QString symlinkLeaving(const QString& root) {
+    const auto canonicalRoot = QFileInfo(root).canonicalFilePath();
+    QDirIterator it(root, QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System,
+        QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const auto info = it.nextFileInfo();
+        if (!info.isSymLink())
+            continue;
+
+        const auto target = QFileInfo(info.symLinkTarget()).canonicalFilePath();
+        if (target.isEmpty() || !pathInside(target, canonicalRoot))
+            return QDir(root).relativeFilePath(info.filePath());
+    }
+    return {};
+}
+
+// Repositories are cloned from the network on the user's behalf, so only encrypted, authenticated
+// transports are accepted. Absolute local paths stay allowed for development and tests.
+bool isAllowedRepository(const QString& repo) {
+    if (repo.startsWith(QLatin1Char('/')))
+        return true;
+
+    const QUrl url(repo, QUrl::StrictMode);
+    return url.isValid() && url.scheme() == QLatin1String("https") && !url.host().isEmpty();
 }
 
 } // namespace
@@ -190,6 +220,16 @@ Plugins::Plugins(QObject* parent)
 
         if (!m_installSubpath.isEmpty()) {
             const auto source = temp + QLatin1Char('/') + m_installSubpath;
+
+            // A subdirectory that is (or passes through) a symlink could move any directory on the
+            // machine into the plugins folder.
+            const auto resolved = QFileInfo(source).canonicalFilePath();
+            if (!resolved.isEmpty() && !pathInside(resolved, QFileInfo(temp).canonicalFilePath())) {
+                QDir(temp).removeRecursively();
+                finishInstall(false, tr("%1 is a symbolic link out of the repository").arg(m_installSubpath));
+                return;
+            }
+
             if (!QFileInfo(source).isDir()) {
                 QDir(temp).removeRecursively();
                 finishInstall(false, tr("The repository does not contain %1").arg(m_installSubpath));
@@ -206,6 +246,12 @@ Plugins::Plugins(QObject* parent)
         } else if (!QDir().rename(temp, target)) {
             QDir(temp).removeRecursively();
             finishInstall(false, tr("Could not move the plugin into %1").arg(target));
+            return;
+        }
+
+        if (const auto link = symlinkLeaving(target); !link.isEmpty()) {
+            QDir(target).removeRecursively();
+            finishInstall(false, tr("%1 is a symbolic link that points outside the plugin").arg(link));
             return;
         }
 
@@ -919,6 +965,13 @@ void Plugins::installPlugin(const QString& repo, const QString& path, const QStr
         return;
     }
 
+    if (!isAllowedRepository(repo.trimmed())) {
+        m_installError = tr("Only https:// repositories can be installed");
+        emit installErrorChanged();
+        emit installFinished(pluginId, false, m_installError);
+        return;
+    }
+
     if (QStandardPaths::findExecutable(QStringLiteral("git")).isEmpty()) {
         m_installError = tr("git is not installed");
         emit installErrorChanged();
@@ -978,6 +1031,13 @@ void Plugins::installPlugin(const QString& repo, const QString& path, const QStr
 
     m_installProcess->setProgram(QStringLiteral("git"));
     m_installProcess->setArguments({
+        // Defence in depth on top of the URL check: no exotic transports, even via redirects.
+        QStringLiteral("-c"),
+        QStringLiteral("protocol.allow=never"),
+        QStringLiteral("-c"),
+        QStringLiteral("protocol.https.allow=always"),
+        QStringLiteral("-c"),
+        QStringLiteral("protocol.file.allow=always"),
         QStringLiteral("clone"),
         QStringLiteral("--depth"),
         QStringLiteral("1"),
@@ -1014,7 +1074,10 @@ bool Plugins::removePlugin(const QString& pluginId) {
     setPluginEnabled(pluginId, false);
     saveConfig();
 
-    if (!QDir(dir).removeRecursively()) {
+    // A linked plugin (a developer's working copy) only loses its link; deleting through it would
+    // empty the directory it points at.
+    const bool removed = QFileInfo(dir).isSymLink() ? QFile::remove(dir) : QDir(dir).removeRecursively();
+    if (!removed) {
         m_removeError = tr("Could not delete %1").arg(dir);
         emit removeErrorChanged();
         emit pluginRemoved(pluginId, false, m_removeError);
