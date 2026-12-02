@@ -2,7 +2,9 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Caelestia.Plugins
+import qs.utils
 
 // Fetches the public plugin index. The index lives in the shell repository (`plugins/index.json`)
 // and only names repositories and subdirectories; the manifest in each plugin directory supplies
@@ -18,6 +20,10 @@ Singleton {
     // Named groups of index entries, e.g. every MiDnight port: [{id, name, description, icon,
     // plugins: [listed ids]}]. A plugin still has its own index entry; a collection only groups it.
     property var collections: []
+    // The last complete list is kept on disk, shown at once on the next start and when offline.
+    readonly property string cachePath: `${Paths.cache}/plugins/index.json`
+    property bool fromCache: false
+    property double fetchedAt: 0
     // Readable names for the `permissions` values plugins commonly declare. Purely informational:
     // a plugin runs with the shell's own permissions whatever it declares.
     readonly property var permissionLabels: ({
@@ -42,6 +48,13 @@ Singleton {
     property int installDone: 0
     property var installFailures: []
     readonly property bool batchInstalling: installTotal > 0
+
+    readonly property FileView cacheFile: FileView {
+        path: root.cachePath
+        printErrors: false
+
+        onLoaded: root.applyCache(text())
+    }
 
     readonly property Connections installWatch: Connections {
         function onInstallFinished(pluginId: string, success: bool, message: string): void {
@@ -108,6 +121,42 @@ Singleton {
             Plugins.installPlugin(next.repo, next.path ?? "", next.id);
     }
 
+    // Refetches when the list is older than `maxAgeMs` (Nexus calls this when the page opens, so
+    // newly published updates show up without restarting the shell).
+    function refreshIfStale(maxAgeMs: double): void {
+        if (!root.loading && Date.now() - root.fetchedAt > maxAgeMs)
+            root.reload();
+    }
+
+    function applyCache(text: string): void {
+        // A fresh list (or one already loading metadata) always wins over the cache
+        if (root.plugins.length > 0 && !root.fromCache)
+            return;
+        try {
+            const cached = JSON.parse(text);
+            if (cached?.schema !== 1 || !Array.isArray(cached.plugins))
+                return;
+            root.plugins = cached.plugins.map(entry => Object.assign({}, entry, {
+                    metadataLoading: false
+                }));
+            root.collections = Array.isArray(cached.collections) ? cached.collections : [];
+            root.fetchedAt = Number(cached.savedAt) || 0;
+            root.fromCache = true;
+        } catch (e) {
+            console.warn("[PluginList] Ignoring unreadable cache:", e);
+        }
+    }
+
+    function saveCache(): void {
+        Quickshell.execDetached(["mkdir", "-p", `${Paths.cache}/plugins`]);
+        root.cacheFile.setText(JSON.stringify({
+            schema: 1,
+            savedAt: root.fetchedAt,
+            plugins: root.plugins,
+            collections: root.collections
+        }));
+    }
+
     function reload(): void {
         _generation++;
         const generation = _generation;
@@ -115,8 +164,6 @@ Singleton {
         loading = true;
         error = "";
         _pending = 0;
-        plugins = [];
-        collections = [];
 
         const xhr = new XMLHttpRequest();
         xhr.timeout = 15000;
@@ -132,6 +179,8 @@ Singleton {
                 error = xhr.statusText || qsTr("HTTP %1").arg(xhr.status);
                 return;
             }
+
+            const previous = root.plugins;
 
             let entries;
             try {
@@ -150,12 +199,27 @@ Singleton {
                 return;
             }
 
+            // Cards keep the metadata they already showed while the manifests are fetched again
+            for (const entry of entries) {
+                const known = previous.find(p => p.listedId === entry.listedId && p.repo === entry.repo);
+                if (known)
+                    Object.assign(entry, known, {
+                        listedId: entry.listedId,
+                        repo: entry.repo,
+                        path: entry.path,
+                        metadataLoading: true
+                    });
+            }
+
             plugins = entries;
             collections = parseCollections(JSON.parse(xhr.responseText).collections, entries);
+            fromCache = false;
+            fetchedAt = Date.now();
             _pending = entries.length;
 
             if (entries.length === 0) {
                 loading = false;
+                root.saveCache();
                 return;
             }
 
@@ -441,8 +505,10 @@ Singleton {
 
     function finishFetch(): void {
         _pending = Math.max(0, _pending - 1);
-        if (_pending === 0)
+        if (_pending === 0) {
             loading = false;
+            root.saveCache();
+        }
     }
 
     Component.onCompleted: reload()

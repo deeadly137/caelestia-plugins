@@ -24,6 +24,10 @@ PageBase {
     maxWidth: Tokens.sizes.nexus.maxContentWidth * 2
     horizontalPadding: Tokens.padding.extraLarge
 
+    // The list is fetched once per session; refresh it when it is older than 10 minutes so updates
+    // published meanwhile are offered.
+    Component.onCompleted: PluginList.refreshIfStale(10 * 60 * 1000)
+
     readonly property var installedPlugins: Array.from(Plugins.plugins).map(installedCard)
     readonly property var installedIds: installedPlugins.map(plugin => plugin.id)
     readonly property var updates: installedPlugins.filter(plugin => plugin.update).map(plugin => plugin.update)
@@ -174,7 +178,7 @@ PageBase {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.small
             visible: PluginList.error.length > 0
-            text: qsTr("Could not load plugin list: %1").arg(PluginList.error)
+            text: PluginList.fromCache ? qsTr("Offline (%1) - showing the list from %2").arg(PluginList.error).arg(new Date(PluginList.fetchedAt).toLocaleString(Qt.locale(), Locale.ShortFormat)) : qsTr("Could not load plugin list: %1").arg(PluginList.error)
             color: Colours.palette.m3error
             font: Tokens.font.body.medium
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
