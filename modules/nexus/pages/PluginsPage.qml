@@ -26,6 +26,7 @@ PageBase {
 
     readonly property var installedPlugins: Array.from(Plugins.plugins).map(installedCard)
     readonly property var installedIds: installedPlugins.map(plugin => plugin.id)
+    readonly property var updates: installedPlugins.filter(plugin => plugin.update).map(plugin => plugin.update)
     readonly property var storePlugins: Array.from(PluginList.plugins).filter(plugin => installedIds.indexOf(plugin.id) === -1).map(plugin => Object.assign({}, plugin, {
             installed: false
         }))
@@ -58,6 +59,7 @@ PageBase {
             image: banner,
             valid: plugin.valid,
             error: plugin.error ?? "",
+            update: PluginList.updateFor(plugin),
             installed: true
         };
     }
@@ -82,13 +84,18 @@ PageBase {
         Connections {
             target: Plugins
 
-            function onInstallFinished(pluginId, success, message): void {
+            function onInstallFinished(pluginId, success, message, update): void {
                 // A collection install reports once, when the whole batch is done
                 if (PluginList.batchInstalling)
                     return;
 
                 if (!success) {
-                    Toaster.toast(qsTr("Plugin installation failed"), message, "error");
+                    Toaster.toast(update ? qsTr("Plugin update failed") : qsTr("Plugin installation failed"), message, "error");
+                    return;
+                }
+
+                if (update) {
+                    Toaster.toast(qsTr("Plugin updated"), pluginId, "update");
                     return;
                 }
 
@@ -114,11 +121,24 @@ PageBase {
         // }
 
         // Installed
-        SectionHeader {
-            first: true
-            text: qsTr("Installed plugins")
-            color: Colours.palette.m3onSurface
-            font: Tokens.font.title.medium
+        RowLayout {
+            Layout.fillWidth: true
+
+            SectionHeader {
+                Layout.fillWidth: true
+                first: true
+                text: qsTr("Installed plugins")
+                color: Colours.palette.m3onSurface
+                font: Tokens.font.title.medium
+            }
+
+            TextButton {
+                visible: root.updates.length > 0
+                isRound: true
+                text: PluginList.batchInstalling ? qsTr("Updating %1/%2").arg(Math.min(PluginList.installDone + 1, PluginList.installTotal)).arg(PluginList.installTotal) : qsTr("Update all (%1)").arg(root.updates.length)
+                disabled: Plugins.installing || PluginList.batchInstalling
+                onClicked: PluginList.updateAll(root.updates)
+            }
         }
 
         StyledText {
@@ -658,6 +678,25 @@ PageBase {
                         font: Tokens.font.body.builders.small.width(110).build()
                         onClicked: plugin.confirming = false
                     }
+                }
+            }
+
+            // A newer version in the index. Updating keeps settings and the enabled state.
+            Loader {
+                Layout.topMargin: Tokens.spacing.medium
+                Layout.fillWidth: true
+
+                active: plugin.isInstalled && !!plugin.modelData.update
+                visible: active
+
+                sourceComponent: TextButton {
+                    readonly property bool updatingThis: Plugins.installingPlugin === plugin.modelData.id
+
+                    isRound: true
+                    text: updatingThis ? qsTr("Updating…") : qsTr("Update to %1").arg(plugin.modelData.update?.version ?? "")
+                    disabled: Plugins.installing || PluginList.batchInstalling
+                    font: Tokens.font.body.builders.small.width(110).build()
+                    onClicked: Plugins.updatePlugin(plugin.modelData.update.repo, plugin.modelData.update.path ?? "", plugin.modelData.id)
                 }
             }
 

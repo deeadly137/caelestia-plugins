@@ -20,6 +20,7 @@ PageBase {
     }
     readonly property var settings: plugin?.settings
     readonly property bool managed: plugin != null && Plugins.isManaged(plugin.id)
+    readonly property var update: PluginList.updateFor(plugin)
 
     // A manifest `settingsUi` page replaces the generated rows. It is part of the plugin's QML
     // module, which only exists while the plugin is enabled, so a disabled plugin shows the
@@ -385,6 +386,15 @@ PageBase {
         SectionHeader {
             visible: root.managed
             text: Tr.tr("Manage")
+        }
+
+        TextButton {
+            Layout.fillWidth: true
+            visible: root.managed && !!root.update
+            isRound: true
+            text: Plugins.installingPlugin === (root.plugin?.id ?? "") ? Tr.tr("Updating…") : Tr.tr("Update to %1 (installed %2)").arg(root.update?.version ?? "").arg(root.plugin?.version ?? "")
+            disabled: Plugins.installing
+            onClicked: Plugins.updatePlugin(root.update.repo, root.update.path ?? "", root.plugin.id)
         }
 
         DialogRowButton {

@@ -18,6 +18,7 @@
 #include <qset.h>
 #include <qstandardpaths.h>
 #include <qurl.h>
+#include <qversionnumber.h>
 
 #include <QProcessEnvironment>
 
@@ -217,62 +218,61 @@ Plugins::Plugins(QObject* parent)
 
         const auto temp = m_installTemp;
         const auto target = m_installTarget;
+        const auto fail = [this, &temp](const QString& message) {
+            QDir(temp).removeRecursively();
+            finishInstall(false, message);
+        };
 
+        auto source = temp;
         if (!m_installSubpath.isEmpty()) {
-            const auto source = temp + QLatin1Char('/') + m_installSubpath;
+            source = temp + QLatin1Char('/') + m_installSubpath;
 
             // A subdirectory that is (or passes through) a symlink could move any directory on the
             // machine into the plugins folder.
             const auto resolved = QFileInfo(source).canonicalFilePath();
-            if (!resolved.isEmpty() && !pathInside(resolved, QFileInfo(temp).canonicalFilePath())) {
-                QDir(temp).removeRecursively();
-                finishInstall(false, tr("%1 is a symbolic link out of the repository").arg(m_installSubpath));
-                return;
-            }
+            if (!resolved.isEmpty() && !pathInside(resolved, QFileInfo(temp).canonicalFilePath()))
+                return fail(tr("%1 is a symbolic link out of the repository").arg(m_installSubpath));
 
-            if (!QFileInfo(source).isDir()) {
-                QDir(temp).removeRecursively();
-                finishInstall(false, tr("The repository does not contain %1").arg(m_installSubpath));
-                return;
-            }
-
-            if (!QDir().rename(source, target)) {
-                QDir(temp).removeRecursively();
-                finishInstall(false, tr("Could not move the plugin into %1").arg(target));
-                return;
-            }
-
-            QDir(temp).removeRecursively();
-        } else if (!QDir().rename(temp, target)) {
-            QDir(temp).removeRecursively();
-            finishInstall(false, tr("Could not move the plugin into %1").arg(target));
-            return;
+            if (!QFileInfo(source).isDir())
+                return fail(tr("The repository does not contain %1").arg(m_installSubpath));
         }
 
-        if (const auto link = symlinkLeaving(target); !link.isEmpty()) {
-            QDir(target).removeRecursively();
-            finishInstall(false, tr("%1 is a symbolic link that points outside the plugin").arg(link));
-            return;
-        }
+        // Everything is checked where the clone landed, before anything moves into the plugins
+        // folder, so a bad update never replaces a working plugin.
+        if (const auto link = symlinkLeaving(source); !link.isEmpty())
+            return fail(tr("%1 is a symbolic link that points outside the plugin").arg(link));
 
         // The enabled list, settings and the Nexus pages are all keyed by the manifest id, so a
         // repository that declares a different one than the index entry would install a plugin
         // that can never be found by the id the UI knows. Refuse and say so.
-        const PluginManifest probe(target, target + QStringLiteral("/manifest.json"));
+        const PluginManifest probe(source, source + QStringLiteral("/manifest.json"));
 
-        if (probe.hasParseError() || probe.id().isEmpty()) {
-            QDir(target).removeRecursively();
-            finishInstall(
-                false, probe.error().isEmpty() ? tr("The repository has no valid plugin manifest") : probe.error());
-            return;
+        if (probe.hasParseError() || probe.id().isEmpty())
+            return fail(probe.error().isEmpty() ? tr("The repository has no valid plugin manifest") : probe.error());
+
+        if (!m_installExpectedId.isEmpty() && probe.id() != m_installExpectedId)
+            return fail(tr("The repository declares %1, but %2 was expected").arg(probe.id(), m_installExpectedId));
+
+        // An update parks the installed copy next to it and only deletes it once the new one is
+        // in place, so a failed move leaves the plugin exactly as it was.
+        QString backup;
+        if (m_installIsUpdate) {
+            backup = QFileInfo(target).dir().filePath(QLatin1Char('.') + QFileInfo(target).fileName() + QStringLiteral(".old"));
+            QDir(backup).removeRecursively();
+            if (!QDir().rename(target, backup))
+                return fail(tr("Could not move the installed version aside"));
         }
 
-        if (!m_installExpectedId.isEmpty() && probe.id() != m_installExpectedId) {
-            QDir(target).removeRecursively();
-            finishInstall(
-                false, tr("The repository declares %1, but %2 was expected").arg(probe.id(), m_installExpectedId));
-            return;
+        if (!QDir().rename(source, target)) {
+            if (!backup.isEmpty())
+                QDir().rename(backup, target);
+            return fail(tr("Could not move the plugin into %1").arg(target));
         }
+
+        if (source != temp)
+            QDir(temp).removeRecursively();
+        if (!backup.isEmpty())
+            QDir(backup).removeRecursively();
 
         reload();
         finishInstall(true, {});
@@ -946,6 +946,17 @@ bool Plugins::isManagedDir(const QString& dir) const {
     return pathInside(dir, pluginDataDir()) || pathInside(dir, configDir() + QStringLiteral("plugins"));
 }
 
+int Plugins::compareVersions(const QString& a, const QString& b) {
+    const auto parse = [](QString v) {
+        v = v.trimmed();
+        if (v.startsWith(QLatin1Char('v')))
+            v.remove(0, 1);
+        // 1.0 and 1.0.0 are the same release
+        return QVersionNumber::fromString(v).normalized();
+    };
+    return QVersionNumber::compare(parse(a), parse(b));
+}
+
 QString Plugins::compatibilityError(const QVariantMap& manifest) {
     return PluginManifest::compatibilityError(manifest);
 }
@@ -956,6 +967,14 @@ bool Plugins::isManaged(const QString& pluginId) const {
 }
 
 void Plugins::installPlugin(const QString& repo, const QString& path, const QString& pluginId) {
+    startInstall(repo, path, pluginId, false);
+}
+
+void Plugins::updatePlugin(const QString& repo, const QString& path, const QString& pluginId) {
+    startInstall(repo, path, pluginId, true);
+}
+
+void Plugins::startInstall(const QString& repo, const QString& path, const QString& pluginId, bool update) {
     if (m_installing)
         return;
 
@@ -965,21 +984,21 @@ void Plugins::installPlugin(const QString& repo, const QString& path, const QStr
     if (repo.trimmed().isEmpty()) {
         m_installError = tr("No repository was provided");
         emit installErrorChanged();
-        emit installFinished(pluginId, false, m_installError);
+        emit installFinished(pluginId, false, m_installError, update);
         return;
     }
 
     if (!isAllowedRepository(repo.trimmed())) {
         m_installError = tr("Only https:// repositories can be installed");
         emit installErrorChanged();
-        emit installFinished(pluginId, false, m_installError);
+        emit installFinished(pluginId, false, m_installError, update);
         return;
     }
 
     if (QStandardPaths::findExecutable(QStringLiteral("git")).isEmpty()) {
         m_installError = tr("git is not installed");
         emit installErrorChanged();
-        emit installFinished(pluginId, false, m_installError);
+        emit installFinished(pluginId, false, m_installError, update);
         return;
     }
 
@@ -992,7 +1011,7 @@ void Plugins::installPlugin(const QString& repo, const QString& path, const QStr
     if (targetName.isEmpty() || targetName == QLatin1String(".") || targetName == QLatin1String("..")) {
         m_installError = tr("Could not derive a plugin directory name");
         emit installErrorChanged();
-        emit installFinished(pluginId, false, m_installError);
+        emit installFinished(pluginId, false, m_installError, update);
         return;
     }
 
@@ -1003,7 +1022,7 @@ void Plugins::installPlugin(const QString& repo, const QString& path, const QStr
         subpath.startsWith(QLatin1String("../"))) {
         m_installError = tr("Invalid plugin subdirectory");
         emit installErrorChanged();
-        emit installFinished(pluginId, false, m_installError);
+        emit installFinished(pluginId, false, m_installError, update);
         return;
     }
 
@@ -1011,10 +1030,18 @@ void Plugins::installPlugin(const QString& repo, const QString& path, const QStr
     const auto target = dataDir + QLatin1Char('/') + targetName;
     const auto temp = dataDir + QLatin1Char('/') + QLatin1Char('.') + targetName + QStringLiteral(".install");
 
-    if (QFileInfo::exists(target)) {
-        m_installError = tr("A plugin directory named %1 already exists").arg(targetName);
+    // An install needs a free directory; an update needs the plugin's own, real directory (a linked
+    // working copy is the developer's to update).
+    const QFileInfo targetInfo(target);
+    const auto targetProblem = !update && targetInfo.exists()
+        ? tr("A plugin directory named %1 already exists").arg(targetName)
+        : update && (!targetInfo.isDir() || targetInfo.isSymLink())
+        ? tr("%1 is not an installed plugin that can be updated").arg(pluginId)
+        : QString();
+    if (!targetProblem.isEmpty()) {
+        m_installError = targetProblem;
         emit installErrorChanged();
-        emit installFinished(pluginId, false, m_installError);
+        emit installFinished(pluginId, false, m_installError, update);
         return;
     }
 
@@ -1027,6 +1054,7 @@ void Plugins::installPlugin(const QString& repo, const QString& path, const QStr
     m_installTarget = target;
     m_installSubpath = subpath;
     m_installExpectedId = pluginId.trimmed().toLower();
+    m_installIsUpdate = update;
 
     emit installingChanged();
     emit installingPluginChanged();
@@ -1107,6 +1135,7 @@ void Plugins::cancelInstall() {
 
 void Plugins::finishInstall(bool success, const QString& message) {
     const auto pluginId = m_installingPlugin;
+    const bool update = m_installIsUpdate;
 
     m_installTimeout->stop();
 
@@ -1121,10 +1150,11 @@ void Plugins::finishInstall(bool success, const QString& message) {
     m_installTarget.clear();
     m_installSubpath.clear();
     m_installExpectedId.clear();
+    m_installIsUpdate = false;
 
     emit installingChanged();
     emit installingPluginChanged();
-    emit installFinished(pluginId, success, message);
+    emit installFinished(pluginId, success, message, update);
 }
 
 QStringList Plugins::searchRoots() const {

@@ -110,6 +110,11 @@ public:
     // repositories that contain more than one plugin. `pluginId` is used for the target directory
     // name and progress reporting.
     Q_INVOKABLE void installPlugin(const QString& repo, const QString& path = {}, const QString& pluginId = {});
+    // Replaces an installed plugin with the repository's current version, keeping its settings and
+    // enabled state. The new copy is validated before the old one is touched, and restored on failure.
+    Q_INVOKABLE void updatePlugin(const QString& repo, const QString& path, const QString& pluginId);
+    // <0, 0 or >0 like strcmp, for plugin versions ("1.2.0", "v2").
+    Q_INVOKABLE static int compareVersions(const QString& a, const QString& b);
 
     // Aborts an in-flight clone. Safe to call when nothing is being installed.
     Q_INVOKABLE void cancelInstall();
@@ -136,7 +141,8 @@ signals:
     void installErrorChanged();
     void removeErrorChanged();
 
-    void installFinished(const QString& pluginId, bool success, const QString& message);
+    // `update` tells an update apart from a fresh install.
+    void installFinished(const QString& pluginId, bool success, const QString& message, bool update);
     void pluginRemoved(const QString& pluginId, bool success, const QString& message);
 
     // Emitted after a discovery/reload pass finishes populating the plugin list.
@@ -180,6 +186,7 @@ private:
 
     void loadConfig();
     void saveConfig();
+    void startInstall(const QString& repo, const QString& path, const QString& pluginId, bool update);
 
     // Copies values from the plugins a manifest says it replaces (`migrateSettingsFrom`) into every
     // setting the plugin has not saved yet. Returns whether anything was copied.
@@ -285,6 +292,7 @@ private:
     QString m_installTarget;
     QString m_installSubpath;
     QString m_installExpectedId;
+    bool m_installIsUpdate = false;
     bool m_metadataNotifyQueued = false;
 
     // Shared by every plugin. All it has to do is keep climbing, since all it has to produce is a

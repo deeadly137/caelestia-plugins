@@ -163,6 +163,10 @@ private slots:
     void installRejectsSymlinksLeavingThePlugin();
     void installRejectsInsecureRepositoryUrls();
     void removeOnlyUnlinksASymlinkedPlugin();
+    void updateReplacesThePluginAndKeepsItsState();
+    void failedUpdateKeepsTheInstalledVersion();
+    void updateRefusesALinkedPlugin();
+    void compareVersionsOrdersPluginVersions();
 
 private:
     [[nodiscard]] QString pluginsRoot() const { return m_root->path() + QStringLiteral("/plugins"); }
@@ -1393,6 +1397,97 @@ void TestPlugins::removeOnlyUnlinksASymlinkedPlugin() {
     QVERIFY(!QFileInfo::exists(dataDir() + QStringLiteral("/author-linked")));
     QVERIFY(QFile::exists(source + QStringLiteral("/manifest.json")));
     QVERIFY(QFile::exists(source + QStringLiteral("/S.qml")));
+}
+
+void TestPlugins::updateReplacesThePluginAndKeepsItsState() {
+    if (QStandardPaths::findExecutable(QStringLiteral("git")).isEmpty())
+        QSKIP("git is not installed");
+
+    const auto repo = makeRepo(QStringLiteral("updatable"), QStringLiteral("author"), QStringLiteral("updatable"));
+    writeFile(configPath(), R"({"enabled":["author/updatable"],"settings":{"author/updatable":{"kept":true}}})");
+
+    Plugins plugins;
+    plugins.componentComplete();
+    QSignalSpy spy(&plugins, &Plugins::installFinished);
+
+    plugins.installPlugin(repo, {}, QStringLiteral("author/updatable"));
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 20000);
+    QVERIFY2(spy.at(0).at(1).toBool(), qUtf8Printable(spy.at(0).at(2).toString()));
+    QVERIFY(!spy.at(0).at(3).toBool());
+
+    writeFile(repo + QStringLiteral("/manifest.json"), R"({"name":"updatable","author":"author","version":"2.0.0"})");
+    writeFile(repo + QStringLiteral("/New.qml"), "import QtQuick\nItem {}\n");
+    commitAll(repo);
+
+    plugins.updatePlugin(repo, {}, QStringLiteral("author/updatable"));
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 2, 20000);
+    QVERIFY2(spy.at(1).at(1).toBool(), qUtf8Printable(spy.at(1).at(2).toString()));
+    QVERIFY(spy.at(1).at(3).toBool());
+
+    const auto dir = dataDir() + QStringLiteral("/author-updatable");
+    QVERIFY(QFile::exists(dir + QStringLiteral("/New.qml")));
+    QVERIFY(!QFileInfo::exists(dataDir() + QStringLiteral("/.author-updatable.old")));
+
+    PluginManifest* manifest = nullptr;
+    for (const auto& entry : plugins.plugins())
+        if (auto* const candidate = entry.value<PluginManifest*>(); candidate && candidate->id() == QStringLiteral("author/updatable"))
+            manifest = candidate;
+    QVERIFY(manifest);
+    QCOMPARE(manifest->version(), QStringLiteral("2.0.0"));
+    QVERIFY(manifest->enabled());
+    QVERIFY(manifest->settingsValues().value(QStringLiteral("kept")).toBool());
+}
+
+void TestPlugins::failedUpdateKeepsTheInstalledVersion() {
+    if (QStandardPaths::findExecutable(QStringLiteral("git")).isEmpty())
+        QSKIP("git is not installed");
+
+    const auto repo = makeRepo(QStringLiteral("hijacked"), QStringLiteral("author"), QStringLiteral("stable"));
+
+    Plugins plugins;
+    plugins.componentComplete();
+    QSignalSpy spy(&plugins, &Plugins::installFinished);
+
+    plugins.installPlugin(repo, {}, QStringLiteral("author/stable"));
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 20000);
+    QVERIFY2(spy.at(0).at(1).toBool(), qUtf8Printable(spy.at(0).at(2).toString()));
+
+    // The repository now ships something else under the same index entry
+    writeFile(repo + QStringLiteral("/manifest.json"), R"({"name":"other","author":"someone","version":"9.0.0"})");
+    commitAll(repo);
+
+    plugins.updatePlugin(repo, {}, QStringLiteral("author/stable"));
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 2, 20000);
+    QVERIFY(!spy.at(1).at(1).toBool());
+
+    const auto manifest = QJsonDocument::fromJson(readFile(dataDir() + QStringLiteral("/author-stable/manifest.json"))).object();
+    QCOMPARE(manifest.value(QStringLiteral("name")).toString(), QStringLiteral("stable"));
+    QCOMPARE(manifest.value(QStringLiteral("version")).toString(), QStringLiteral("1.0.0"));
+    QVERIFY(!QFileInfo::exists(dataDir() + QStringLiteral("/.author-stable.old")));
+    QVERIFY(!QFileInfo::exists(dataDir() + QStringLiteral("/.author-stable.install")));
+}
+
+void TestPlugins::updateRefusesALinkedPlugin() {
+    const auto source = m_root->path() + QStringLiteral("/devcopy");
+    QDir().mkpath(source);
+    writeFile(source + QStringLiteral("/manifest.json"), R"({"name":"dev","author":"author","version":"1.0.0"})");
+    QVERIFY(QFile::link(source, dataDir() + QStringLiteral("/author-dev")));
+
+    Plugins plugins;
+    plugins.componentComplete();
+    QSignalSpy spy(&plugins, &Plugins::installFinished);
+
+    plugins.updatePlugin(QStringLiteral("https://example.com/dev.git"), {}, QStringLiteral("author/dev"));
+    QCOMPARE(spy.count(), 1);
+    QVERIFY(!spy.first().at(1).toBool());
+    QVERIFY(!plugins.installing());
+    QVERIFY(QFileInfo(dataDir() + QStringLiteral("/author-dev")).isSymLink());
+}
+
+void TestPlugins::compareVersionsOrdersPluginVersions() {
+    QVERIFY(Plugins::compareVersions(QStringLiteral("1.2.0"), QStringLiteral("1.10.0")) < 0);
+    QVERIFY(Plugins::compareVersions(QStringLiteral("v2"), QStringLiteral("1.9.9")) > 0);
+    QCOMPARE(Plugins::compareVersions(QStringLiteral("1.0"), QStringLiteral("1.0.0")), 0);
 }
 
 QTEST_GUILESS_MAIN(TestPlugins)

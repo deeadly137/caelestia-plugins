@@ -58,6 +58,23 @@ Singleton {
 
     signal batchFinished(int installed, var failures)
 
+    // The index entry offering a newer version of an installed plugin, or null. Only managed
+    // (Nexus-installed) plugins are updated: a linked or hand-copied plugin belongs to its owner.
+    function updateFor(plugin): var {
+        if (!plugin?.id || !Plugins.isManaged(plugin.id))
+            return null;
+        const entry = Array.from(root.plugins).find(e => e.listedId === plugin.id && !e.metadataLoading);
+        if (!entry || entry.compatibility || !entry.version)
+            return null;
+        return Plugins.compareVersions(entry.version, plugin.version ?? "") > 0 ? entry : null;
+    }
+
+    function updateAll(entries): void {
+        root.installAll(Array.from(entries).map(entry => Object.assign({}, entry, {
+                update: true
+            })));
+    }
+
     function installAll(entries): void {
         const queued = new Set(root.installQueue.map(entry => entry.id));
         const added = entries.filter(entry => !queued.has(entry.id) && Plugins.installingPlugin !== entry.id);
@@ -85,7 +102,10 @@ Singleton {
 
         const [next, ...rest] = root.installQueue;
         root.installQueue = rest;
-        Plugins.installPlugin(next.repo, next.path ?? "", next.id);
+        if (next.update)
+            Plugins.updatePlugin(next.repo, next.path ?? "", next.id);
+        else
+            Plugins.installPlugin(next.repo, next.path ?? "", next.id);
     }
 
     function reload(): void {
