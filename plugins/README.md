@@ -32,4 +32,6 @@ It basically selects a subdirectory (which would be a plugin), so that the insta
 
 `plugin-dock` → `deeadly137/dock` → Application dock for the bar with hover previews
 
+`plugin-discord-rpc` → `deeadly137/discordrpc` → Discord rich presence over local IPC, QML only
+
 `plugins/better-lyrics` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/betterlyrics` → Better Lyrics desktop lyrics

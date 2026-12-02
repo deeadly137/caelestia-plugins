@@ -65,6 +65,11 @@
             "id": "deeadly137/dock",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
             "path": "plugins/plugin-dock"
+        },
+        {
+            "id": "deeadly137/discordrpc",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-discord-rpc"
         }
     ]
 }

@@ -1,0 +1,21 @@
+{
+    "name": "discordrpc",
+    "displayName": "Discord Rich Presence",
+    "author": "deeadly137",
+    "version": "0.1.0",
+    "api": 1,
+    "icon": "forum",
+    "description": "Discord rich presence for Steam games, chosen windows or your shell, spoken over Discord's local IPC socket from QML.",
+    "tags": [
+        "discord",
+        "presence",
+        "steam"
+    ],
+    "settings": "settings.qml",
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "DiscordRpc.qml"
+        }
+    ]
+}
