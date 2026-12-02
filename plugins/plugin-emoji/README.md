@@ -17,7 +17,7 @@ reach for at the very top.
 
 ## Requirements
 
-- A plugin-enabled Caelestia Shell build with the `launcher-provider` host: **2.5.0.r171** or newer
+- A plugin-enabled Caelestia Shell build with launcher-provider actions: **2.5.0.r218** or newer
   (`caelestia-shell-plugins-git`).
 - The `caelestia` CLI with emoji data (installed by `caelestia-cli`). If the CLI is missing the
   plugin falls back to the packaged `emojis.txt`.

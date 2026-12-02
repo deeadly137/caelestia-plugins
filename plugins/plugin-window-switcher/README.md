@@ -20,7 +20,7 @@ thumbnail; focusing a window works the same.
 
 ## Requirements
 
-- A plugin-enabled Caelestia Shell build with the `launcher-provider` host: **2.5.0.r171** or newer
+- A plugin-enabled Caelestia Shell build with launcher-provider actions: **2.5.0.r218** or newer
   (`caelestia-shell-plugins-git`).
 - Hyprland, with plugin IPC enabled (the shell already needs it).
 

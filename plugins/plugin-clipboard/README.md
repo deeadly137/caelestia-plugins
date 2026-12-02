@@ -18,7 +18,7 @@ keeps a favourites list so frequently used snippets stay on top.
 
 ## Requirements
 
-- A plugin-enabled Caelestia Shell build with the `launcher-provider` host: **2.5.0.r171** or newer
+- A plugin-enabled Caelestia Shell build with launcher-provider actions: **2.5.0.r218** or newer
   (`caelestia-shell-plugins-git`).
 - [`cliphist`](https://github.com/sentriz/cliphist) with a running `wl-paste --watch cliphist store`
   (the shell does not start the watcher).
