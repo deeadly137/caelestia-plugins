@@ -30,9 +30,9 @@
             "source": "TerminalTab.qml",
             "properties": {
                 "name": "terminal",
-                "title": "Terminal",
                 "icon": "terminal",
-                "order": 50
+                "order": 50,
+                "label": "Terminal"
             }
         }
     ]

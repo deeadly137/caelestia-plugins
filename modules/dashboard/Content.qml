@@ -47,7 +47,8 @@ Item {
         ];
 
         // Plugin dashboard tabs are appended after the built-in ones. `properties.order` sorts
-        // them among themselves; `properties.title` and `properties.icon` drive the tab label.
+        // them among themselves; `properties.label` (PR #1703; `title` is accepted too) and `properties.icon`
+        // drive the tab label.
         const pluginTabs = Plugins.entryPoints(EntryPointType.DashboardTab)
             .slice()
             .sort((a, b) => {
@@ -57,7 +58,7 @@ Item {
             .map(entry => ({
                 entry: entry,
                 iconName: entry.properties.icon ?? "extension",
-                text: entry.properties.title ?? entry.properties.name ?? Tr.tr("Plugin"),
+                text: entry.properties.label ?? entry.properties.title ?? entry.properties.name ?? Tr.tr("Plugin"),
                 enabled: true
             }));
 

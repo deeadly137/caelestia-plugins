@@ -98,6 +98,9 @@ launcher shows its results instead of the command list once that is typed, and t
 manifest `description`/`icon`); choosing it there autocompletes the trigger. Prefer an action: it
 follows the user's `launcher.actionPrefix` and is discoverable.
 
+A `dashboard-tab` is appended after the stock dashboard tabs, sorted by `properties.order` and name. Its tab
+shows `properties.label` (as in PR #1703; `title` is accepted as an alias) and `properties.icon`.
+
 A `utilities-card` is appended to the utilities drawer below the stock cards, sorted by
 `properties.order` and name. The item gets `props`, `screenState` and `popouts` injected when it
 declares them. Set its own `visible` to `false` when it has nothing to show; an invisible card is
