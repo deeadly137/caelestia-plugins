@@ -1,9 +1,11 @@
 # Taskbar+
 
-Part of the **MiDnight plugin collection**. Puts the bar on any screen edge (left, right, top or
-bottom), chosen from the **Position** row at the top of Nexus → Panels → Taskbar, and adds two
-status icons: notifications (opens the sidebar) and peripheral batteries (mice, keyboards,
-headsets).
+Part of the **MiDnight plugin collection**. Adds two status icons to the bar: notifications (opens
+the sidebar) and peripheral batteries (mice, keyboards, headsets).
+
+The bar's screen edge is a shell setting: Nexus → Panels → Taskbar → **Position**. Taskbar+ 1.0
+owned it; since 1.1 it no longer does, so the edge stays where you put it whether or not this
+plugin is enabled.
 
 ## Requirements
 
@@ -11,12 +13,11 @@ headsets).
 
 ## Settings
 
-`barPosition`, `showNotifications`, `showPeripheralBattery`, `peripheralBatteryExcluded`.
-Disabling the plugin returns the bar to the shell's own edge.
+`showNotifications`, `showPeripheralBattery`, `peripheralBatteryExcluded`.
 
 ## Migration
 
-Replaces the bar part of **MiDnight Essentials**; its settings are copied over on first start.
+Replaces the status icons of **MiDnight Essentials**; their settings are copied over on first start.
 
 ## License
 

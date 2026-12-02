@@ -145,6 +145,7 @@ private slots:
     void configSavesJsonObject();
     void manifestParsesSettingsMigrations();
     void settingsMigrateOnceFromReplacedPlugins();
+    void settingsMigrateIntoUnsavedKeysOnly();
     void reloadPluginBumpsGeneration();
     void entryPointsFollowPluginChanges();
     void rescanOnlyTouchesTheEditedPlugin();
@@ -752,6 +753,33 @@ void TestPlugins::settingsMigrateOnceFromReplacedPlugins() {
             manifest = candidate;
     QVERIFY(manifest);
     QCOMPARE(manifest->settingsValues().value(QStringLiteral("token")).toString(), QStringLiteral("secret"));
+}
+
+void TestPlugins::settingsMigrateIntoUnsavedKeysOnly() {
+    // A plugin that already has saved settings still picks up a source added in a later version,
+    // but only for keys it has not saved.
+    const auto dir = dataDir() + QStringLiteral("/grown");
+    QDir().mkpath(dir);
+    writeFile(dir + QStringLiteral("/manifest.json"),
+        R"({"name":"grown","author":"a","entryPoints":[{"type":"custom","source":"S.qml"}],
+            "migrateSettingsFrom":[{"id":"a/merged","keys":{"limit":"merged.limit","action":"merged.action"}}]})");
+    writeFile(configPath(), R"({"enabled":[],"settings":{
+        "a/grown":{"hidden":["x"],"merged":{"action":"mine"}},
+        "a/merged":{"limit":7,"action":"theirs"}
+    }})");
+
+    Plugins plugins;
+    plugins.componentComplete();
+    PluginManifest* manifest = nullptr;
+    for (const auto& entry : plugins.plugins())
+        if (auto* const candidate = entry.value<PluginManifest*>(); candidate && candidate->id() == QStringLiteral("a/grown"))
+            manifest = candidate;
+    QVERIFY(manifest);
+
+    const auto values = manifest->settingsValues();
+    QCOMPARE(values.value(QStringLiteral("hidden")).toList().size(), 1);
+    QCOMPARE(values.value(QStringLiteral("merged")).toMap().value(QStringLiteral("limit")).toInt(), 7);
+    QCOMPARE(values.value(QStringLiteral("merged")).toMap().value(QStringLiteral("action")).toString(), QStringLiteral("mine"));
 }
 
 void TestPlugins::reloadPluginBumpsGeneration() {

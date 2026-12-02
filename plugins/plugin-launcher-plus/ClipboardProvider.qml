@@ -15,10 +15,10 @@ QtObject {
     property string mode: "copy"
 
     readonly property var store: Hooks.value("clipboard.store")
-    readonly property string action: root.mode === "favourite" ? (root.settings?.favouriteAction ?? "clipfav") : (root.settings?.action ?? "clipboard")
+    readonly property string action: root.mode === "favourite" ? (root.settings?.clipboard?.favouriteAction ?? "clipfav") : (root.settings?.clipboard?.action ?? "clipboard")
     readonly property string actionDescription: root.mode === "favourite" ? "Star or unstar clipboard entries" : "Search the clipboard history"
     readonly property string actionIcon: root.mode === "favourite" ? "star" : "content_paste"
-    readonly property int limit: Math.max(1, Number(root.settings?.historySize) || 20)
+    readonly property int limit: Math.max(1, Number(root.settings?.clipboard?.historySize) || 20)
 
     function query(text: string): var {
         const store = root.store;
@@ -34,7 +34,7 @@ QtObject {
         const rest = [];
 
         for (const item of items) {
-            if (item.isImage && !(root.settings?.showImages ?? true))
+            if (item.isImage && !(root.settings?.clipboard?.showImages ?? true))
                 continue;
             if (needle.length > 0 && item.preview.toLowerCase().indexOf(needle) < 0)
                 continue;

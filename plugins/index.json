@@ -12,9 +12,6 @@
                 "deeadly137/wallfinder",
                 "deeadly137/dashterminal",
                 "deeadly137/launcherplus",
-                "deeadly137/clipboard",
-                "deeadly137/emoji",
-                "deeadly137/keybinds",
                 "deeadly137/windowswitcher",
                 "deeadly137/dock",
                 "deeadly137/pipmanager",
@@ -50,21 +47,6 @@
             "id": "deeadly137/pipmanager",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
             "path": "plugins/plugin-pipmanager"
-        },
-        {
-            "id": "deeadly137/clipboard",
-            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
-            "path": "plugins/plugin-clipboard"
-        },
-        {
-            "id": "deeadly137/emoji",
-            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
-            "path": "plugins/plugin-emoji"
-        },
-        {
-            "id": "deeadly137/keybinds",
-            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
-            "path": "plugins/plugin-keybinds"
         },
         {
             "id": "deeadly137/windowswitcher",

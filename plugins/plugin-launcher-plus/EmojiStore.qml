@@ -14,10 +14,10 @@ QtObject {
 
     required property SettingsObject settings
 
-    readonly property string owner: "deeadly137/emoji"
+    readonly property string owner: "deeadly137/launcherplus/emoji"
     // `caelestia emoji` from the MiDnight CLI calls the shell's `launcher` IPC target, which opens the
     // launcher on this action (`>emoji ` with the default prefix), straight into this plugin's list.
-    readonly property string launcherAction: String(root.settings?.action ?? "emoji")
+    readonly property string launcherAction: String(root.settings?.emoji?.action ?? "emoji")
     readonly property string stateDir: `${Paths.state}/emoji`
     readonly property string statePath: `${root.stateDir}/state.json`
 
@@ -152,8 +152,8 @@ QtObject {
     }
 
     function onUnload(): void {
-        Hooks.clearValue("emoji.store", "deeadly137/emoji");
-        Hooks.clearValue("launcher.action.emoji", "deeadly137/emoji");
+        Hooks.clearValue("emoji.store", "deeadly137/launcherplus/emoji");
+        Hooks.clearValue("launcher.action.emoji", "deeadly137/launcherplus/emoji");
     }
 
     onLauncherActionChanged: Hooks.setValue("launcher.action.emoji", root.owner, root.launcherAction)

@@ -177,8 +177,8 @@ private:
     void loadConfig();
     void saveConfig();
 
-    // Seeds a new plugin's stored settings from the plugins its manifest says it replaces
-    // (`migrateSettingsFrom`). Returns whether anything was copied.
+    // Copies values from the plugins a manifest says it replaces (`migrateSettingsFrom`) into every
+    // setting the plugin has not saved yet. Returns whether anything was copied.
     bool migrateSettings(const PluginManifest* manifest);
 
     [[nodiscard]] PluginManifest* manifestForId(const QString& pluginId) const;

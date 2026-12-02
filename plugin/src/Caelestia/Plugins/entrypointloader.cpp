@@ -240,7 +240,17 @@ void EntryPointLoader::create() {
         }
     }
 
-    auto* const object = m_component->beginCreate(qmlContext(this));
+    // An asynchronous compile can land after the host started tearing this loader down (a drawer
+    // closing, a plugin being disabled). Its context is invalid by then and creating would only
+    // fail with "Cannot create a component in an invalid context", so drop the result quietly.
+    auto* const context = qmlContext(this);
+    if (!context || !context->isValid()) {
+        qCDebug(lcEntryPointLoader) << "Dropping" << m_component->url() << "- its loader is being destroyed";
+        discardComponent();
+        return;
+    }
+
+    auto* const object = m_component->beginCreate(context);
     if (!object) {
         warnComponentErrors();
         discardComponent();

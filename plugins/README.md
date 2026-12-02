@@ -11,7 +11,7 @@ Its `collections` list groups plugins in Nexus (with an *Install all* button); a
 
 ## MiDnight plugin collection
 
-MiDnight Shell's features, one plugin per feature area. They replace the old `MiDnight Essentials`, `Wallhaven` and `livewall` plugins; their settings are copied over on first start.
+MiDnight Shell's features, one plugin per feature area. They replace the old `MiDnight Essentials`, `Wallhaven`, `livewall`, `Clipboard`, `Emoji` and `Keybinds` plugins; their settings are copied over on first start.
 
 `plugin-better-sidebar` → `deeadly137/bettersidebar` → AI assistant and Arch news tabs in the sidebar
 
@@ -21,13 +21,7 @@ MiDnight Shell's features, one plugin per feature area. They replace the old `Mi
 
 `plugin-dashboard-terminal` → `deeadly137/dashterminal` → Terminal tab in the dashboard
 
-`plugin-launcher-plus` → `deeadly137/launcherplus` → Hide apps from the launcher
-
-`plugin-clipboard` → `deeadly137/clipboard` → Clipboard history and favourites in the launcher
-
-`plugin-emoji` → `deeadly137/emoji` → Emoji search with usage ordering and favourites in the launcher
-
-`plugin-keybinds` → `deeadly137/keybinds` → Searchable Hyprland keybind list in the launcher
+`plugin-launcher-plus` → `deeadly137/launcherplus` → Launcher commands: `>clipboard`, `>emoji`, `>keybinds`, and hiding apps
 
 `plugin-window-switcher` → `deeadly137/windowswitcher` → Search open Hyprland windows in the launcher
 

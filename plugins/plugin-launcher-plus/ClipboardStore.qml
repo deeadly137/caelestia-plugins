@@ -14,10 +14,10 @@ QtObject {
 
     required property SettingsObject settings
 
-    readonly property string owner: "deeadly137/clipboard"
+    readonly property string owner: "deeadly137/launcherplus/clipboard"
     // `caelestia clipboard` from the MiDnight CLI calls the shell's `launcher` IPC target, which opens the
     // launcher on this action (`>clipboard ` with the default prefix), straight into this plugin's list.
-    readonly property string launcherAction: String(root.settings?.action ?? "clipboard")
+    readonly property string launcherAction: String(root.settings?.clipboard?.action ?? "clipboard")
     readonly property string stateDir: `${Paths.state}/clipboard`
     readonly property string favouritesPath: `${root.stateDir}/favourites.json`
 
@@ -132,8 +132,8 @@ QtObject {
     }
 
     function onUnload(): void {
-        Hooks.clearValue("clipboard.store", "deeadly137/clipboard");
-        Hooks.clearValue("launcher.action.clipboard", "deeadly137/clipboard");
+        Hooks.clearValue("clipboard.store", "deeadly137/launcherplus/clipboard");
+        Hooks.clearValue("launcher.action.clipboard", "deeadly137/launcherplus/clipboard");
     }
 
     onLauncherActionChanged: Hooks.setValue("launcher.action.clipboard", root.owner, root.launcherAction)

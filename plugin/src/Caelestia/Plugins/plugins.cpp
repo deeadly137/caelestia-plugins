@@ -468,15 +468,20 @@ void Plugins::loadConfig() {
 }
 
 bool Plugins::migrateSettings(const PluginManifest* manifest) {
-    QVariantMap migrated;
+    const auto migrations = manifest->settingsMigrations();
+    if (migrations.isEmpty())
+        return false;
+
+    const auto existing = m_settings.value(manifest->id()).toMap();
+    QVariantMap migrated = existing;
     QStringList sources;
 
-    for (const auto& migration : manifest->settingsMigrations()) {
+    for (const auto& migration : migrations) {
         const auto source = m_settings.value(migration.id).toMap();
         bool used = false;
 
         for (const auto& [from, to] : migration.keys) {
-            // An earlier source wins a path two sources both provide
+            // Never over a saved value; an earlier source also wins a path two sources provide
             if (valueAtPath(migrated, to))
                 continue;
             if (const auto value = valueAtPath(source, from)) {
@@ -489,7 +494,7 @@ bool Plugins::migrateSettings(const PluginManifest* manifest) {
             sources.append(migration.id);
     }
 
-    if (migrated.isEmpty())
+    if (sources.isEmpty())
         return false;
 
     m_settings.insert(manifest->id(), migrated);
@@ -629,9 +634,9 @@ void Plugins::rescan(bool force, const QSet<QString>& dirty, const QString& trig
         // Don't load from file if there are unsaved settings. Only a pass that reparsed the
         // manifest can have new values to apply; an untouched plugin already holds them.
         if (touched && !manifest->hasUnsavedSettings()) {
-            // A plugin that replaces others starts from their saved values, once: only while it
-            // has no settings of its own, which the next save gives it either way.
-            if (manifest->valid() && !m_settings.contains(manifest->id()) && migrateSettings(manifest))
+            // A plugin that replaces others takes over their saved values for every setting it has
+            // not saved yet. The next save writes all of its settings, so each key moves once.
+            if (manifest->valid() && migrateSettings(manifest))
                 m_saveTimer->start();
             manifest->loadSettings(m_settings.value(manifest->id()).toMap());
         }

@@ -1,19 +1,53 @@
 # Launcher+
 
-Part of the **MiDnight plugin collection**. Adds a hide/show button to every app in the launcher;
-hidden apps disappear from the list until you show them again. Disabling the plugin shows every app.
+Part of the **MiDnight plugin collection**. Everything MiDnight Shell added to the launcher, as
+commands after the launcher's action prefix (`>` by default; type `>` to see them all):
+
+- **`>clipboard`**: clipboard history from `cliphist`. Enter copies the entry and closes the
+  launcher; images are listed as `Image W×H`. **`>clipfav`** lists the same entries as star toggles,
+  and starred clips stay on top of `>clipboard`.
+- **`>emoji`**: emoji search by name or tag (`fire`, `heart`), sorted by favourites and how often
+  you use them. Enter copies the emoji. **`>emojifav`** stars or unstars emoji.
+- **`>keybinds`**: a searchable list of your Hyprland keybinds with readable descriptions. Enter
+  runs the bind.
+- **Hide apps**: a button on every app row hides it from the launcher until you show it again.
+
+The favourites lists keep the launcher open so you can star several entries in a row.
+
+## Opening from a shortcut
+
+The shell's `launcher` IPC target opens the launcher straight into these lists:
+`qs -c caelestia ipc call launcher openClipboard` (or `openEmoji`). The MiDnight CLI's
+`caelestia clipboard` and `caelestia emoji -p` make exactly that call; the stock `caelestia-cli`
+opens its own fuzzel picker instead.
 
 ## Requirements
 
-- A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r217** or newer, which has the hooks and settings migration this plugin uses.
+- A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r220** or newer.
+- [`cliphist`](https://github.com/sentriz/cliphist) with a running `wl-paste --watch cliphist store`
+  (the shell does not start the watcher), and `wl-clipboard` for `wl-copy`.
+- The `caelestia` CLI for emoji data; without it the packaged `emojis.txt` is used.
+- `lua` (5.x) for reading Lua Hyprland configs with descriptions; otherwise `hyprctl binds -j`.
 
 ## Settings
 
-`hiddenApps`, the desktop entry ids that are hidden.
+| Key | Description |
+| --- | --- |
+| `hiddenApps` | Desktop entry ids hidden from the launcher. |
+| `clipboard.action`, `clipboard.favouriteAction` | Command names, default `clipboard` and `clipfav`. |
+| `clipboard.historySize`, `clipboard.showImages` | Entries shown per query; include image entries. |
+| `emoji.action`, `emoji.favouriteAction`, `emoji.limit` | Command names (`emoji`, `emojifav`) and entries shown. |
+| `keybinds.action`, `keybinds.limit` | Command name (`keybinds`) and entries shown. |
+
+Clipboard favourites are kept in `~/.local/state/caelestia/clipboard/favourites.json` and emoji
+favourites and usage counts in `~/.local/state/caelestia/emoji/state.json`.
 
 ## Migration
 
-Replaces the launcher part of **MiDnight Essentials**; the hidden apps are copied on first start.
+Replaces the **Clipboard**, **Emoji** and **Keybinds** plugins and the hide-apps part of
+**MiDnight Essentials**. Their settings are copied into Launcher+ the first time it starts, and the
+favourites files above are shared, so nothing is lost. Remove the old plugins afterwards; they would
+otherwise register the same commands twice.
 
 ## License
 

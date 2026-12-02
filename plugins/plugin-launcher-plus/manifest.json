@@ -2,13 +2,16 @@
     "name": "launcherplus",
     "displayName": "Launcher+",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "api": 1,
     "icon": "apps",
-    "description": "Hide apps from the launcher with a button on each app row, and bring them back the same way.",
+    "description": "Launcher extras: clipboard history (>clipboard), emoji search (>emoji), a Hyprland keybind list (>keybinds), and a button on each app to hide it from the launcher.",
     "tags": [
         "midnight",
-        "launcher"
+        "launcher",
+        "clipboard",
+        "emoji",
+        "keybinds"
     ],
     "settings": "settings.qml",
     "migrateSettingsFrom": [
@@ -17,12 +20,90 @@
             "keys": [
                 "hiddenApps"
             ]
+        },
+        {
+            "id": "deeadly137/clipboard",
+            "keys": {
+                "action": "clipboard.action",
+                "favouriteAction": "clipboard.favouriteAction",
+                "historySize": "clipboard.historySize",
+                "showImages": "clipboard.showImages"
+            }
+        },
+        {
+            "id": "deeadly137/emoji",
+            "keys": {
+                "action": "emoji.action",
+                "favouriteAction": "emoji.favouriteAction",
+                "limit": "emoji.limit"
+            }
+        },
+        {
+            "id": "deeadly137/keybinds",
+            "keys": {
+                "action": "keybinds.action",
+                "limit": "keybinds.limit"
+            }
         }
     ],
     "entryPoints": [
         {
             "type": "custom",
             "source": "LauncherPlus.qml"
+        },
+        {
+            "type": "custom",
+            "source": "ClipboardStore.qml"
+        },
+        {
+            "type": "launcher-provider",
+            "source": "ClipboardProvider.qml",
+            "properties": {
+                "name": "clipboard",
+                "order": 30
+            }
+        },
+        {
+            "type": "launcher-provider",
+            "source": "ClipboardProvider.qml",
+            "properties": {
+                "name": "clipboard-favourites",
+                "order": 31,
+                "mode": "favourite"
+            }
+        },
+        {
+            "type": "custom",
+            "source": "EmojiStore.qml"
+        },
+        {
+            "type": "launcher-provider",
+            "source": "EmojiProvider.qml",
+            "properties": {
+                "name": "emoji",
+                "order": 40
+            }
+        },
+        {
+            "type": "launcher-provider",
+            "source": "EmojiProvider.qml",
+            "properties": {
+                "name": "emoji-favourites",
+                "order": 41,
+                "mode": "favourite"
+            }
+        },
+        {
+            "type": "custom",
+            "source": "KeybindStore.qml"
+        },
+        {
+            "type": "launcher-provider",
+            "source": "KeybindProvider.qml",
+            "properties": {
+                "name": "keybinds",
+                "order": 50
+            }
         }
     ]
 }

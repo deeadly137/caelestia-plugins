@@ -79,7 +79,7 @@ Item {
     }
 
     Connections {
-        target: root.settings
+        target: root.settings.live
 
         function onEngineSilentChanged() {
             root.restart();

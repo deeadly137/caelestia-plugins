@@ -10,7 +10,7 @@ import qs.services
 QtObject {
     id: root
 
-    readonly property string owner: "deeadly137/keybinds"
+    readonly property string owner: "deeadly137/launcherplus/keybinds"
 
     // Resolve the parser next to this component, dropping the plugin module's `?gen=N` query.
     readonly property string scriptPath: {
@@ -229,7 +229,7 @@ QtObject {
     }
 
     function onUnload(): void {
-        Hooks.clearValue("keybinds.store", "deeadly137/keybinds");
+        Hooks.clearValue("keybinds.store", "deeadly137/launcherplus/keybinds");
     }
 
     Component.onCompleted: {
