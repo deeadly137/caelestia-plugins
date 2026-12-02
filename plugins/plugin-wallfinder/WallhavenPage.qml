@@ -8,7 +8,7 @@ import Caelestia.Plugins
 import qs.components
 import qs.components.controls
 import qs.services
-import deeadly137.wallhaven
+import deeadly137.wallfinder
 
 // Wallhaven browser shown as a sub-page of Nexus > Wallpaper & style.
 Item {

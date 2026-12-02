@@ -26,11 +26,17 @@ PageBase {
 
     readonly property var installedPlugins: Array.from(Plugins.plugins).map(installedCard)
     readonly property var installedIds: installedPlugins.map(plugin => plugin.id)
-    readonly property var storePlugins: Array.from(PluginList.plugins)
-        .filter(plugin => installedIds.indexOf(plugin.id) === -1)
-        .map(plugin => Object.assign({}, plugin, {
+    readonly property var storePlugins: Array.from(PluginList.plugins).filter(plugin => installedIds.indexOf(plugin.id) === -1).map(plugin => Object.assign({}, plugin, {
             installed: false
         }))
+
+    // Index collections (the MiDnight ports, for example) get their own section with an
+    // Install all button; everything not in a collection is listed after them.
+    readonly property var collectionSections: Array.from(PluginList.collections).map(collection => ({
+                collection: collection,
+                available: root.storePlugins.filter(plugin => collection.plugins.includes(plugin.listedId))
+            }))
+    readonly property var otherStorePlugins: root.storePlugins.filter(plugin => !Array.from(PluginList.collections).some(collection => collection.plugins.includes(plugin.listedId)))
 
     function installedCard(plugin) {
         const banner = plugin.bannerSource ?? "";
@@ -62,9 +68,24 @@ PageBase {
         spacing: Tokens.spacing.extraSmall / 2
 
         Connections {
+            function onBatchFinished(installed: int, failures: var): void {
+                if (failures.length > 0)
+                    Toaster.toast(qsTr("Some plugins failed to install"), failures.join("\n"), "error");
+                else
+                    Toaster.toast(qsTr("Plugins installed"), qsTr("%n plugin(s) installed - enable them in the list above", "", installed), "extension");
+            }
+
+            target: PluginList
+        }
+
+        Connections {
             target: Plugins
 
             function onInstallFinished(pluginId, success, message): void {
+                // A collection install reports once, when the whole batch is done
+                if (PluginList.batchInstalling)
+                    return;
+
                 if (!success) {
                     Toaster.toast(qsTr("Plugin installation failed"), message, "error");
                     return;
@@ -73,8 +94,7 @@ PageBase {
                 const plugin = Array.from(Plugins.plugins).find(p => p.id === pluginId);
 
                 // Installed plugins start disabled, since enabling one runs its QML
-                const toastMessage =
-                    plugin && !plugin.enabled ? qsTr("%1 - enable it to use it").arg(pluginId) : pluginId;
+                const toastMessage = plugin && !plugin.enabled ? qsTr("%1 - enable it to use it").arg(pluginId) : pluginId;
                 Toaster.toast(qsTr("Plugin installed"), toastMessage, "extension");
 
                 if (plugin)
@@ -142,7 +162,7 @@ PageBase {
         StyledText {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.small
-            visible: !PluginList.loading && PluginList.error.length === 0 && root.storePlugins.length === 0
+            visible: !PluginList.loading && PluginList.error.length === 0 && root.storePlugins.length === 0 && root.collectionSections.length === 0
             text: qsTr("No plugins available.")
             color: Colours.palette.m3outline
             font: Tokens.font.body.medium
@@ -158,8 +178,76 @@ PageBase {
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
 
+        Repeater {
+            model: root.collectionSections
+
+            delegate: ColumnLayout {
+                id: section
+
+                required property var modelData
+
+                Layout.fillWidth: true
+                Layout.topMargin: Tokens.spacing.large
+                spacing: Tokens.spacing.small
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.medium
+
+                    MaterialIcon {
+                        text: section.modelData.collection.icon
+                        color: Colours.palette.m3primary
+                        fontStyle: Tokens.font.icon.large
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: section.modelData.collection.name
+                            font: Tokens.font.title.small
+                            elide: Text.ElideRight
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            visible: text.length > 0
+                            text: section.modelData.collection.description
+                            color: Colours.palette.m3onSurfaceVariant
+                            font: Tokens.font.body.small
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+
+                    TextButton {
+                        isRound: true
+                        text: {
+                            if (PluginList.batchInstalling)
+                                return qsTr("Installing %1/%2").arg(Math.min(PluginList.installDone + 1, PluginList.installTotal)).arg(PluginList.installTotal);
+                            if (section.modelData.available.length === 0)
+                                return qsTr("All installed");
+                            return qsTr("Install all (%1)").arg(section.modelData.available.length);
+                        }
+                        disabled: Plugins.installing || PluginList.batchInstalling || section.modelData.available.length === 0
+                        onClicked: PluginList.installAll(section.modelData.available)
+                    }
+                }
+
+                PluginGrid {
+                    plugins: section.modelData.available
+                }
+            }
+        }
+
+        SectionHeader {
+            visible: root.collectionSections.length > 0 && root.otherStorePlugins.length > 0
+            text: qsTr("More plugins")
+        }
+
         PluginGrid {
-            plugins: root.storePlugins
+            plugins: root.otherStorePlugins
         }
 
         // Repeater {

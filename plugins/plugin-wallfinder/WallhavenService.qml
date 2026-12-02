@@ -6,7 +6,7 @@ import qs.services
 import qs.utils
 
 // Wallhaven search and download. Owned by the page so its lifetime matches the page; results and
-// filters come from the plugin's `settings.filters` group. An Item so it can host its Processes.
+// filters come from the plugin's `settings.wallhaven` group. An Item so it can host its Processes.
 Item {
     id: root
 
@@ -18,13 +18,13 @@ Item {
 
     readonly property string apiBase: "https://wallhaven.cc/api/v1"
 
-    readonly property bool hasApiKey: String(settings.apiKey ?? "").trim() !== ""
-    readonly property bool wantsApiKey: (settings.filters.sketchy || settings.filters.nsfw) && !root.hasApiKey
+    readonly property bool hasApiKey: String(settings.wallhaven.apiKey ?? "").trim() !== ""
+    readonly property bool wantsApiKey: (settings.wallhaven.sketchy || settings.wallhaven.nsfw) && !root.hasApiKey
 
-    readonly property string categories: (settings.filters.general ? "1" : "0") + (settings.filters.anime ? "1" : "0") + (settings.filters.people ? "1" : "0")
-    readonly property string purity: (settings.filters.sfw ? "1" : "0") + (settings.filters.sketchy && root.hasApiKey ? "1" : "0") + (settings.filters.nsfw && root.hasApiKey ? "1" : "0")
-    readonly property string sorting: String(settings.filters.sorting ?? "relevance")
-    readonly property string atleast: String(settings.filters.minimumResolution ?? "any")
+    readonly property string categories: (settings.wallhaven.general ? "1" : "0") + (settings.wallhaven.anime ? "1" : "0") + (settings.wallhaven.people ? "1" : "0")
+    readonly property string purity: (settings.wallhaven.sfw ? "1" : "0") + (settings.wallhaven.sketchy && root.hasApiKey ? "1" : "0") + (settings.wallhaven.nsfw && root.hasApiKey ? "1" : "0")
+    readonly property string sorting: String(settings.wallhaven.sorting ?? "relevance")
+    readonly property string atleast: String(settings.wallhaven.minimumResolution ?? "any")
 
     // Search state
     property bool loading: false
@@ -84,7 +84,7 @@ Item {
         if (root.atleast !== "any")
             params.atleast = root.atleast;
         if (root.hasApiKey)
-            params.apikey = String(root.settings.apiKey).trim();
+            params.apikey = String(root.settings.wallhaven.apiKey).trim();
 
         const url = root.buildUrl("/search", params);
         root.query = q;

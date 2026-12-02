@@ -1,0 +1,90 @@
+{
+    "name": "wallfinder",
+    "displayName": "WallFinder",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "wallpaper",
+    "description": "Find and play wallpapers: folder tabs in the wallpaper picker, a picker quick toggle, Wallhaven search and download, and video, animated-image and Wallpaper Engine wallpapers that pause behind fullscreen windows.",
+    "tags": [
+        "midnight",
+        "wallpaper",
+        "wallhaven",
+        "video",
+        "wallpaper-engine"
+    ],
+    "settings": "settings.qml",
+    "migrateSettingsFrom": [
+        {
+            "id": "deeadly137/wallhaven",
+            "keys": {
+                "apiKey": "wallhaven.apiKey",
+                "filters.general": "wallhaven.general",
+                "filters.anime": "wallhaven.anime",
+                "filters.people": "wallhaven.people",
+                "filters.sfw": "wallhaven.sfw",
+                "filters.sketchy": "wallhaven.sketchy",
+                "filters.nsfw": "wallhaven.nsfw",
+                "filters.sorting": "wallhaven.sorting",
+                "filters.minimumResolution": "wallhaven.minimumResolution"
+            }
+        },
+        {
+            "id": "deeadly137/livewall",
+            "keys": {
+                "source": "live.source",
+                "engineSource": "live.engineSource",
+                "engineSilent": "live.engineSilent",
+                "engineVolume": "live.engineVolume"
+            }
+        },
+        {
+            "id": "deeadly137/dimessentials",
+            "keys": {
+                "pauseVideoOnFullscreen": "live.pauseOnFullscreen"
+            }
+        }
+    ],
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "WallFinder.qml"
+        },
+        {
+            "type": "custom",
+            "source": "EngineProvider.qml"
+        },
+        {
+            "type": "quick-toggle",
+            "source": "WallpaperToggle.qml",
+            "properties": {
+                "name": "wallpaper",
+                "title": "Wallpaper",
+                "description": "Open the wallpaper picker",
+                "order": 35
+            }
+        },
+        {
+            "type": "page-extension",
+            "source": "WallpaperSettings.qml",
+            "properties": {
+                "page": "wallpaper"
+            }
+        },
+        {
+            "type": "page-extension",
+            "source": "WallhavenPage.qml",
+            "properties": {
+                "page": "wallpaper",
+                "subpage": "wallhaven",
+                "subpageTitle": "Wallhaven",
+                "subpageIcon": "image",
+                "order": 20
+            }
+        },
+        {
+            "type": "desktop-widget",
+            "source": "LiveWallpaper.qml"
+        }
+    ]
+}

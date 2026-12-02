@@ -2,7 +2,7 @@
     "name": "emoji",
     "displayName": "Emoji",
     "author": "deeadly137",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "icon": "emoji_emotions",
     "description": "Emoji search in the launcher with usage-based ordering and a favourites list.",
     "tags": [

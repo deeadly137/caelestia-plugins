@@ -134,6 +134,23 @@ Singleton {
         }
     }
 
+    // `any()` calls every provider and returns true if one of them returned true. For hooks where
+    // several plugins each own part of an answer (keyboard focus for their own drawer).
+    function any(name: string, args = []): bool {
+        void root.revision;
+
+        const entries = root._functions[name];
+        for (const owner in entries ?? {}) {
+            try {
+                if (entries[owner].fn.apply(null, args) === true)
+                    return true;
+            } catch (e) {
+                console.warn("[Hooks] handler for", name, "from", owner, "failed:", e);
+            }
+        }
+        return false;
+    }
+
     // --- Component slots --------------------------------------------------------------------
     //
     // A slot is a list of components a host instantiates wherever it declares the slot. `properties`

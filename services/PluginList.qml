@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Caelestia.Plugins
 
 // Fetches the public plugin index. The index lives in the shell repository (`plugins/index.json`)
 // and only names repositories and subdirectories; the manifest in each plugin directory supplies
@@ -14,8 +15,63 @@ Singleton {
     property bool loading: false
     property string error
     property var plugins: []
+    // Named groups of index entries, e.g. every MiDnight port: [{id, name, description, icon,
+    // plugins: [listed ids]}]. A plugin still has its own index entry; a collection only groups it.
+    property var collections: []
     property int _pending: 0
     property int _generation: 0
+
+    // Installs run one at a time in the shell, so "Install all" queues the rest here.
+    property var installQueue: []
+    property int installTotal: 0
+    property int installDone: 0
+    property var installFailures: []
+    readonly property bool batchInstalling: installTotal > 0
+
+    readonly property Connections installWatch: Connections {
+        function onInstallFinished(pluginId: string, success: bool, message: string): void {
+            if (!root.batchInstalling)
+                return;
+            root.installDone++;
+            if (!success)
+                root.installFailures = root.installFailures.concat([`${pluginId}: ${message}`]);
+            root.installNext();
+        }
+
+        target: Plugins
+    }
+
+    signal batchFinished(int installed, var failures)
+
+    function installAll(entries): void {
+        const queued = new Set(root.installQueue.map(entry => entry.id));
+        const added = entries.filter(entry => !queued.has(entry.id) && Plugins.installingPlugin !== entry.id);
+        if (added.length === 0)
+            return;
+
+        if (!root.batchInstalling) {
+            root.installDone = 0;
+            root.installFailures = [];
+        }
+        root.installQueue = root.installQueue.concat(added);
+        root.installTotal += added.length;
+        if (!Plugins.installing)
+            root.installNext();
+    }
+
+    function installNext(): void {
+        if (root.installQueue.length === 0) {
+            const failures = root.installFailures;
+            const installed = root.installDone - failures.length;
+            root.installTotal = 0;
+            root.batchFinished(installed, failures);
+            return;
+        }
+
+        const [next, ...rest] = root.installQueue;
+        root.installQueue = rest;
+        Plugins.installPlugin(next.repo, next.path ?? "", next.id);
+    }
 
     function reload(): void {
         _generation++;
@@ -25,6 +81,7 @@ Singleton {
         error = "";
         _pending = 0;
         plugins = [];
+        collections = [];
 
         const xhr = new XMLHttpRequest();
         xhr.timeout = 15000;
@@ -47,9 +104,7 @@ Singleton {
                 if (!payload || !Array.isArray(payload.plugins))
                     throw new Error(qsTr("Invalid plugin index"));
 
-                entries = payload.plugins
-                    .filter(plugin => plugin && typeof plugin.id === "string" && plugin.id.trim().length > 0 && typeof plugin.repo === "string" && plugin.repo.trim().length > 0)
-                    .map(plugin => fallbackEntry(plugin));
+                entries = payload.plugins.filter(plugin => plugin && typeof plugin.id === "string" && plugin.id.trim().length > 0 && typeof plugin.repo === "string" && plugin.repo.trim().length > 0).map(plugin => fallbackEntry(plugin));
             } catch (e) {
                 loading = false;
                 error = e.message || qsTr("Invalid plugin index");
@@ -58,6 +113,7 @@ Singleton {
             }
 
             plugins = entries;
+            collections = parseCollections(JSON.parse(xhr.responseText).collections, entries);
             _pending = entries.length;
 
             if (entries.length === 0) {
@@ -85,6 +141,20 @@ Singleton {
 
         xhr.open("GET", indexUrl + "?t=" + Date.now());
         xhr.send();
+    }
+
+    function parseCollections(list, entries): var {
+        if (!Array.isArray(list))
+            return [];
+
+        const listed = new Set(entries.map(entry => entry.listedId));
+        return list.filter(c => c && typeof c.id === "string" && typeof c.name === "string" && Array.isArray(c.plugins)).map(c => ({
+                    id: c.id,
+                    name: c.name,
+                    description: typeof c.description === "string" ? c.description : "",
+                    icon: typeof c.icon === "string" && c.icon ? c.icon : "folder_special",
+                    plugins: c.plugins.map(id => String(id).trim().toLowerCase()).filter(id => listed.has(id))
+                })).filter(c => c.plugins.length > 0);
     }
 
     function fallbackEntry(plugin): var {
@@ -207,8 +277,7 @@ Singleton {
         const actualId = manifestId(manifest);
         if (actualId.length > 0) {
             if (actualId !== entry.listedId) {
-                console.warn("[PluginList]", "Repository", entry.repo, "declares", actualId,
-                    "but the index lists", entry.listedId, "- treating it as a different plugin");
+                console.warn("[PluginList]", "Repository", entry.repo, "declares", actualId, "but the index lists", entry.listedId, "- treating it as a different plugin");
             }
             entry.id = actualId;
         }
@@ -225,9 +294,7 @@ Singleton {
             entry.icon = String(manifest.icon);
 
         if (Array.isArray(manifest.tags)) {
-            entry.tags = manifest.tags
-                .map(tag => String(tag).trim())
-                .filter(tag => tag.length > 0);
+            entry.tags = manifest.tags.map(tag => String(tag).trim()).filter(tag => tag.length > 0);
         }
 
         entry.banner = resolveAsset(manifestUrl, manifest.banner || manifest.image || "");
@@ -257,11 +324,7 @@ Singleton {
             subpath = "";
 
         const base = "https://raw.githubusercontent.com/" + parts.owner + "/" + parts.repo + "/";
-        return [
-            base + "main/" + subpath + "manifest.json",
-            base + "master/" + subpath + "manifest.json",
-            base + "HEAD/" + subpath + "manifest.json"
-        ];
+        return [base + "main/" + subpath + "manifest.json", base + "master/" + subpath + "manifest.json", base + "HEAD/" + subpath + "manifest.json"];
     }
 
     function githubParts(repo): var {

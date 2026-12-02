@@ -10,6 +10,8 @@
 #include <qstringlist.h>
 #include <qvariant.h>
 
+#include <utility>
+
 #include "entrypoint.hpp"
 
 namespace caelestia::plugins {
@@ -117,6 +119,17 @@ public:
     [[nodiscard]] Q_INVOKABLE QString ensureDataDir() const;
 
     [[nodiscard]] QList<EntryPoint> entryPoints() const;
+
+    // One `migrateSettingsFrom` source: copy these settings paths from a plugin this one replaces.
+    // `keys` maps the old dotted path to the new dotted path.
+    struct SettingsMigration {
+        QString id;
+        QList<std::pair<QString, QString>> keys;
+
+        bool operator==(const SettingsMigration& other) const = default;
+    };
+
+    [[nodiscard]] QList<SettingsMigration> settingsMigrations() const;
     [[nodiscard]] bool valid() const;
     [[nodiscard]] QString error() const;
 
@@ -247,6 +260,7 @@ private:
     QString m_dir;
     QString m_path;
     QList<EntryPoint> m_entryPoints;
+    QList<SettingsMigration> m_settingsMigrations;
     QString m_parseError;
     QStringList m_warnings;
     QHash<quintptr, QString> m_entryPointErrors;

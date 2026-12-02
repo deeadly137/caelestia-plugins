@@ -73,6 +73,13 @@ settings, so the generated settings page stays free of array rows.
     star toggles
 - Settings: `settings.qml`
 
+## Opening it from a shortcut
+
+The plugin registers its trigger with the shell's `launcher` IPC target, so
+`qs -c caelestia ipc call launcher openClipboard` opens the launcher straight into this list.
+The MiDnight CLI's `caelestia clipboard` makes that call; the stock `caelestia-cli` opens its own fuzzel
+picker instead.
+
 ## License
 
 GPL-3.0-only. See `LICENSE`.

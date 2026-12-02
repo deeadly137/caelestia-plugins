@@ -5,13 +5,19 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Caelestia.Plugins
 import qs.services
 import qs.utils
 
 QtObject {
     id: root
 
+    required property SettingsObject settings
+
     readonly property string owner: "deeadly137/clipboard"
+    // `caelestia clipboard` from the MiDnight CLI calls the shell's `launcher` IPC target, which opens the
+    // launcher with this prefix, so the shortcut lands straight in this plugin's list.
+    readonly property string launcherSearch: String(root.settings?.trigger ?? "clip ")
     readonly property string stateDir: `${Paths.state}/clipboard`
     readonly property string favouritesPath: `${root.stateDir}/favourites.json`
 
@@ -127,10 +133,14 @@ QtObject {
 
     function onUnload(): void {
         Hooks.clearValue("clipboard.store", "deeadly137/clipboard");
+        Hooks.clearValue("launcher.search.clipboard", "deeadly137/clipboard");
     }
+
+    onLauncherSearchChanged: Hooks.setValue("launcher.search.clipboard", root.owner, root.launcherSearch)
 
     Component.onCompleted: {
         Hooks.setValue("clipboard.store", root.owner, root);
+        Hooks.setValue("launcher.search.clipboard", root.owner, root.launcherSearch);
         Quickshell.execDetached(["mkdir", "-p", root.stateDir]);
     }
 }

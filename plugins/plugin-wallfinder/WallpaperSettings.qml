@@ -21,8 +21,8 @@ ColumnLayout {
     required property SettingsObject settings
 
     readonly property string currentName: Wallpapers.actualCurrent ? Wallpapers.actualCurrent.split("/").pop() : ""
-    readonly property string engineScene: String(root.settings.engineSource ?? "")
-    readonly property bool engineActive: Wallpapers.externalProvider === "deeadly137/livewall"
+    readonly property string engineScene: String(root.settings.live.engineSource ?? "")
+    readonly property bool engineActive: Wallpapers.externalProvider === "deeadly137/wallfinder"
     property string errorText: ""
 
     spacing: Tokens.spacing.extraSmall / 2
@@ -43,11 +43,11 @@ ColumnLayout {
             if (project && typeof project.preview === "string" && project.preview.length > 0)
                 preview = `${dir}/${project.preview}`;
         } catch (e) {
-            console.warn("livewall: failed to parse project.json", e);
+            console.warn("wallfinder: failed to parse project.json", e);
         }
 
         root.errorText = "";
-        root.settings.engineSource = dir;
+        root.settings.live.engineSource = dir;
 
         // Use the scene preview as the wallpaper so the colour scheme and the wallpaper list stay
         // meaningful; the engine surface covers it while it is running.
@@ -63,7 +63,7 @@ ColumnLayout {
         first: true
         icon: "video_file"
         text: Tr.tr("Video or animated image")
-        subtext: root.settings.source || Tr.tr("None selected")
+        subtext: root.settings.live.source || Tr.tr("None selected")
         trailingIcon: "folder_open"
         onClicked: picker.open()
     }
@@ -104,8 +104,8 @@ ColumnLayout {
         last: root.engineScene === ""
         text: Tr.tr("Mute engine audio")
         subtext: Tr.tr("Start linux-wallpaperengine with --silent")
-        checked: root.settings.engineSilent ?? false
-        onToggled: root.settings.engineSilent = checked
+        checked: root.settings.live.engineSilent ?? false
+        onToggled: root.settings.live.engineSilent = checked
     }
 
     RowButton {
@@ -115,7 +115,7 @@ ColumnLayout {
         text: Tr.tr("Clear scene")
         onClicked: {
             root.errorText = "";
-            root.settings.engineSource = "";
+            root.settings.live.engineSource = "";
         }
     }
 
@@ -137,7 +137,7 @@ ColumnLayout {
         filterLabel: Tr.tr("Videos and animated images")
         filters: ["mp4", "m4v", "webm", "mkv", "mov", "avi", "gif", "webp"]
         onAccepted: path => {
-            root.settings.source = path;
+            root.settings.live.source = path;
             Wallpapers.setWallpaper(path);
         }
     }

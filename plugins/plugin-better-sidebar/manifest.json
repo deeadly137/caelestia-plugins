@@ -1,0 +1,66 @@
+{
+    "name": "bettersidebar",
+    "displayName": "Better Sidebar",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "view_sidebar",
+    "description": "MiDnight's sidebar: an AI assistant tab (Ollama, OpenRouter, OpenClaw) and an Arch Linux news tab next to the notifications, with the utilities panel kept separate.",
+    "tags": [
+        "midnight",
+        "sidebar",
+        "ai",
+        "news"
+    ],
+    "settings": "settings.qml",
+    "migrateSettingsFrom": [
+        {
+            "id": "deeadly137/dimessentials",
+            "keys": [
+                "showNews",
+                "initialSidebarTab",
+                "aiEnableOllama",
+                "aiOllamaUrl",
+                "aiDefaultOllamaModel",
+                "aiEnableOpenRouter",
+                "aiOpenRouterUrl",
+                "aiOpenRouterApiKey",
+                "aiOpenRouterModel",
+                "aiEnableOpenClaw",
+                "aiOpenClawUrl",
+                "aiOpenClawToken",
+                "aiOpenClawModel",
+                "aiEnableCelestialMode",
+                "aiActiveProvider",
+                "aiRecentModels",
+                "aiOllamaHistoryJson"
+            ]
+        }
+    ],
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "BetterSidebar.qml"
+        },
+        {
+            "type": "sidebar-page",
+            "source": "SidebarAi.qml",
+            "properties": {
+                "name": "ai",
+                "title": "AI Assistant",
+                "icon": "smart_toy",
+                "order": 10
+            }
+        },
+        {
+            "type": "sidebar-page",
+            "source": "SidebarNews.qml",
+            "properties": {
+                "name": "news",
+                "title": "News",
+                "icon": "newspaper",
+                "order": 20
+            }
+        }
+    ]
+}

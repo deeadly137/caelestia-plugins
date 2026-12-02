@@ -13,6 +13,22 @@ Scope {
     property bool launcherInterrupted
     readonly property bool hasFullscreen: Hypr.focusedWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1) ?? false
 
+    function openLauncher(search: string): void {
+        if (root.hasFullscreen)
+            return;
+        ShellState.launcherInitialSearch = search;
+        ShellState.forActive().launcher = true;
+    }
+
+    function openLauncherMode(mode: string): void {
+        const search = Hooks.value(`launcher.search.${mode}`, "");
+        if (!search) {
+            console.warn(lc, `No plugin provides the launcher "${mode}" mode`);
+            return;
+        }
+        root.openLauncher(search);
+    }
+
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
@@ -142,6 +158,25 @@ Scope {
         }
 
         target: "nexus"
+    }
+
+    // `caelestia clipboard` / `caelestia emoji -p` from the MiDnight CLI call these. The search
+    // prefix comes from whichever plugin provides the mode (`launcher.search.<mode>` value hook),
+    // so the shell does not need to know a plugin's trigger.
+    IpcHandler {
+        function open(search: string): void {
+            root.openLauncher(search);
+        }
+
+        function openClipboard(): void {
+            root.openLauncherMode("clipboard");
+        }
+
+        function openEmoji(): void {
+            root.openLauncherMode("emoji");
+        }
+
+        target: "launcher"
     }
 
     IpcHandler {

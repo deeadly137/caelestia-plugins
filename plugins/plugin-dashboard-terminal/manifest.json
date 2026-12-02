@@ -1,0 +1,39 @@
+{
+    "name": "dashterminal",
+    "displayName": "Dashboard Terminal",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "terminal",
+    "description": "A terminal tab in the dashboard: run shell commands and see their output without opening a terminal window.",
+    "tags": [
+        "midnight",
+        "dashboard",
+        "terminal"
+    ],
+    "settings": "settings.qml",
+    "migrateSettingsFrom": [
+        {
+            "id": "deeadly137/dimessentials",
+            "keys": [
+                "shell"
+            ]
+        }
+    ],
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "DashboardTerminal.qml"
+        },
+        {
+            "type": "dashboard-tab",
+            "source": "TerminalTab.qml",
+            "properties": {
+                "name": "terminal",
+                "title": "Terminal",
+                "icon": "terminal",
+                "order": 50
+            }
+        }
+    ]
+}

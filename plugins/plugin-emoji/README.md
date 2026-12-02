@@ -72,6 +72,13 @@ the plugin settings, so the generated settings page stays free of array and map 
     toggles
 - Settings: `settings.qml`
 
+## Opening it from a shortcut
+
+The plugin registers its trigger with the shell's `launcher` IPC target, so
+`qs -c caelestia ipc call launcher openEmoji` opens the launcher straight into this list.
+The MiDnight CLI's `caelestia emoji -p` makes that call; the stock `caelestia-cli` opens its own fuzzel
+picker instead.
+
 ## License
 
 GPL-3.0-only. See `LICENSE`.

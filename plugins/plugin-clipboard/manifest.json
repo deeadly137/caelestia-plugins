@@ -2,7 +2,7 @@
     "name": "clipboard",
     "displayName": "Clipboard",
     "author": "deeadly137",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "icon": "content_paste",
     "description": "Clipboard history in the launcher, backed by cliphist, with a favourites list.",
     "tags": [

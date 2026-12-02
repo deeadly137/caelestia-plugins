@@ -1,18 +1,6 @@
 import Caelestia.Plugins
 
 SettingsObject {
-    property string shell: "fish"
-    property string barPosition: "left"
-    property var hiddenApps: []
-
-    // Bar status icons
-    property bool showNotifications: true
-    property bool showPeripheralBattery: false
-    property var peripheralBatteryExcluded: []
-
-    // Pause video and animated wallpapers while a fullscreen window is visible
-    property bool pauseVideoOnFullscreen: true
-
     // Sidebar tabs
     property bool showNews: true
     property string initialSidebarTab: "notifications"
@@ -37,38 +25,6 @@ SettingsObject {
     property string aiActiveProvider: "ollama"
     property var aiRecentModels: []
     property string aiOllamaHistoryJson: "[]"
-
-    SettingMeta on shell {
-        label: "Terminal shell"
-        description: "Executable used by the dashboard terminal tab. Must accept -c COMMAND."
-        inputType: SettingMeta.TextField
-    }
-
-    SettingMeta on barPosition {
-        label: "Bar position"
-        description: "Screen edge the taskbar sits on. Empty follows the shell's own setting."
-        inputType: SettingMeta.SplitButton
-        options: ["left", "right", "top", "bottom"]
-        optionIcons: ["west", "east", "north", "south"]
-    }
-
-    SettingMeta on showNotifications {
-        label: "Notifications icon"
-        description: "Show the notification status icon in the bar."
-        inputType: SettingMeta.Switch
-    }
-
-    SettingMeta on showPeripheralBattery {
-        label: "Peripheral battery icons"
-        description: "Show batteries of mice, keyboards and headsets in the bar."
-        inputType: SettingMeta.Switch
-    }
-
-    SettingMeta on pauseVideoOnFullscreen {
-        label: "Pause on fullscreen"
-        description: "Pause video and animated wallpapers while a fullscreen window is visible."
-        inputType: SettingMeta.Switch
-    }
 
     SettingMeta on showNews {
         label: "News tab"

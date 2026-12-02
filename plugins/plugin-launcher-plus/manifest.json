@@ -1,0 +1,28 @@
+{
+    "name": "launcherplus",
+    "displayName": "Launcher+",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "apps",
+    "description": "Hide apps from the launcher with a button on each app row, and bring them back the same way.",
+    "tags": [
+        "midnight",
+        "launcher"
+    ],
+    "settings": "settings.qml",
+    "migrateSettingsFrom": [
+        {
+            "id": "deeadly137/dimessentials",
+            "keys": [
+                "hiddenApps"
+            ]
+        }
+    ],
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "LauncherPlus.qml"
+        }
+    ]
+}

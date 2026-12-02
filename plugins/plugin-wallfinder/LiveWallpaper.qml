@@ -10,7 +10,7 @@ Item {
 
     required property SettingsObject settings
 
-    readonly property string source: settings.source || ""
+    readonly property string source: settings.live.source || ""
     readonly property bool isAnimated: /\.(gif|webp|apng)$/i.test(source)
     readonly property bool active: isAnimated && source.length > 0 && Wallpapers.actualCurrent === source && !Wallpapers.externalActive
 

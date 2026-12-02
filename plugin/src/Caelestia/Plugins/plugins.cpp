@@ -1,5 +1,7 @@
 #include "plugins.hpp"
 
+#include <optional>
+
 #include <qcoreapplication.h>
 #include <qdir.h>
 #include <qelapsedtimer.h>
@@ -28,6 +30,35 @@ Q_LOGGING_CATEGORY(lcPlugins, "caelestia.plugins", QtInfoMsg)
 Q_LOGGING_CATEGORY(lcPluginsPerf, "caelestia.plugins.perf", QtDebugMsg)
 
 namespace caelestia::plugins {
+
+namespace {
+
+std::optional<QVariant> valueAtPath(const QVariantMap& map, const QString& path) {
+    const auto parts = path.split(QLatin1Char('.'));
+    QVariant current = map;
+    for (const auto& part : parts) {
+        const auto level = current.toMap();
+        if (!level.contains(part))
+            return std::nullopt;
+        current = level.value(part);
+    }
+    return current;
+}
+
+void setValueAtPath(QVariantMap& map, QStringView path, const QVariant& value) {
+    const auto dot = path.indexOf(QLatin1Char('.'));
+    if (dot == -1) {
+        map.insert(path.toString(), value);
+        return;
+    }
+
+    const auto head = path.left(dot).toString();
+    auto child = map.value(head).toMap();
+    setValueAtPath(child, path.mid(dot + 1), value);
+    map.insert(head, child);
+}
+
+} // namespace
 
 namespace {
 
@@ -436,6 +467,36 @@ void Plugins::loadConfig() {
     emit enabledChanged();
 }
 
+bool Plugins::migrateSettings(const PluginManifest* manifest) {
+    QVariantMap migrated;
+    QStringList sources;
+
+    for (const auto& migration : manifest->settingsMigrations()) {
+        const auto source = m_settings.value(migration.id).toMap();
+        bool used = false;
+
+        for (const auto& [from, to] : migration.keys) {
+            // An earlier source wins a path two sources both provide
+            if (valueAtPath(migrated, to))
+                continue;
+            if (const auto value = valueAtPath(source, from)) {
+                setValueAtPath(migrated, to, *value);
+                used = true;
+            }
+        }
+
+        if (used)
+            sources.append(migration.id);
+    }
+
+    if (migrated.isEmpty())
+        return false;
+
+    m_settings.insert(manifest->id(), migrated);
+    qCInfo(lcPlugins) << "Migrated settings for" << manifest->id() << "from" << sources;
+    return true;
+}
+
 void Plugins::saveConfig() {
     // Merge settings into settings from file so confs for removed plugins are preserved
     for (const auto* plugin : std::as_const(m_plugins))
@@ -567,8 +628,13 @@ void Plugins::rescan(bool force, const QSet<QString>& dirty, const QString& trig
 
         // Don't load from file if there are unsaved settings. Only a pass that reparsed the
         // manifest can have new values to apply; an untouched plugin already holds them.
-        if (touched && !manifest->hasUnsavedSettings())
+        if (touched && !manifest->hasUnsavedSettings()) {
+            // A plugin that replaces others starts from their saved values, once: only while it
+            // has no settings of its own, which the next save gives it either way.
+            if (manifest->valid() && !m_settings.contains(manifest->id()) && migrateSettings(manifest))
+                m_saveTimer->start();
             manifest->loadSettings(m_settings.value(manifest->id()).toMap());
+        }
 
         if (manifest->hasParseError())
             qCWarning(lcPlugins) << "Ignoring plugin" << manifest->id() << "-" << manifest->error();

@@ -143,6 +143,8 @@ private slots:
     void configKeepsStateOnNonObjectRoot();
     void configKeepsStateOnBrokenJson();
     void configSavesJsonObject();
+    void manifestParsesSettingsMigrations();
+    void settingsMigrateOnceFromReplacedPlugins();
     void reloadPluginBumpsGeneration();
     void entryPointsFollowPluginChanges();
     void rescanOnlyTouchesTheEditedPlugin();
@@ -669,6 +671,87 @@ void TestPlugins::configSavesJsonObject() {
     QCOMPARE(
         doc.object().value(QStringLiteral("enabled")).toArray().first().toString(), QStringLiteral("author/plugin"));
     QVERIFY(doc.object().value(QStringLiteral("settings")).isObject());
+}
+
+void TestPlugins::manifestParsesSettingsMigrations() {
+    const auto dir = writePlugin(QStringLiteral("migrate-ok"),
+        R"({"name":"New","author":"a","entryPoints":[{"type":"custom","source":"S.qml"}],
+            "migrateSettingsFrom":[
+                {"id":"A/Old","keys":["x","group.y"]},
+                {"id":"a/other","keys":{"filters.sort":"wall.sort"}}
+            ]})");
+    const PluginManifest manifest(dir, dir + QStringLiteral("/manifest.json"));
+    QVERIFY2(manifest.valid(), qUtf8Printable(manifest.error()));
+
+    const auto migrations = manifest.settingsMigrations();
+    QCOMPARE(migrations.size(), 2);
+    QCOMPARE(migrations[0].id, QStringLiteral("a/old"));
+    QCOMPARE(migrations[0].keys.size(), 2);
+    QCOMPARE(migrations[0].keys[1].first, QStringLiteral("group.y"));
+    QCOMPARE(migrations[0].keys[1].second, QStringLiteral("group.y"));
+    QCOMPARE(migrations[1].keys[0].first, QStringLiteral("filters.sort"));
+    QCOMPARE(migrations[1].keys[0].second, QStringLiteral("wall.sort"));
+
+    const auto bad = writePlugin(QStringLiteral("migrate-bad"),
+        R"({"name":"Bad","author":"a","entryPoints":[{"type":"custom","source":"S.qml"}],
+            "migrateSettingsFrom":[{"id":"noslash","keys":["x"]}]})");
+    const PluginManifest badManifest(bad, bad + QStringLiteral("/manifest.json"));
+    QVERIFY(!badManifest.valid());
+    QVERIFY(badManifest.error().contains(QStringLiteral("migrateSettingsFrom")));
+}
+
+void TestPlugins::settingsMigrateOnceFromReplacedPlugins() {
+    const auto dir = dataDir() + QStringLiteral("/newplugin");
+    QDir().mkpath(dir);
+    writeFile(dir + QStringLiteral("/manifest.json"),
+        R"({"name":"newplugin","author":"a","entryPoints":[{"type":"custom","source":"S.qml"}],
+            "migrateSettingsFrom":[
+                {"id":"a/first","keys":{"token":"token","filters.sort":"wall.sort","shared":"shared"}},
+                {"id":"a/second","keys":["shared","missing"]}
+            ]})");
+    writeFile(configPath(), R"({"enabled":[],"settings":{
+        "a/first":{"token":"secret","filters":{"sort":"toplist","nsfw":true},"shared":"from-first"},
+        "a/second":{"shared":"from-second"}
+    }})");
+
+    {
+        Plugins plugins;
+        plugins.componentComplete();
+        QTRY_VERIFY_WITH_TIMEOUT(
+            QJsonDocument::fromJson(readFile(configPath())).object().value(QStringLiteral("settings")).toObject().contains(
+                QStringLiteral("a/newplugin")),
+            3000);
+    }
+
+    auto settings = QJsonDocument::fromJson(readFile(configPath())).object().value(QStringLiteral("settings")).toObject();
+    const auto migrated = settings.value(QStringLiteral("a/newplugin")).toObject();
+    QCOMPARE(migrated.value(QStringLiteral("token")).toString(), QStringLiteral("secret"));
+    QCOMPARE(migrated.value(QStringLiteral("wall")).toObject().value(QStringLiteral("sort")).toString(),
+        QStringLiteral("toplist"));
+    QCOMPARE(migrated.value(QStringLiteral("shared")).toString(), QStringLiteral("from-first"));
+    QVERIFY(!migrated.contains(QStringLiteral("missing")));
+    QVERIFY(!migrated.contains(QStringLiteral("filters"))); // only listed paths move
+    // The old plugins keep their settings
+    QCOMPARE(settings.value(QStringLiteral("a/first")).toObject().value(QStringLiteral("token")).toString(),
+        QStringLiteral("secret"));
+
+    // Once the new id has settings, a changed source is never copied again
+    auto first = settings.value(QStringLiteral("a/first")).toObject();
+    first.insert(QStringLiteral("token"), QStringLiteral("rotated"));
+    settings.insert(QStringLiteral("a/first"), first);
+    QJsonObject root;
+    root.insert(QStringLiteral("enabled"), QJsonArray());
+    root.insert(QStringLiteral("settings"), settings);
+    writeFile(configPath(), QJsonDocument(root).toJson());
+
+    Plugins again;
+    again.componentComplete();
+    PluginManifest* manifest = nullptr;
+    for (const auto& entry : again.plugins())
+        if (auto* const candidate = entry.value<PluginManifest*>(); candidate && candidate->id() == QStringLiteral("a/newplugin"))
+            manifest = candidate;
+    QVERIFY(manifest);
+    QCOMPARE(manifest->settingsValues().value(QStringLiteral("token")).toString(), QStringLiteral("secret"));
 }
 
 void TestPlugins::reloadPluginBumpsGeneration() {

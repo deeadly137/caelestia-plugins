@@ -5,13 +5,19 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Caelestia.Plugins
 import qs.services
 import qs.utils
 
 QtObject {
     id: root
 
+    required property SettingsObject settings
+
     readonly property string owner: "deeadly137/emoji"
+    // `caelestia emoji` from the MiDnight CLI calls the shell's `launcher` IPC target, which opens the
+    // launcher with this prefix, so the shortcut lands straight in this plugin's list.
+    readonly property string launcherSearch: String(root.settings?.trigger ?? "emoji ")
     readonly property string stateDir: `${Paths.state}/emoji`
     readonly property string statePath: `${root.stateDir}/state.json`
 
@@ -147,10 +153,14 @@ QtObject {
 
     function onUnload(): void {
         Hooks.clearValue("emoji.store", "deeadly137/emoji");
+        Hooks.clearValue("launcher.search.emoji", "deeadly137/emoji");
     }
+
+    onLauncherSearchChanged: Hooks.setValue("launcher.search.emoji", root.owner, root.launcherSearch)
 
     Component.onCompleted: {
         Hooks.setValue("emoji.store", root.owner, root);
+        Hooks.setValue("launcher.search.emoji", root.owner, root.launcherSearch);
         Quickshell.execDetached(["mkdir", "-p", root.stateDir]);
         root.reader.running = true;
     }

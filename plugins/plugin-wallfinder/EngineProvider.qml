@@ -15,8 +15,8 @@ Item {
 
     required property SettingsObject settings
 
-    readonly property string providerId: "deeadly137/livewall"
-    readonly property string scenePath: String(root.settings.engineSource ?? "").trim()
+    readonly property string providerId: "deeadly137/wallfinder"
+    readonly property string scenePath: String(root.settings.live.engineSource ?? "").trim()
     readonly property string sceneDir: root.scenePath.endsWith("/project.json") ? root.scenePath.slice(0, -"/project.json".length) : root.scenePath
     readonly property bool ready: root.sceneDir !== "" && CUtils.fileExists(root.sceneDir + "/project.json")
 
@@ -28,10 +28,10 @@ Item {
 
     function engineArgs(screenName): var {
         const args = ["linux-wallpaperengine", "--screen-root", screenName, "--layer", "background"];
-        if (root.settings.engineSilent ?? false)
+        if (root.settings.live.engineSilent ?? false)
             args.push("--silent");
         else
-            args.push("--volume", String(Math.round(Number(root.settings.engineVolume ?? 0.15) * 100)));
+            args.push("--volume", String(Math.round(Number(root.settings.live.engineVolume ?? 0.15) * 100)));
         args.push(root.sceneDir);
         return args;
     }
@@ -40,7 +40,7 @@ Item {
         root.failed = true;
         root.running = false;
         root.error = message;
-        console.warn(`livewall: ${message}`);
+        console.warn(`wallfinder: ${message}`);
     }
 
     function start(): void {

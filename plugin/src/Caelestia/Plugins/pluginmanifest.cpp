@@ -14,6 +14,7 @@
 #include <qurl.h>
 #include <qversionnumber.h>
 
+#include <algorithm>
 #include <optional>
 
 #include "pluginmodule.hpp"
@@ -121,6 +122,8 @@ void PluginManifest::parse() {
     QString author;
     QString requirement;
     QStringList tags;
+    QList<SettingsMigration> settingsMigrations;
+    QString migrationError;
     QString banner;
     QString logo;
     QString settingsSource;
@@ -196,6 +199,36 @@ void PluginManifest::parse() {
             obj.value(QStringLiteral("settingsUi")).toString(), QStringLiteral("settingsUi"), false, &pathError)
                                .value_or(QString());
 
+        // `migrateSettingsFrom`: [{"id": "author/old", "keys": {"old.path": "new.path"} | ["path", ...]}]
+        const auto migrations = obj.value(QStringLiteral("migrateSettingsFrom"));
+        if (!migrations.isUndefined() && !migrations.isArray())
+            migrationError = QStringLiteral("'migrateSettingsFrom' must be an array");
+        for (const auto& value : migrations.toArray()) {
+            const auto source = value.toObject();
+            SettingsMigration migration;
+            migration.id = source.value(QStringLiteral("id")).toString().trimmed().toLower();
+
+            const auto keys = source.value(QStringLiteral("keys"));
+            if (keys.isArray()) {
+                for (const auto& key : keys.toArray())
+                    migration.keys.append({ key.toString(), key.toString() });
+            } else if (keys.isObject()) {
+                const auto map = keys.toObject();
+                for (auto it = map.begin(); it != map.end(); ++it)
+                    migration.keys.append({ it.key(), it.value().toString() });
+            }
+
+            const bool emptyKey = std::ranges::any_of(
+                migration.keys, [](const auto& pair) { return pair.first.isEmpty() || pair.second.isEmpty(); });
+            if (!migration.id.contains(QLatin1Char('/')) || migration.keys.isEmpty() || emptyKey) {
+                if (migrationError.isEmpty())
+                    migrationError = QStringLiteral("Each 'migrateSettingsFrom' entry needs an 'id' (author/name) "
+                                                    "and non-empty 'keys'");
+                continue;
+            }
+            settingsMigrations.append(migration);
+        }
+
         // Each entry point parses itself; the first that fails invalidates the whole manifest.
         QString entryPointError;
         const auto entryPointsArray = obj.value(QStringLiteral("entryPoints")).toArray();
@@ -252,6 +285,8 @@ void PluginManifest::parse() {
             parseError = pathError;
         else if (!entryPointError.isEmpty())
             parseError = entryPointError;
+        else if (!migrationError.isEmpty())
+            parseError = migrationError;
         else if (api < 1)
             parseError = QStringLiteral("Plugin API %1 is not a valid version").arg(api);
         else if (api > kPluginApiVersion)
@@ -302,6 +337,7 @@ void PluginManifest::parse() {
     ASSIGN(m_settingsSource, settingsSource, settingsSourceChanged)
     ASSIGN(m_settingsUiSource, settingsUiSource, settingsUiSourceChanged)
     ASSIGN(m_entryPoints, entryPoints, entryPointsChanged)
+    m_settingsMigrations = settingsMigrations;
 
 #undef ASSIGN
 
@@ -444,6 +480,10 @@ EntryPoint PluginManifest::settingsPage() const {
 
 bool PluginManifest::hasSettingsUi() const {
     return !m_settingsUiSource.isEmpty();
+}
+
+QList<PluginManifest::SettingsMigration> PluginManifest::settingsMigrations() const {
+    return m_settingsMigrations;
 }
 
 QList<EntryPoint> PluginManifest::entryPoints() const {

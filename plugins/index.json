@@ -1,5 +1,30 @@
 {
     "schema": 2,
+    "collections": [
+        {
+            "id": "midnight",
+            "name": "MiDnight plugin collection",
+            "icon": "dark_mode",
+            "description": "MiDnight Shell's features as separate plugins: install the whole set or only the parts you want.",
+            "plugins": [
+                "deeadly137/bettersidebar",
+                "deeadly137/taskbarplus",
+                "deeadly137/wallfinder",
+                "deeadly137/dashterminal",
+                "deeadly137/launcherplus",
+                "deeadly137/clipboard",
+                "deeadly137/emoji",
+                "deeadly137/keybinds",
+                "deeadly137/windowswitcher",
+                "deeadly137/dock",
+                "deeadly137/pipmanager",
+                "deeadly137/discordrpc",
+                "deeadly137/autogamemode",
+                "deeadly137/desktoplyrics",
+                "deeadly137/desktoppet"
+            ]
+        }
+    ],
     "plugins": [
         {
             "id": "deeadly137/desktoplyrics",
@@ -12,24 +37,9 @@
             "path": "plugins/plugin-desktop-pet"
         },
         {
-            "id": "deeadly137/livewall",
-            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
-            "path": "plugins/plugin-livewallpaper"
-        },
-        {
             "id": "deeadly137/nebulawidgets",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
             "path": "plugins/plugin-nebula-widgets"
-        },
-        {
-            "id": "deeadly137/wallhaven",
-            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
-            "path": "plugins/plugin-wallhaven"
-        },
-        {
-            "id": "deeadly137/dimessentials",
-            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
-            "path": "plugins/plugin-dim-essentials"
         },
         {
             "id": "xlonely/betterlyrics",
@@ -80,6 +90,31 @@
             "id": "xlonely/astra",
             "repo": "https://github.com/LonelyOmen/caelestia-plugins.git",
             "path": "plugins/astra-strike"
+        },
+        {
+            "id": "deeadly137/bettersidebar",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-better-sidebar"
+        },
+        {
+            "id": "deeadly137/taskbarplus",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-taskbar-plus"
+        },
+        {
+            "id": "deeadly137/wallfinder",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-wallfinder"
+        },
+        {
+            "id": "deeadly137/dashterminal",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-dashboard-terminal"
+        },
+        {
+            "id": "deeadly137/launcherplus",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-launcher-plus"
         }
     ]
 }

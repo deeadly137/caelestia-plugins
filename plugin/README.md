@@ -131,6 +131,16 @@ plugin's settings object when the property exists. The object may also define
 `function onUnload(): void {}`, which is called before it is destroyed on a reload, on disable and
 on shell shutdown. Use it to close sockets and unhook whatever the object registered elsewhere.
 
+Two more hook points a `custom` entry point can use:
+
+- `drawers.wantsKeyboard` is a function hook `state => bool`. The drawer window takes keyboard focus
+  while **any** registered provider returns true (the shell asks every provider through
+  `Hooks.any()`), so a sidebar page and a dashboard tab can each ask for their own drawer.
+- `launcher.search.<mode>` is a value hook holding a launcher search prefix (`clip `, `emoji `).
+  The shell's `launcher` IPC target opens the launcher with it: `qs -c caelestia ipc call launcher
+  openClipboard` / `openEmoji` use the `clipboard` / `emoji` modes, and `open <text>` opens with any
+  text. This is what the MiDnight CLI's `caelestia clipboard` and `caelestia emoji -p` call.
+
 ## Settings
 
 `settings.qml` must be a `SettingsObject` root. It is instantiated by the shell, never declared a
@@ -171,6 +181,22 @@ The page belongs to the plugin's QML module, which only exists while the plugin 
 disabled plugin shows the generated rows with a note to enable it. If the page fails to load, the
 generated rows are shown instead and the error is listed under Problems, so keep `SettingMeta`
 on the important settings as a fallback.
+
+### Replacing another plugin
+
+A plugin that takes over from another one (a split, or a rename) can bring its saved settings along:
+
+```json
+"migrateSettingsFrom": [
+    { "id": "author/oldplugin", "keys": ["apiKey", "theme"] },
+    { "id": "author/other", "keys": { "filters.sort": "search.sort" } }
+]
+```
+
+`keys` is either a list of paths kept as they are, or a map from the old path to the new one (dotted
+paths reach into groups). The shell applies it once, when it first discovers the plugin and only
+while the plugin has no saved settings of its own: values are copied, the old plugin's settings are
+left in place, and when two sources provide the same path the earlier one wins.
 
 ## Hot reload
 
