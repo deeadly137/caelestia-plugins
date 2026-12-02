@@ -81,6 +81,11 @@ class PluginManifest : public QObject {
     // Settings
     Q_PROPERTY(QString settingsSource READ settingsSource NOTIFY settingsSourceChanged)
     Q_PROPERTY(QString settingsUiSource READ settingsUiSource NOTIFY settingsUiSourceChanged)
+    // The `settingsUi` page as an entry point for an EntryPointLoader, which gives it settings
+    // injection, hot reload and failure reporting. A default (plugin-less) entry point when the
+    // manifest declares no `settingsUi`.
+    Q_PROPERTY(caelestia::plugins::EntryPoint settingsPage READ settingsPage NOTIFY settingsUiSourceChanged)
+    Q_PROPERTY(bool hasSettingsUi READ hasSettingsUi NOTIFY settingsUiSourceChanged)
     Q_PROPERTY(caelestia::plugins::SettingsObject* settings READ settings NOTIFY settingsChanged)
 
 public:
@@ -146,6 +151,8 @@ public:
 
     [[nodiscard]] QString settingsSource() const;
     [[nodiscard]] QString settingsUiSource() const;
+    [[nodiscard]] EntryPoint settingsPage() const;
+    [[nodiscard]] bool hasSettingsUi() const;
 
     // Lazily instantiates the plugin's SettingsObject on first access (null if it declares none)
     [[nodiscard]] SettingsObject* settings();

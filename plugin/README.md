@@ -145,6 +145,33 @@ property declarations instead.
 Settings values live in `~/.config/caelestia/plugins.json` under `settings.<id>`, so they survive
 reinstalling and disabling the plugin.
 
+### Custom settings page
+
+`settingsUi` names a QML file that replaces the generated rows on the plugin's Nexus page. The
+Enabled switch, Problems, Details and Remove sections stay around it.
+
+```qml
+import QtQuick
+import QtQuick.Layouts
+import Caelestia.Plugins
+import author.name // the plugin's own types, as in any entry point
+
+ColumnLayout {
+    required property SettingsObject settings // the same object the entry points get
+    property var plugin: null                 // optional: the plugin's manifest
+    property var nState: null                 // optional: Nexus state, to open sub-pages
+}
+```
+
+The page is loaded like an entry point, so it gets the same settings injection, hot reload and
+error reporting, and it is sized from its `implicitHeight` to the page width. Write settings
+directly (`settings.count = 4`); they are saved and every entry point sees the change.
+
+The page belongs to the plugin's QML module, which only exists while the plugin is enabled. A
+disabled plugin shows the generated rows with a note to enable it. If the page fails to load, the
+generated rows are shown instead and the error is listed under Problems, so keep `SettingMeta`
+on the important settings as a fallback.
+
 ## Hot reload
 
 Every plugin has a *generation*, a counter bumped whenever something it exposes changes. All

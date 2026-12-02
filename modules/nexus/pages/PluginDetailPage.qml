@@ -21,6 +21,15 @@ PageBase {
     readonly property var settings: plugin?.settings
     readonly property bool managed: plugin != null && Plugins.isManaged(plugin.id)
 
+    // A manifest `settingsUi` page replaces the generated rows. It is part of the plugin's QML
+    // module, which only exists while the plugin is enabled, so a disabled plugin shows the
+    // generated rows instead. If the page fails to load, the generated rows come back and the
+    // load error is listed under Problems.
+    readonly property bool hasCustomPage: (plugin?.valid ?? false) && (plugin?.hasSettingsUi ?? false)
+    readonly property bool customPage: hasCustomPage && (plugin?.enabled ?? false)
+    readonly property bool customPageFailed: customPage && settingsUiLoader.status === EntryPointLoader.Error
+    readonly property bool generatedRows: !customPage || customPageFailed
+
     property var rows: []
 
     // The manifest error (parse/duplicate id) comes first: it is why the plugin is not running.
@@ -216,14 +225,42 @@ PageBase {
 
         SectionHeader {
             text: Tr.tr("Settings")
-            visible: root.rows.length > 0 || root.anyModified
+            visible: root.hasCustomPage || root.rows.length > 0 || root.anyModified
         }
 
         StyledText {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             Layout.topMargin: Tokens.spacing.small
-            visible: root.rows.length === 0
+            Layout.bottomMargin: Tokens.spacing.small
+            visible: root.hasCustomPage && !root.customPage
+            text: Tr.tr("This plugin has its own settings page. Enable the plugin to use it.")
+            color: Colours.palette.m3outline
+            font: Tokens.font.body.small
+            wrapMode: Text.WordWrap
+        }
+
+        EntryPointLoader {
+            id: settingsUiLoader
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: implicitHeight
+            visible: root.customPage && !root.customPageFailed
+            entryPoint: root.customPage ? root.plugin.settingsPage : undefined
+
+            // `settings` and `entryPoint` are injected by the loader itself. A page can also
+            // declare `plugin` (its manifest) and `nState` (to open a Nexus sub-page or go back).
+            onItemChanged: settingsUiLoader.injectProperties(item, {
+                plugin: root.plugin,
+                nState: root.nState
+            })
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            Layout.leftMargin: Tokens.padding.small
+            Layout.topMargin: Tokens.spacing.small
+            visible: root.generatedRows && root.rows.length === 0
             text: Tr.tr("This plugin has no configurable settings.")
             color: Colours.palette.m3outline
             font: Tokens.font.body.small
@@ -231,7 +268,7 @@ PageBase {
         }
 
         Repeater {
-            model: root.rows
+            model: root.generatedRows ? root.rows : []
 
             DelegateChooser {
                 role: "header"

@@ -28,6 +28,9 @@ public:
         UtilitiesCard,    // Card in the utilities drawer
         DesktopWidget,    // Widget on the desktop, above the wallpaper and below normal windows
         PageExtension,    // Extra controls injected into an existing Nexus page
+        // A plugin's custom settings page (the manifest's `settingsUi`). Internal: built by
+        // PluginManifest::settingsPage, never accepted as an `entryPoints` type.
+        SettingsPage,
     };
     Q_ENUM(Type)
 
@@ -53,6 +56,10 @@ class EntryPoint {
 public:
     EntryPoint() = default;
     EntryPoint(const QJsonObject& json, PluginManifest* plugin);
+
+    // The entry point that loads a plugin's `settingsUi` page. `source` is the already validated
+    // relative path from the manifest.
+    [[nodiscard]] static EntryPoint settingsPage(const QString& source, PluginManifest* plugin);
 
     [[nodiscard]] bool operator==(const EntryPoint& other) const;
 

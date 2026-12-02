@@ -436,6 +436,16 @@ QString PluginManifest::settingsUiSource() const {
     return sourceUrl(m_settingsUiSource);
 }
 
+EntryPoint PluginManifest::settingsPage() const {
+    if (m_settingsUiSource.isEmpty())
+        return {};
+    return EntryPoint::settingsPage(m_settingsUiSource, const_cast<PluginManifest*>(this));
+}
+
+bool PluginManifest::hasSettingsUi() const {
+    return !m_settingsUiSource.isEmpty();
+}
+
 QList<EntryPoint> PluginManifest::entryPoints() const {
     return m_entryPoints;
 }

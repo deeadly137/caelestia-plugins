@@ -124,6 +124,8 @@ private slots:
     void manifestAcceptsLauncherProvider();
     void manifestRequiresNameForLauncherProvider();
     void manifestAcceptsUtilitiesCard();
+    void manifestExposesSettingsPage();
+    void manifestRejectsSettingsPageEntryPoint();
     void manifestChecksRequires();
     void manifestReadsApiVersion();
     void manifestRejectsNewerApi();
@@ -384,6 +386,45 @@ void TestPlugins::manifestAcceptsUtilitiesCard() {
     QCOMPARE(manifest.entryPoints().size(), 1);
     QCOMPARE(manifest.entryPoints().first().type(), EntryPointType::UtilitiesCard);
     QCOMPARE(manifest.entryPoints().first().properties().value(QStringLiteral("order")).toInt(), 10);
+}
+
+void TestPlugins::manifestExposesSettingsPage() {
+    const auto dir = writePlugin(QStringLiteral("settings-ui"),
+        R"({"name":"Page","author":"a","settings":"settings.qml","settingsUi":"./ui/SettingsPage.qml",
+            "entryPoints":[{"type":"custom","source":"S.qml"}]})");
+    const PluginManifest manifest(dir, dir + QStringLiteral("/manifest.json"));
+
+    QVERIFY2(manifest.valid(), qUtf8Printable(manifest.error()));
+    QVERIFY(manifest.hasSettingsUi());
+    const auto page = manifest.settingsPage();
+    QCOMPARE(page.type(), EntryPointType::SettingsPage);
+    QCOMPARE(page.source(), QStringLiteral("ui/SettingsPage.qml"));
+    QCOMPARE(page.plugin(), &manifest);
+    QVERIFY(page.error().isEmpty());
+    QCOMPARE(EntryPointType::toString(EntryPointType::SettingsPage), QStringLiteral("settings-page"));
+    // The page is not one of the plugin's entry points, so no host instantiates it
+    QCOMPARE(manifest.entryPoints().size(), 1);
+
+    const auto plain = writePlugin(QStringLiteral("settings-ui-none"),
+        R"({"name":"Plain","author":"a","entryPoints":[{"type":"custom","source":"S.qml"}]})");
+    const PluginManifest plainManifest(plain, plain + QStringLiteral("/manifest.json"));
+    QVERIFY(!plainManifest.hasSettingsUi());
+    QCOMPARE(plainManifest.settingsPage().plugin(), nullptr);
+
+    const auto escape = writePlugin(QStringLiteral("settings-ui-escape"),
+        R"({"name":"Escape","author":"a","settingsUi":"../Page.qml","entryPoints":[{"type":"custom","source":"S.qml"}]})");
+    const PluginManifest escapeManifest(escape, escape + QStringLiteral("/manifest.json"));
+    QVERIFY(!escapeManifest.valid());
+    QVERIFY(escapeManifest.error().contains(QStringLiteral("settingsUi")));
+}
+
+void TestPlugins::manifestRejectsSettingsPageEntryPoint() {
+    const auto dir = writePlugin(QStringLiteral("settings-page-entry"),
+        R"({"name":"Sneaky","author":"a","entryPoints":[{"type":"settings-page","source":"P.qml"}]})");
+    const PluginManifest manifest(dir, dir + QStringLiteral("/manifest.json"));
+
+    QVERIFY(!manifest.valid());
+    QVERIFY(manifest.error().contains(QStringLiteral("unknown type")));
 }
 
 void TestPlugins::manifestChecksRequires() {

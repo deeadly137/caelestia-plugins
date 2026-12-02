@@ -31,6 +31,9 @@ std::optional<EntryPointType::Type> EntryPointType::fromString(const QString& st
 }
 
 QString EntryPointType::toString(Type type) {
+    // Not in kTypeNames, so a manifest cannot declare it
+    if (type == SettingsPage)
+        return QStringLiteral("settings-page");
     for (const auto& [t, name] : kTypeNames)
         if (t == type)
             return name;
@@ -66,6 +69,14 @@ EntryPoint::EntryPoint(const QJsonObject& json, PluginManifest* plugin)
     }
 
     m_properties = json.value(QStringLiteral("properties")).toObject().toVariantMap();
+}
+
+EntryPoint EntryPoint::settingsPage(const QString& source, PluginManifest* plugin) {
+    EntryPoint entryPoint;
+    entryPoint.m_type = EntryPointType::SettingsPage;
+    entryPoint.m_source = source;
+    entryPoint.m_plugin = plugin;
+    return entryPoint;
 }
 
 bool EntryPoint::operator==(const EntryPoint& other) const {
