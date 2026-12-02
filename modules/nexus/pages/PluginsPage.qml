@@ -186,6 +186,11 @@ PageBase {
                 id: section
 
                 required property var modelData
+                property bool confirming: false
+                // Model data arrives as list wrappers without the newer Array methods, so copy first
+                readonly property var installable: Array.from(section.modelData.installable ?? [])
+                readonly property var unionPermissions: Array.from(new Set(section.installable.reduce((all, p) => all.concat(Array.from(p.permissions ?? [])), []))) // no flatMap in this JS engine
+                readonly property var sources: Array.from(new Set(section.installable.map(p => p.repo)))
 
                 Layout.fillWidth: true
                 Layout.topMargin: Tokens.spacing.large
@@ -231,8 +236,47 @@ PageBase {
                                 return qsTr("All installed");
                             return qsTr("Install all (%1)").arg(section.modelData.installable.length);
                         }
-                        disabled: Plugins.installing || PluginList.batchInstalling || section.modelData.installable.length === 0
-                        onClicked: PluginList.installAll(section.modelData.installable)
+                        disabled: section.confirming || Plugins.installing || PluginList.batchInstalling || section.modelData.installable.length === 0
+                        onClicked: section.confirming = true
+                    }
+                }
+
+                ConsentNote {
+                    visible: section.confirming
+                    sources: section.sources
+                    permissions: section.unionPermissions
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: section.confirming
+                    text: section.installable.map(p => p.name).join(", ")
+                    color: Colours.palette.m3onSurfaceVariant
+                    font: Tokens.font.body.small
+                    wrapMode: Text.WordWrap
+                }
+
+                ButtonRow {
+                    Layout.fillWidth: true
+                    visible: section.confirming
+                    spacing: Tokens.spacing.extraSmall
+
+                    TextButton {
+                        isRound: true
+                        fillWidth: true
+                        text: qsTr("Install %1 plugins").arg(section.installable.length)
+                        onClicked: {
+                            section.confirming = false;
+                            PluginList.installAll(section.installable);
+                        }
+                    }
+
+                    TextButton {
+                        isRound: true
+                        fillWidth: true
+                        type: TextButton.Tonal
+                        text: qsTr("Cancel")
+                        onClicked: section.confirming = false
                     }
                 }
 
@@ -371,6 +415,9 @@ PageBase {
 
         // TODO: it won't have the installed property, it would be more like checking instanceof PluginManifest vs another type
         readonly property bool isInstalled: modelData.installed ?? false
+        // Install asks first: the card shows where the plugin comes from and what it declares it
+        // uses, because enabling a plugin runs its code with the shell's permissions.
+        property bool confirming: false
 
         color: Colours.tPalette.m3surfaceContainer
         radius: Tokens.rounding.extraLarge
@@ -571,11 +618,54 @@ PageBase {
                 }
             }
 
+            ConsentNote {
+                Layout.topMargin: Tokens.spacing.medium
+                visible: plugin.confirming && !plugin.isInstalled
+                sources: [`${plugin.modelData.repo}${plugin.modelData.path ? ` → ${plugin.modelData.path}` : ""}`]
+                permissions: plugin.modelData.permissions ?? []
+                license: plugin.modelData.license ?? ""
+            }
+
             Loader {
                 Layout.topMargin: Tokens.spacing.medium
                 Layout.fillWidth: true
 
-                active: !plugin.isInstalled
+                active: !plugin.isInstalled && plugin.confirming
+                visible: active
+
+                sourceComponent: ButtonRow {
+                    spacing: Tokens.spacing.extraSmall
+
+                    TextButton {
+                        isRound: true
+                        shapeMorph: true
+                        fillWidth: true
+                        text: qsTr("Install")
+                        disabled: Plugins.installing
+                        font: Tokens.font.body.builders.small.width(110).build()
+                        onClicked: {
+                            plugin.confirming = false;
+                            Plugins.installPlugin(plugin.modelData.repo, plugin.modelData.path ?? "", plugin.modelData.id);
+                        }
+                    }
+
+                    TextButton {
+                        isRound: true
+                        shapeMorph: true
+                        fillWidth: true
+                        type: TextButton.Tonal
+                        text: qsTr("Cancel")
+                        font: Tokens.font.body.builders.small.width(110).build()
+                        onClicked: plugin.confirming = false
+                    }
+                }
+            }
+
+            Loader {
+                Layout.topMargin: Tokens.spacing.medium
+                Layout.fillWidth: true
+
+                active: !plugin.isInstalled && !plugin.confirming
                 visible: active
 
                 sourceComponent: ButtonRow {
@@ -595,7 +685,7 @@ PageBase {
                                 return;
                             }
 
-                            Plugins.installPlugin(plugin.modelData.repo, plugin.modelData.path ?? "", plugin.modelData.id);
+                            plugin.confirming = true;
                         }
                     }
 
@@ -619,6 +709,49 @@ PageBase {
             enabled: plugin.isInstalled
             acceptedButtons: Qt.LeftButton
             onTapped: root.openPlugin(plugin.modelData)
+        }
+    }
+
+    // What the user agrees to before installing: where the code comes from, what it says it uses,
+    // and that plugins are not sandboxed.
+    component ConsentNote: ColumnLayout {
+        property var sources: []
+        property var permissions: []
+        property string license
+
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.extraSmall
+
+        StyledText {
+            Layout.fillWidth: true
+            text: qsTr("From %1").arg(Array.from(sources ?? []).join(", "))
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            text: (permissions ?? []).length > 0 ? qsTr("It says it: %1").arg(Array.from(permissions).map(p => PluginList.permissionLabel(p)).join(", ")) : qsTr("It does not declare what it uses.")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+            wrapMode: Text.WordWrap
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            visible: (license ?? "").length > 0
+            text: qsTr("License: %1").arg(license)
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            text: qsTr("Plugins run with your permissions and are not checked by Caelestia. Install only plugins you trust; nothing runs until you enable it.")
+            color: Colours.palette.m3error
+            font: Tokens.font.body.small
+            wrapMode: Text.WordWrap
         }
     }
 }
