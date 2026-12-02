@@ -28,6 +28,70 @@ bool hasSingletonPragma(const QString& content) {
     return re.match(content).hasMatch();
 }
 
+// The file with comments and string literals blanked out (newlines kept), so a type name that only
+// appears in prose, e.g. `// state lives in Store.qml` or `text: "Open Store"`, is not taken for a use.
+QString codeOnly(const QString& content) {
+    QString out = content;
+
+    enum {
+        Code,
+        LineComment,
+        BlockComment,
+        String
+    } state = Code;
+
+    QChar quote;
+
+    for (qsizetype i = 0; i < out.size(); ++i) {
+        const auto c = out.at(i);
+        const auto next = i + 1 < out.size() ? out.at(i + 1) : QChar();
+
+        switch (state) {
+        case Code:
+            if (c == u'/' && next == u'/')
+                state = LineComment;
+            else if (c == u'/' && next == u'*')
+                state = BlockComment;
+            else if (c == u'"' || c == u'\'' || c == u'`') {
+                state = String;
+                quote = c;
+            }
+            continue;
+        case LineComment:
+            if (c == u'\n') {
+                state = Code;
+                continue;
+            }
+            break;
+        case BlockComment:
+            if (c == u'*' && next == u'/') {
+                out[i] = u' ';
+                out[++i] = u' ';
+                state = Code;
+                continue;
+            }
+            break;
+        case String:
+            if (c == u'\\' && next != u'\n') {
+                out[i] = u' ';
+                if (i + 1 < out.size())
+                    out[++i] = u' ';
+                continue;
+            }
+            if (c == quote || (c == u'\n' && quote != u'`')) {
+                state = Code;
+                continue;
+            }
+            break;
+        }
+
+        if (c != u'\n')
+            out[i] = u' ';
+    }
+
+    return out;
+}
+
 // Matches `import <uri>` at the start of a line, whether or not the author wrote a version after
 // it. Refuses to match a longer URI that merely starts with the same characters; `withSubmodules`
 // widens it to the URI's own submodules, i.e. `<uri>.Anything`.
@@ -283,13 +347,14 @@ QStringList PluginModule::checkImports(const QString& path, const QString& uri, 
     if (hasSelfImport || siblings.size() < 2)
         return warnings;
 
+    const auto code = codeOnly(content);
     QStringList used;
     for (const auto& sibling : siblings) {
         if (sibling == QFileInfo(path).completeBaseName() || sibling.isEmpty() || !sibling.front().isUpper())
             continue;
 
         static const QString pattern = QStringLiteral("\\b%1\\b");
-        if (QRegularExpression(pattern.arg(QRegularExpression::escape(sibling))).match(content).hasMatch())
+        if (QRegularExpression(pattern.arg(QRegularExpression::escape(sibling))).match(code).hasMatch())
             used.append(sibling);
     }
 

@@ -167,6 +167,7 @@ private slots:
     void failedUpdateKeepsTheInstalledVersion();
     void updateRefusesALinkedPlugin();
     void compareVersionsOrdersPluginVersions();
+    void implicitImportWarningIgnoresCommentsAndStrings();
 
 private:
     [[nodiscard]] QString pluginsRoot() const { return m_root->path() + QStringLiteral("/plugins"); }
@@ -1430,7 +1431,8 @@ void TestPlugins::updateReplacesThePluginAndKeepsItsState() {
 
     PluginManifest* manifest = nullptr;
     for (const auto& entry : plugins.plugins())
-        if (auto* const candidate = entry.value<PluginManifest*>(); candidate && candidate->id() == QStringLiteral("author/updatable"))
+        if (auto* const candidate = entry.value<PluginManifest*>();
+            candidate && candidate->id() == QStringLiteral("author/updatable"))
             manifest = candidate;
     QVERIFY(manifest);
     QCOMPARE(manifest->version(), QStringLiteral("2.0.0"));
@@ -1460,7 +1462,8 @@ void TestPlugins::failedUpdateKeepsTheInstalledVersion() {
     QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 2, 20000);
     QVERIFY(!spy.at(1).at(1).toBool());
 
-    const auto manifest = QJsonDocument::fromJson(readFile(dataDir() + QStringLiteral("/author-stable/manifest.json"))).object();
+    const auto manifest =
+        QJsonDocument::fromJson(readFile(dataDir() + QStringLiteral("/author-stable/manifest.json"))).object();
     QCOMPARE(manifest.value(QStringLiteral("name")).toString(), QStringLiteral("stable"));
     QCOMPARE(manifest.value(QStringLiteral("version")).toString(), QStringLiteral("1.0.0"));
     QVERIFY(!QFileInfo::exists(dataDir() + QStringLiteral("/.author-stable.old")));
@@ -1488,6 +1491,37 @@ void TestPlugins::compareVersionsOrdersPluginVersions() {
     QVERIFY(Plugins::compareVersions(QStringLiteral("1.2.0"), QStringLiteral("1.10.0")) < 0);
     QVERIFY(Plugins::compareVersions(QStringLiteral("v2"), QStringLiteral("1.9.9")) > 0);
     QCOMPARE(Plugins::compareVersions(QStringLiteral("1.0"), QStringLiteral("1.0.0")), 0);
+}
+
+void TestPlugins::implicitImportWarningIgnoresCommentsAndStrings() {
+    const auto dir = dataDir() + QStringLiteral("/prose");
+    QDir().mkpath(dir);
+    writeFile(dir + QStringLiteral("/manifest.json"),
+        R"({"name":"prose","author":"author","entryPoints":[{"type":"custom","source":"Tab.qml"}]})");
+    writeFile(dir + QStringLiteral("/Store.qml"), "import QtQuick\nQtObject {}\n");
+    // Store only in a comment, a block comment and strings
+    writeFile(dir + QStringLiteral("/Tab.qml"),
+        "// the state lives in Store.qml\nimport QtQuick\n/* Store */\nItem {\n    property string a: \"Open Store\"\n"
+        "    property string b: 'it\\'s the Store'\n    property string c: `Store ${1}`\n}\n");
+    // Store used as a type
+    writeFile(
+        dir + QStringLiteral("/Uses.qml"), "import QtQuick\nItem {\n    property string s: \"//\"\n    Store {}\n}\n");
+    writeFile(configPath(), R"({"enabled":["author/prose"]})");
+
+    Plugins plugins;
+    plugins.componentComplete();
+
+    PluginManifest* manifest = nullptr;
+    for (const auto& entry : plugins.plugins())
+        if (auto* const candidate = entry.value<PluginManifest*>();
+            candidate && candidate->id() == QStringLiteral("author/prose"))
+            manifest = candidate;
+    QVERIFY(manifest);
+
+    const auto warnings = manifest->warnings().join(QLatin1Char('\n'));
+    QVERIFY2(!warnings.contains(QStringLiteral("Tab.qml: implicit imports")), qPrintable(warnings));
+    QVERIFY2(warnings.contains(QStringLiteral("Uses.qml: implicit imports are disabled. To use Store")),
+        qPrintable(warnings));
 }
 
 QTEST_GUILESS_MAIN(TestPlugins)
