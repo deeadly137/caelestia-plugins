@@ -1,12 +1,12 @@
 # Window Switcher
 
 **Window Switcher** brings MiDnight Shell's window switcher to the Caelestia launcher as a
-searchable list. Type `windows ` and search by window title or application class; Enter focuses the
+searchable list. Type `>windows ` and search by window title or application class; Enter focuses the
 window. It follows the focused workspace by default, like the midnight setting it is ported from.
 
 ## Features
 
-- **Search open windows** — type `windows ` plus part of a title or class (`firefox`, `kitty`,
+- **Search open windows** — type `>windows ` plus part of a title or class (`firefox`, `kitty`,
   `notes`) and press Enter to focus the match.
 - **Active workspace filter** — by default only windows on the focused workspace are listed; a
   focused special workspace is handled too. Turn it off to search every workspace.
@@ -44,7 +44,7 @@ Enable the plugin in `~/.config/caelestia/plugins.json`:
 
 ## Use
 
-1. Open the launcher and type `windows `.
+1. Open the launcher and type `>windows `.
 2. Narrow the list with part of a window title or class.
 3. Press Enter on a row to focus that window; the launcher closes.
 
@@ -54,7 +54,7 @@ Windows that are hidden or not mapped are skipped, since they cannot be focused 
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `trigger` | string | Prefix for the list. Default `windows ` (keep the trailing space). |
+| `action` | string | Command after the launcher's action prefix. Default `windows` (`>windows`). |
 | `activeWorkspaceOnly` | bool | List only windows on the focused workspace. |
 | `limit` | int | Maximum number of windows shown per query. |
 

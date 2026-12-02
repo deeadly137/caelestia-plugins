@@ -1,20 +1,20 @@
 import Caelestia.Plugins
 
 SettingsObject {
-    property string trigger: "emoji "
-    property string favouriteTrigger: "efav "
+    property string action: "emoji"
+    property string favouriteAction: "emojifav"
     property int limit: 20
 
-    SettingMeta on trigger {
-        label: "Emoji trigger"
-        description: "Prefix that shows the emoji list, including the trailing space."
-        icon: "emoji_emotions"
+    SettingMeta on action {
+        label: "Emoji command"
+        description: "Searches emoji. Name after the launcher's command prefix (\">\" by default), so \"emoji\" opens it as \">emoji\"."
+        icon: "mood"
         inputType: SettingMeta.TextField
     }
 
-    SettingMeta on favouriteTrigger {
-        label: "Favourites trigger"
-        description: "Prefix that lists emoji as favourite toggles and keeps the launcher open."
+    SettingMeta on favouriteAction {
+        label: "Favourites command"
+        description: "Lists emoji as favourite toggles and keeps the launcher open. Name after the launcher's command prefix (\">\" by default), so \"emojifav\" opens it as \">emojifav\"."
         icon: "star"
         inputType: SettingMeta.TextField
     }

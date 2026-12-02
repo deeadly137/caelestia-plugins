@@ -69,13 +69,13 @@ Item {
                         Wallpapers.previewColourLock = true;
                     Wallpapers.setWallpaper(currentItem.modelData.path);
                     root.screenState.launcher = false;
+                } else if (currentItem.modelData?.pluginLauncher) {
+                    currentItem.activate();
                 } else if (text.startsWith(GlobalConfig.launcher.actionPrefix)) {
                     if (text.startsWith(`${GlobalConfig.launcher.actionPrefix}calc `))
                         currentItem.onClicked();
                     else
                         currentItem.modelData.onClicked(list.currentList);
-                } else if (currentItem.modelData?.pluginLauncher) {
-                    currentItem.activate();
                 } else {
                     Apps.launch(currentItem.modelData);
                     root.screenState.launcher = false;

@@ -2,7 +2,7 @@
     "name": "keybinds",
     "displayName": "Keybinds",
     "author": "deeadly137",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "icon": "keyboard",
     "description": "Searchable Hyprland keybind list in the launcher, with friendly descriptions and run-on-enter.",
     "tags": [

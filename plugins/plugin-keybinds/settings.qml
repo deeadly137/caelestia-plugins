@@ -1,12 +1,12 @@
 import Caelestia.Plugins
 
 SettingsObject {
-    property string trigger: "keybinds "
+    property string action: "keybinds"
     property int limit: 100
 
-    SettingMeta on trigger {
-        label: "Keybinds trigger"
-        description: "Prefix that shows the keybind list, including the trailing space."
+    SettingMeta on action {
+        label: "Keybinds command"
+        description: "Lists Hyprland keybinds. Name after the launcher's command prefix (\">\" by default), so \"keybinds\" opens it as \">keybinds\"."
         icon: "keyboard"
         inputType: SettingMeta.TextField
     }

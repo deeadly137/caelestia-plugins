@@ -33,7 +33,7 @@ StyledListView {
                 if (text.startsWith(`${prefix}${action} `))
                     return action;
 
-            return "actions";
+            return providers.matchesAction(text) ? "plugin" : "actions";
         }
 
         return "apps";
@@ -42,7 +42,9 @@ StyledListView {
     function resultsForText(text: string): var {
         switch (stateForText(text)) {
         case "actions":
-            return Actions.query(text);
+            return [...Actions.query(text), ...providers.actionResults(text)];
+        case "plugin":
+            return providers.query(text).filter(result => result.pluginTrigger);
         case "calc":
             return [0];
         case "scheme":
@@ -100,6 +102,13 @@ StyledListView {
     states: [
         State {
             name: "apps"
+
+            PropertyChanges {
+                root.delegate: launcherItem
+            }
+        },
+        State {
+            name: "plugin"
 
             PropertyChanges {
                 root.delegate: launcherItem

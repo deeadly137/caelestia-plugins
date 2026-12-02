@@ -15,7 +15,9 @@ QtObject {
     property string mode: "copy"
 
     readonly property var store: Hooks.value("emoji.store")
-    readonly property string trigger: root.mode === "favourite" ? (root.settings?.favouriteTrigger ?? "efav ") : (root.settings?.trigger ?? "emoji ")
+    readonly property string action: root.mode === "favourite" ? (root.settings?.favouriteAction ?? "emojifav") : (root.settings?.action ?? "emoji")
+    readonly property string actionDescription: root.mode === "favourite" ? "Star or unstar emoji" : "Search and copy emoji"
+    readonly property string actionIcon: root.mode === "favourite" ? "star" : "mood"
     readonly property int limit: Math.max(1, Number(root.settings?.limit) || 20)
 
     function query(text: string): var {

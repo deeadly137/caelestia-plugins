@@ -11,7 +11,9 @@ QtObject {
     required property SettingsObject settings
 
     readonly property var store: Hooks.value("windowswitcher.store")
-    readonly property string trigger: root.settings?.trigger ?? "windows "
+    readonly property string action: root.settings?.action ?? "windows"
+    readonly property string actionDescription: "Search and focus open windows"
+    readonly property string actionIcon: "select_window"
     readonly property int limit: Math.max(1, Number(root.settings?.limit) || 20)
 
     function query(text: string): var {

@@ -10,7 +10,9 @@ QtObject {
     required property SettingsObject settings
 
     readonly property var store: Hooks.value("keybinds.store")
-    readonly property string trigger: root.settings?.trigger ?? "keybinds "
+    readonly property string action: root.settings?.action ?? "keybinds"
+    readonly property string actionDescription: "Search Hyprland keybinds"
+    readonly property string actionIcon: "keyboard"
     readonly property int limit: Math.max(1, Number(root.settings?.limit) || 100)
 
     function query(text: string): var {

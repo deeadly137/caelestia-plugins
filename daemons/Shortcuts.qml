@@ -21,12 +21,12 @@ Scope {
     }
 
     function openLauncherMode(mode: string): void {
-        const search = Hooks.value(`launcher.search.${mode}`, "");
-        if (!search) {
-            console.warn(lc, `No plugin provides the launcher "${mode}" mode`);
+        const action = Hooks.value(`launcher.action.${mode}`, "");
+        if (!action) {
+            console.warn(lc, `No plugin provides the launcher "${mode}" action`);
             return;
         }
-        root.openLauncher(search);
+        root.openLauncher(`${GlobalConfig.launcher.actionPrefix}${action} `);
     }
 
     // qmllint disable unresolved-type
@@ -160,9 +160,9 @@ Scope {
         target: "nexus"
     }
 
-    // `caelestia clipboard` / `caelestia emoji -p` from the MiDnight CLI call these. The search
-    // prefix comes from whichever plugin provides the mode (`launcher.search.<mode>` value hook),
-    // so the shell does not need to know a plugin's trigger.
+    // `caelestia clipboard` / `caelestia emoji -p` from the MiDnight CLI call these. The action name
+    // comes from whichever plugin provides the mode (`launcher.action.<mode>` value hook), so the
+    // launcher opens on `>clipboard ` with the user's action prefix.
     IpcHandler {
         function open(search: string): void {
             root.openLauncher(search);

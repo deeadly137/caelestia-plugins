@@ -1,12 +1,12 @@
 # Keybinds
 
-**Keybinds** brings MiDnight Shell's keybind browser to the Caelestia launcher. Type `keybinds `
+**Keybinds** brings MiDnight Shell's keybind browser to the Caelestia launcher. Type `>keybinds `
 and search the active Hyprland bindings by key combination, friendly description or raw action.
 Enter runs the binding.
 
 ## Features
 
-- **Searchable keybind list** — type `keybinds ` and part of a key combination (`Super + R`), a
+- **Searchable keybind list** — type `>keybinds ` and part of a key combination (`Super + R`), a
   description (`launcher`, `screenshot`, `workspace`) or a dispatcher.
 - **Friendly names** — Lua configs are parsed by the bundled `parse_keybinds.lua`, so rows show
   descriptions such as *Toggle Launcher* and *Screenshot Region* instead of dispatcher internals.
@@ -44,7 +44,7 @@ Enable the plugin in `~/.config/caelestia/plugins.json`:
 
 ## Use
 
-1. Open the launcher and type `keybinds `.
+1. Open the launcher and type `>keybinds `.
 2. Narrow the list with a key combination, a description or a dispatcher.
 3. Press Enter on a row to run that binding.
 
@@ -54,7 +54,7 @@ The list is read when the shell starts and rebuilt after a Hyprland config reloa
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `trigger` | string | Prefix for the list. Default `keybinds ` (keep the trailing space). |
+| `action` | string | Command after the launcher's action prefix. Default `keybinds` (`>keybinds`). |
 | `limit` | int | Maximum number of keybinds shown per query. |
 
 ## Plugin details

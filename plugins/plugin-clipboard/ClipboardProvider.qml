@@ -15,7 +15,9 @@ QtObject {
     property string mode: "copy"
 
     readonly property var store: Hooks.value("clipboard.store")
-    readonly property string trigger: root.mode === "favourite" ? (root.settings?.favouriteTrigger ?? "cfav ") : (root.settings?.trigger ?? "clip ")
+    readonly property string action: root.mode === "favourite" ? (root.settings?.favouriteAction ?? "clipfav") : (root.settings?.action ?? "clipboard")
+    readonly property string actionDescription: root.mode === "favourite" ? "Star or unstar clipboard entries" : "Search the clipboard history"
+    readonly property string actionIcon: root.mode === "favourite" ? "star" : "content_paste"
     readonly property int limit: Math.max(1, Number(root.settings?.historySize) || 20)
 
     function query(text: string): var {

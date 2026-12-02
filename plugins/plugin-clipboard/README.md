@@ -6,12 +6,12 @@ keeps a favourites list so frequently used snippets stay on top.
 
 ## Features
 
-- **History in the launcher** — type `clip ` and pick an entry. Enter copies it and closes the
+- **History in the launcher** — type `>clipboard ` and pick an entry. Enter copies it and closes the
   launcher.
-- **Favourites** — type `cfav ` to list clips as star toggles. Enter stars or unstars a clip and
+- **Favourites** — type `>clipfav ` to list clips as star toggles. Enter stars or unstars a clip and
   leaves the launcher open, so several can be marked in one go. Starred clips sort first in both
   lists.
-- **Search** — the text after the trigger filters the history by preview, case-insensitively.
+- **Search** — the text after the command filters the history by preview, case-insensitively.
 - **Images** — binary entries are listed with their dimensions and copied as images. Turn them off
   in settings if the history is text-only.
 - **Toasts** — copying shows the usual shell toast with the copied preview.
@@ -44,9 +44,9 @@ Enable the plugin in `~/.config/caelestia/plugins.json`:
 
 ## Use
 
-1. Open the launcher and type `clip `, then part of the text you copied.
+1. Open the launcher and type `>clipboard `, then part of the text you copied.
 2. Press Enter on a result to copy it back and close the launcher.
-3. Type `cfav ` instead to star or unstar clips; the launcher stays open while you do.
+3. Type `>clipfav ` instead to star or unstar clips; the launcher stays open while you do.
 
 The history itself is owned by `cliphist`; this plugin only reads and decodes it.
 
@@ -54,8 +54,8 @@ The history itself is owned by `cliphist`; this plugin only reads and decodes it
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `trigger` | string | Prefix for the copy list. Default `clip ` (keep the trailing space). |
-| `favouriteTrigger` | string | Prefix for the favourite toggles. Default `cfav `. |
+| `action` | string | Command for the history, after the launcher's action prefix. Default `clipboard` (`>clipboard`). |
+| `favouriteAction` | string | Command for the favourite toggles. Default `clipfav` (`>clipfav`). |
 | `historySize` | int | Maximum number of clips shown per query. |
 | `showImages` | bool | Include binary (image) clipboard entries. |
 
@@ -75,7 +75,7 @@ settings, so the generated settings page stays free of array rows.
 
 ## Opening it from a shortcut
 
-The plugin registers its trigger with the shell's `launcher` IPC target, so
+The plugin registers its command with the shell's `launcher` IPC target, so
 `qs -c caelestia ipc call launcher openClipboard` opens the launcher straight into this list.
 The MiDnight CLI's `caelestia clipboard` makes that call; the stock `caelestia-cli` opens its own fuzzel
 picker instead.

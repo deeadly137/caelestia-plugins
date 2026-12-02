@@ -1,14 +1,14 @@
 import Caelestia.Plugins
 
 SettingsObject {
-    property string trigger: "windows "
+    property string action: "windows"
     property bool activeWorkspaceOnly: true
     property int limit: 20
 
-    SettingMeta on trigger {
-        label: "Window trigger"
-        description: "Prefix that shows the window list, including the trailing space."
-        icon: "window"
+    SettingMeta on action {
+        label: "Windows command"
+        description: "Lists open windows. Name after the launcher's command prefix (\">\" by default), so \"windows\" opens it as \">windows\"."
+        icon: "select_window"
         inputType: SettingMeta.TextField
     }
 

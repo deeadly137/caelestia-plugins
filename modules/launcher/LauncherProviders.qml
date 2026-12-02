@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Caelestia
+import Caelestia.Config
 import Caelestia.Plugins
 
 // Hosts `launcher-provider` entry points. A provider is a plain object with a
@@ -9,6 +10,10 @@ import Caelestia.Plugins
 // after the stock app results, unless the provider declared a `trigger` prefix that matched, in
 // which case they are shown first so Enter runs the provider. A matched trigger passes the rest of
 // the query, which may be empty so `clip ` can show a full history.
+//
+// A provider can instead declare an `action` (`clipboard`): its trigger is then the launcher's
+// action prefix plus the name (`>clipboard `), it is listed with the stock commands when only the
+// prefix is typed, and choosing it there autocompletes the trigger.
 //
 // The host lives with the launcher, so providers are only loaded while the launcher is open.
 Item {
@@ -27,6 +32,57 @@ Item {
             });
     }
 
+    function actionOf(loader: var): string {
+        const provider = loader?.item;
+        return String(provider?.action ?? loader?.entryPoint?.properties?.action ?? "").trim();
+    }
+
+    function triggerOf(loader: var): string {
+        const action = root.actionOf(loader);
+        if (action.length > 0)
+            return `${GlobalConfig.launcher.actionPrefix}${action} `;
+        // A provider may compute its trigger, but usually it is static and lives in the manifest
+        // properties.
+        return String(loader?.item?.trigger ?? loader?.entryPoint?.properties?.trigger ?? "");
+    }
+
+    // Whether `text` belongs to a provider action, so the launcher shows provider results instead
+    // of the stock command list.
+    function matchesAction(text: string): bool {
+        void root.revision;
+        const lower = text.toLowerCase();
+        for (let i = 0; i < providerRepeater.count; i++) {
+            const loader = providerRepeater.itemAt(i);
+            if (root.actionOf(loader).length > 0 && lower.startsWith(root.triggerOf(loader).toLowerCase()))
+                return true;
+        }
+        return false;
+    }
+
+    // Command-list rows for provider actions whose name contains what was typed after the prefix.
+    function actionResults(text: string): var {
+        void root.revision;
+        const prefix = GlobalConfig.launcher.actionPrefix;
+        const typed = text.slice(prefix.length).trim().toLowerCase();
+        const results = [];
+        for (let i = 0; i < providerRepeater.count; i++) {
+            const loader = providerRepeater.itemAt(i);
+            const action = root.actionOf(loader);
+            if (action.length === 0 || !action.toLowerCase().includes(typed))
+                continue;
+
+            const provider = loader.item;
+            const properties = loader.entryPoint?.properties ?? {};
+            results.push({
+                name: action,
+                desc: String(provider?.actionDescription ?? properties.description ?? loader.entryPoint?.plugin?.description ?? ""),
+                icon: String(provider?.actionIcon ?? properties.icon ?? loader.entryPoint?.plugin?.icon ?? "extension"),
+                onClicked: list => list.search.text = `${prefix}${action} `
+            });
+        }
+        return results;
+    }
+
     function query(text: string): var {
         // Track the registry so adding/removing a provider re-evaluates the caller's binding.
         CUtils.dependency(Plugins.entryPointsRevision);
@@ -38,10 +94,8 @@ Item {
             if (!provider || typeof provider.query !== "function")
                 continue;
 
-            // A provider may compute its trigger, but usually it is static and lives in the
-            // manifest properties.
             const configured = loader?.entryPoint?.properties ?? {};
-            const trigger = String(provider.trigger ?? configured.trigger ?? "");
+            const trigger = root.triggerOf(loader);
             let queryText = text;
             if (trigger.length > 0) {
                 if (!text.toLowerCase().startsWith(trigger.toLowerCase()))

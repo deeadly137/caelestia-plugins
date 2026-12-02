@@ -2,7 +2,7 @@
     "name": "windowswitcher",
     "displayName": "Window Switcher",
     "author": "deeadly137",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "icon": "window",
     "description": "Search open Hyprland windows in the launcher and focus one, optionally limited to the active workspace.",
     "tags": [

@@ -91,6 +91,13 @@ provider. Results from a provider without a trigger are appended after the apps.
 results per query (default 5). The provider is a plain object, not an item, and `properties.name`
 identifies it.
 
+Instead of a raw `trigger`, a provider can declare an `action` name (on the object or in the manifest
+`properties`). Its trigger is then the launcher's action prefix plus the name (`>clipboard `), the
+launcher shows its results instead of the command list once that is typed, and the command list
+(`>` alone) shows the action with `actionDescription` and `actionIcon` (falling back to the
+manifest `description`/`icon`); choosing it there autocompletes the trigger. Prefer an action: it
+follows the user's `launcher.actionPrefix` and is discoverable.
+
 A `utilities-card` is appended to the utilities drawer below the stock cards, sorted by
 `properties.order` and name. The item gets `props`, `screenState` and `popouts` injected when it
 declares them. Set its own `visible` to `false` when it has nothing to show; an invisible card is
@@ -136,10 +143,11 @@ Two more hook points a `custom` entry point can use:
 - `drawers.wantsKeyboard` is a function hook `state => bool`. The drawer window takes keyboard focus
   while **any** registered provider returns true (the shell asks every provider through
   `Hooks.any()`), so a sidebar page and a dashboard tab can each ask for their own drawer.
-- `launcher.search.<mode>` is a value hook holding a launcher search prefix (`clip `, `emoji `).
-  The shell's `launcher` IPC target opens the launcher with it: `qs -c caelestia ipc call launcher
-  openClipboard` / `openEmoji` use the `clipboard` / `emoji` modes, and `open <text>` opens with any
-  text. This is what the MiDnight CLI's `caelestia clipboard` and `caelestia emoji -p` call.
+- `launcher.action.<mode>` is a value hook holding a provider's action name (`clipboard`, `emoji`).
+  The shell's `launcher` IPC target opens the launcher on it with the user's action prefix:
+  `qs -c caelestia ipc call launcher openClipboard` / `openEmoji` use the `clipboard` / `emoji`
+  modes (`>clipboard `), and `open <text>` opens with any text. This is what the MiDnight CLI's
+  `caelestia clipboard` and `caelestia emoji -p` call.
 
 ## Settings
 

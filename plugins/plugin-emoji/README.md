@@ -1,16 +1,16 @@
 # Emoji
 
-**Emoji** brings MiDnight Shell's emoji picker to the Caelestia launcher. Type `emoji ` and search
+**Emoji** brings MiDnight Shell's emoji picker to the Caelestia launcher. Type `>emoji ` and search
 the whole `caelestia emoji` list by name or character; Enter copies the emoji and closes the
 launcher. Frequently used emoji rise to the top, and a favourites list keeps the ones you always
 reach for at the very top.
 
 ## Features
 
-- **Emoji search in the launcher** — type `emoji ` plus a name or tag (`fire`, `heart`, `arrow`)
+- **Emoji search in the launcher** — type `>emoji ` plus a name or tag (`fire`, `heart`, `arrow`)
   and press Enter to copy the emoji.
 - **Usage ordering** — every copy increments a counter, so the emoji you use most come first.
-- **Favourites** — type `efav ` to list emoji as star toggles. Enter stars or unstars an emoji and
+- **Favourites** — type `>emojifav ` to list emoji as star toggles. Enter stars or unstars an emoji and
   leaves the launcher open, so several can be marked in one go. Favourites always sort first.
 - **Copy feedback** — a toast shows the copied emoji and its name.
 - **Offline** — the list ships with the Caelestia CLI; no network access is needed.
@@ -43,19 +43,19 @@ Enable the plugin in `~/.config/caelestia/plugins.json`:
 
 ## Use
 
-1. Open the launcher and type `emoji `, then part of an emoji name.
+1. Open the launcher and type `>emoji `, then part of an emoji name.
 2. Press Enter on a result to copy it and close the launcher.
-3. Type `efav ` instead to star or unstar emoji; the launcher stays open while you do.
+3. Type `>emojifav ` instead to star or unstar emoji; the launcher stays open while you do.
 
-With an empty query (`emoji ` alone) the list starts with your favourites, then the emoji you use
+With an empty query (`>emoji ` alone) the list starts with your favourites, then the emoji you use
 most, then the rest of the list in file order.
 
 ## Settings
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `trigger` | string | Prefix for the copy list. Default `emoji ` (keep the trailing space). |
-| `favouriteTrigger` | string | Prefix for the favourite toggles. Default `efav `. |
+| `action` | string | Command for the emoji list, after the launcher's action prefix. Default `emoji` (`>emoji`). |
+| `favouriteAction` | string | Command for the favourite toggles. Default `emojifav` (`>emojifav`). |
 | `limit` | int | Maximum number of emoji shown per query. |
 
 Favourites and usage counters are stored in `$XDG_STATE_HOME/caelestia/emoji/state.json`, not in
@@ -74,7 +74,7 @@ the plugin settings, so the generated settings page stays free of array and map 
 
 ## Opening it from a shortcut
 
-The plugin registers its trigger with the shell's `launcher` IPC target, so
+The plugin registers its command with the shell's `launcher` IPC target, so
 `qs -c caelestia ipc call launcher openEmoji` opens the launcher straight into this list.
 The MiDnight CLI's `caelestia emoji -p` makes that call; the stock `caelestia-cli` opens its own fuzzel
 picker instead.

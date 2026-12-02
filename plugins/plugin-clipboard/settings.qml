@@ -1,21 +1,21 @@
 import Caelestia.Plugins
 
 SettingsObject {
-    property string trigger: "clip "
-    property string favouriteTrigger: "cfav "
+    property string action: "clipboard"
+    property string favouriteAction: "clipfav"
     property int historySize: 20
     property bool showImages: true
 
-    SettingMeta on trigger {
-        label: "Clipboard trigger"
-        description: "Prefix that shows the clipboard history, including the trailing space."
+    SettingMeta on action {
+        label: "Clipboard command"
+        description: "Shows the clipboard history. Name after the launcher's command prefix (\">\" by default), so \"clipboard\" opens it as \">clipboard\"."
         icon: "content_paste"
         inputType: SettingMeta.TextField
     }
 
-    SettingMeta on favouriteTrigger {
-        label: "Favourites trigger"
-        description: "Prefix that lists clips as favourite toggles and keeps the launcher open."
+    SettingMeta on favouriteAction {
+        label: "Favourites command"
+        description: "Lists clips as favourite toggles and keeps the launcher open. Name after the launcher's command prefix (\">\" by default), so \"clipfav\" opens it as \">clipfav\"."
         icon: "star"
         inputType: SettingMeta.TextField
     }
