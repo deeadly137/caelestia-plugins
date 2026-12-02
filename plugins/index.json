@@ -70,6 +70,11 @@
             "id": "deeadly137/discordrpc",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
             "path": "plugins/plugin-discord-rpc"
+        },
+        {
+            "id": "deeadly137/autogamemode",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-auto-gamemode"
         }
     ]
 }
