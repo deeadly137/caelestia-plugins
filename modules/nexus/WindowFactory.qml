@@ -11,8 +11,12 @@ import qs.modules.nexus
 Singleton {
     id: root
 
-    function create(parent: Item, props: var): void {
-        nexusComp.createObject(parent ?? dummy, props);
+    // `page` is a PageRegistry id ("plugins", "about", …); empty opens the default page.
+    function create(parent: Item, props: var, page = ""): void {
+        const win = nexusComp.createObject(parent ?? dummy, props);
+        const idx = page ? PageRegistry.indexOf(page) : -1;
+        if (win && idx >= 0)
+            win.nState.currentPageIdx = idx;
     }
 
     QtObject {
@@ -24,6 +28,8 @@ Singleton {
 
         FloatingWindow {
             id: win
+
+            readonly property NexusState nState: nexus.nState
 
             color: Colours.tPalette.m3surface
             surfaceFormat.opaque: false

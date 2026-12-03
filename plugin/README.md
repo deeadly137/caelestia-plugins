@@ -175,6 +175,11 @@ Two more hook points a `custom` entry point can use:
   modes (`>clipboard `), and `open <text>` opens with any text. This is what the MiDnight CLI's
   `caelestia clipboard` and `caelestia emoji -p` call.
 
+- Nexus can be opened on a specific page: `WindowFactory.create(parent, props, page)` takes a
+  PageRegistry id (`wallpaper`, `network`, `devices`, `audio`, `updates`, `plugins`, `panels`,
+  `apps`, `services`, `language`, `about`), and `qs -c caelestia ipc call nexus openPage <id>`
+  does the same from a terminal.
+
 - `session.replaced` is a value hook. While any plugin sets it to true, the stock session menu
   stays closed and takes no space, and its dimmed backdrop is skipped, so a plugin can draw its
   own session menu from a `drawers.overlay` component (open while `screenState.session` is true).

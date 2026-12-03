@@ -157,6 +157,12 @@ Scope {
             WindowFactory.create();
         }
 
+        // A PageRegistry id: wallpaper, network, devices, audio, updates, plugins, panels, apps,
+        // services, language, about
+        function openPage(page: string): void {
+            WindowFactory.create(null, {}, page);
+        }
+
         target: "nexus"
     }
 
