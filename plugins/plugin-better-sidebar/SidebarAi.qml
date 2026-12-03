@@ -993,6 +993,138 @@ Item {
         saveHistory();
     }
 
+    // --- Memory and slash commands (from vacuited's shell) ---------------------------------------
+    // Facts the user asked the assistant to remember (/learn), added to every chat's system
+    // prompt. Stored next to the chat history.
+    property var memory: []
+    readonly property string memoryPath: `${Paths.data}/ai/memory.json`
+
+    readonly property FileView memoryStore: FileView {
+        path: root.memoryPath
+        printErrors: false
+        onLoaded: {
+            try {
+                const data = JSON.parse(text());
+                root.memory = Array.isArray(data) ? data.filter(item => typeof item === "string") : [];
+            } catch (e) {
+                root.memory = [];
+            }
+        }
+    }
+
+    readonly property Process memoryDirProc: Process {
+        command: ["mkdir", "-p", `${Paths.data}/ai`]
+        onExited: root.memoryStore.setText(JSON.stringify(root.memory, null, 2))
+    }
+
+    function saveMemory(list) {
+        root.memory = list;
+        memoryDirProc.running = true;
+    }
+
+    readonly property var slashCommands: [
+        ["/new", qsTr("start a new chat")],
+        ["/clear", qsTr("delete this chat and start a new one")],
+        ["/history", qsTr("show past chats")],
+        ["/model [name]", qsTr("switch model, or open the model picker")],
+        ["/learn <fact>", qsTr("remember something in every chat")],
+        ["/memory", qsTr("list what is remembered")],
+        ["/forget <number|all>", qsTr("forget one remembered thing, or all")],
+        ["/help", qsTr("list these commands")]
+    ]
+
+    // Shown under the prompt box while a command is being typed
+    readonly property var slashHints: {
+        const text = inputArea.text;
+        if (!text.startsWith("/") || text.indexOf("\n") !== -1)
+            return [];
+        const word = text.split(/\s/)[0].toLowerCase();
+        return slashCommands.filter(c => c[0].startsWith(word) || word === "/");
+    }
+
+    // Runs a slash command typed into the prompt box. Returns false for anything that is not a
+    // command, which is then sent to the model as usual.
+    function runSlashCommand(rawText) {
+        const text = String(rawText || "").trim();
+        if (!text.startsWith("/"))
+            return false;
+        const space = text.search(/\s/);
+        const command = (space === -1 ? text : text.slice(0, space)).toLowerCase();
+        const arg = space === -1 ? "" : text.slice(space + 1).trim();
+
+        switch (command) {
+        case "/new":
+            createNewChat();
+            return true;
+        case "/clear": {
+            const id = currentChatId;
+            createNewChat();
+            if (id)
+                deleteChat(id);
+            return true;
+        }
+        case "/history":
+            isHistoryTab = true;
+            return true;
+        case "/model": {
+            if (!arg) {
+                selectorOpen = true;
+                return true;
+            }
+            const wanted = arg.toLowerCase();
+            for (const provider of providerList) {
+                const models = modelsByProvider[provider.id] || fallbackModelsFor[provider.id] || [];
+                const match = models.find(m => m.toLowerCase() === wanted) || models.find(m => m.toLowerCase().includes(wanted));
+                if (match) {
+                    setActiveModel(provider.id, match);
+                    addAiMessage(qsTr("Switched to %1 (%2).").arg(match).arg(provider.label));
+                    return true;
+                }
+            }
+            addAiMessage(qsTr("No model matches \"%1\". Type /model on its own to open the picker.").arg(arg));
+            return true;
+        }
+        case "/learn":
+            if (!arg) {
+                addAiMessage(qsTr("Tell me what to remember, e.g. /learn I use Arch with Hyprland."));
+                return true;
+            }
+            saveMemory(memory.concat([arg]));
+            addAiMessage(qsTr("Got it, I will remember: %1").arg(arg));
+            return true;
+        case "/memory":
+            addAiMessage(memory.length === 0 ? qsTr("Nothing is remembered yet. Use /learn <fact>.") : qsTr("I remember:") + "\n" + memory.map((m, i) => `${i + 1}. ${m}`).join("\n"));
+            return true;
+        case "/forget": {
+            if (arg.toLowerCase() === "all") {
+                saveMemory([]);
+                addAiMessage(qsTr("Forgot everything."));
+                return true;
+            }
+            const index = parseInt(arg, 10) - 1;
+            if (isNaN(index) || index < 0 || index >= memory.length) {
+                addAiMessage(qsTr("Use /forget <number> (see /memory) or /forget all."));
+                return true;
+            }
+            const removed = memory[index];
+            saveMemory(memory.filter((m, i) => i !== index));
+            addAiMessage(qsTr("Forgot: %1").arg(removed));
+            return true;
+        }
+        case "/help":
+            addAiMessage(slashCommands.map(c => `${c[0]} — ${c[1]}`).join("\n"));
+            return true;
+        default:
+            return false;
+        }
+    }
+
+    // Sends what was typed: a slash command runs here, anything else goes to the model
+    function submitInput(text) {
+        if (!runSlashCommand(text))
+            sendPrompt(text);
+    }
+
     function sendPrompt(promptText, isSystemToolResult = false, toolName = "") {
         if (!promptText.trim()) return;
 
@@ -1380,6 +1512,9 @@ Item {
             sysPrompt += "\nCRITICAL RULES:\n1. You CAN browse the web using the web_search tool.\n2. DO NOT apologize for errors, simply explain what happened.\n3. When using tools, you don't need to explain that you are using a tool, just do it and respond to the user smoothly.\n4. If a tool call fails or returns an error, do NOT retry it and do NOT try workarounds with other tools. Briefly tell the user what failed and answer from your own knowledge if you can.\n5. After tools give you their results, answer the user directly; only call more tools when the request truly needs them.";
         }
         
+        if (root.memory.length > 0)
+            sysPrompt += "\nThe user asked you to remember these things:\n" + root.memory.map(m => "- " + m).join("\n");
+
         messages.push({
             "role": "system",
             "content": sysPrompt
@@ -2122,6 +2257,65 @@ Item {
                      }
                  }
 
+                 // Slash command hints, shown above the prompt box while a command is typed
+                 StyledRect {
+                     anchors.bottom: inputBoxRow.top
+                     anchors.bottomMargin: Tokens.spacing.small
+                     anchors.left: parent.left
+                     anchors.right: parent.right
+                     z: 11
+                     visible: root.slashHints.length > 0
+                     implicitHeight: hintsColumn.implicitHeight + Tokens.padding.small * 2
+                     color: Colours.tPalette.m3surfaceContainerHigh
+                     radius: Tokens.rounding.large
+
+                     ColumnLayout {
+                         id: hintsColumn
+
+                         anchors.fill: parent
+                         anchors.margins: Tokens.padding.small
+                         spacing: 0
+
+                         Repeater {
+                             model: root.slashHints
+
+                             StyledRect {
+                                 id: hintRow
+
+                                 required property var modelData
+
+                                 Layout.fillWidth: true
+                                 implicitHeight: hintText.implicitHeight + Tokens.padding.small
+                                 radius: Tokens.rounding.small
+                                 color: "transparent"
+
+                                 StateLayer {
+                                     radius: parent.radius
+                                     onClicked: {
+                                         inputArea.text = hintRow.modelData[0].split(" ")[0] + " ";
+                                         inputArea.cursorPosition = inputArea.text.length;
+                                         inputArea.forceActiveFocus();
+                                     }
+                                 }
+
+                                 StyledText {
+                                     id: hintText
+
+                                     anchors.verticalCenter: parent.verticalCenter
+                                     anchors.left: parent.left
+                                     anchors.right: parent.right
+                                     anchors.leftMargin: Tokens.padding.small
+                                     text: `<b>${hintRow.modelData[0]}</b>  ${hintRow.modelData[1]}`
+                                     textFormat: Text.StyledText
+                                     color: Colours.palette.m3onSurfaceVariant
+                                     font: Tokens.font.body.small
+                                     elide: Text.ElideRight
+                                 }
+                             }
+                         }
+                     }
+                 }
+
                  // Input Box Row
                  StyledRect {
                      id: inputBoxRow
@@ -2233,7 +2427,7 @@ Item {
                              TextArea {
                                  id: inputArea
                                  verticalAlignment: TextInput.AlignVCenter
-                                 placeholderText: qsTr("Ask assistant...")
+                                 placeholderText: qsTr("Ask assistant... (/ for commands)")
                                  color: Colours.palette.m3onSurface
                                  placeholderTextColor: Colours.palette.m3outline
                                  font: Tokens.font.body.small
@@ -2256,7 +2450,7 @@ Item {
                                  Keys.onPressed: event => {
                                      if (event.key === Qt.Key_Return && !(event.modifiers & Qt.ShiftModifier)) {
                                          event.accepted = true;
-                                         root.sendPrompt(inputArea.text);
+                                         root.submitInput(inputArea.text);
                                          inputArea.clear();
                                      }
                                  }
@@ -2295,7 +2489,7 @@ Item {
                                              chatHistory.setProperty(chatHistory.count - 1, "isFinished", true);
                                              saveHistory();
                                          } else if (inputArea.text.length > 0) {
-                                             root.sendPrompt(inputArea.text);
+                                             root.submitInput(inputArea.text);
                                              inputArea.clear();
                                          }
                                      }

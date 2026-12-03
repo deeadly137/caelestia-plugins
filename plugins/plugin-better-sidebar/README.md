@@ -11,6 +11,14 @@ keyboard focus so you can type into the assistant.
 - A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r217** or newer, which has the hooks and settings migration this plugin uses.
 - `python-playwright` (plus `playwright install firefox`) only for celestial mode (web search).
 
+## Commands and memory
+
+Type `/` in the prompt box for commands: `/new`, `/clear` (delete this chat and start a new one),
+`/history`, `/model [name]` (switch, or open the picker), `/learn <fact>`, `/memory`,
+`/forget <number|all>` and `/help`. What you `/learn` is added to every chat and kept in
+`~/.local/share/caelestia/ai/memory.json`. Commands and memory follow
+[vacuited's shell](https://github.com/vacuited/shell) (GPL-3.0).
+
 ## Tools (celestial mode)
 
 With celestial mode on, the assistant can search the web, read a page, open an installed app, set a
