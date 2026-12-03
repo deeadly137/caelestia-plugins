@@ -17,6 +17,10 @@ Item {
     readonly property Popout currentPopout: content.children.find(c => c.shouldBeActive) ?? null
     readonly property Item current: currentPopout?.item ?? null
 
+    // A plugin `bar-popout` whose `entry` is a stock popout's name ("battery", "audio", …) takes
+    // that popout's place: the stock one stays inactive while the plugin provides one.
+    readonly property var pluginPopoutNames: Array.from(Plugins.entryPoints(EntryPointType.BarPopout)).map(entry => entry.properties.entry ?? "")
+
     readonly property var trayItemsToIndices: SystemTray.items.values.filter(i => i.status !== Status.Passive && !GlobalConfig.bar.tray.hiddenIcons.includes(i.id)).reduce((acc, item, i) => {
         acc[item.id] = i;
         return acc;
@@ -172,6 +176,7 @@ Item {
                 required property pluginEntryPoint modelData
 
                 name: modelData.properties.entry
+                fromPlugin: true
                 sourceComponent: EntryPointLoader {
                     id: entryPointLoader
 
@@ -193,7 +198,8 @@ Item {
         id: popout
 
         required property string name
-        readonly property bool shouldBeActive: root.popouts.currentName === name
+        property bool fromPlugin: false
+        readonly property bool shouldBeActive: root.popouts.currentName === name && (fromPlugin || !root.pluginPopoutNames.includes(name))
         property bool ready: true
 
         anchors.centerIn: parent
