@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import Caelestia.Plugins
 import qs.components.containers
+import qs.components.misc
 import qs.services
 
 // Desktop widget hosts. Bottom widgets sit above the wallpaper but below normal windows. Top
@@ -64,13 +65,15 @@ Item {
             Repeater {
                 id: widgetRepeater
 
-                model: root.bottomWidgets
+                model: EntryPointModel {
+                    entryPoints: root.bottomWidgets
+                }
 
                 EntryPointLoader {
                     required property var modelData
 
                     anchors.fill: parent
-                    entryPoint: modelData
+                    entryPoint: modelData.entryPoint
                     onItemChanged: bottomWin.refreshMasks()
                 }
             }
@@ -125,13 +128,15 @@ Item {
             Repeater {
                 id: widgetRepeater
 
-                model: root.topWidgets
+                model: EntryPointModel {
+                    entryPoints: root.topWidgets
+                }
 
                 EntryPointLoader {
                     required property var modelData
 
                     anchors.fill: parent
-                    entryPoint: modelData
+                    entryPoint: modelData.entryPoint
                     onItemChanged: topWin.refreshMasks()
                 }
             }

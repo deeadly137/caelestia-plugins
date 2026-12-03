@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Caelestia
 import Caelestia.Plugins
+import qs.components.misc
 import qs.services
 
 // Hosts `custom` entry points: objects that live for as long as their plugin is enabled and need
@@ -32,16 +33,16 @@ Item {
         sourceComponent: FirstRunWelcome {}
     }
 
+    // Keyed, so enabling or disabling one plugin does not restart every other plugin's services.
     Repeater {
-        model: {
-            CUtils.dependency(Plugins.entryPointsRevision);
-            return Plugins.entryPoints(EntryPointType.Custom);
+        model: EntryPointModel {
+            entryPoints: Plugins.entryPoints(EntryPointType.Custom)
         }
 
         delegate: EntryPointLoader {
             required property var modelData
 
-            entryPoint: modelData
+            entryPoint: modelData.entryPoint
         }
     }
 }
