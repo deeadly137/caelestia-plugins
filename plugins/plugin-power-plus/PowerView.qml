@@ -9,7 +9,7 @@ import Caelestia.Config
 import Caelestia.I18n
 import qs.components
 import qs.services
-import deeadly137.powerhub
+import deeadly137.powerplus
 import "Dial.js" as Dial
 
 Item {

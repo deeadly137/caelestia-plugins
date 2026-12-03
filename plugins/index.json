@@ -129,19 +129,9 @@
             "path": "plugins/plugin-bar-penguin"
         },
         {
-            "id": "deeadly137/powerhub",
+            "id": "deeadly137/powerplus",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
-            "path": "plugins/plugin-power-hub"
-        },
-        {
-            "id": "deeadly137/keepawake",
-            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
-            "path": "plugins/plugin-keep-awake"
-        },
-        {
-            "id": "deeadly137/batteryplus",
-            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
-            "path": "plugins/plugin-battery-plus"
+            "path": "plugins/plugin-power-plus"
         },
         {
             "id": "deeadly137/audioplus",

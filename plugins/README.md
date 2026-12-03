@@ -53,11 +53,7 @@ MiDnight Shell's features, one plugin per feature area. They replace the old `Mi
 
 `plugin-bar-penguin` → `deeadly137/barpenguin` → a penguin in the bar that sleeps, walks or runs with the CPU load
 
-`plugin-power-hub` → `deeadly137/powerhub` → radial power hub in place of the session menu (based on vacuited's shell)
-
-`plugin-keep-awake` → `deeadly137/keepawake` → three keep-awake modes in the utilities drawer, plus a quick toggle (based on vacuited's shell)
-
-`plugin-battery-plus` → `deeadly137/batteryplus` → a battery popout with a charge tank and power profiles (based on vacuited's shell)
+`plugin-power-plus` → `deeadly137/powerplus` → battery popout, keep-awake modes and a radial power hub, each with its own switch (based on vacuited's shell)
 
 `plugin-audio-plus` → `deeadly137/audioplus` → an audio popout with a tall volume slider and per-app volume (based on vacuited's shell)
 

@@ -40,7 +40,7 @@ Item {
         if (secs <= 0)
             return "";
 
-        if (root.settings?.clockTime === true) {
+        if (root.settings?.battery?.clockTime === true) {
             const end = Qt.formatDateTime(new Date(Date.now() + secs * 1000), Units.twelveHourClock ? "h:mm AP" : "HH:mm");
             return (UPower.onBattery ? qsTr("until %1") : qsTr("full at %1")).arg(end);
         }

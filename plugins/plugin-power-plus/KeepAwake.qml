@@ -4,18 +4,16 @@
 //               shell's `idle.blockAction` hook, so the screen still locks when idle
 //   2 no lock   the shell's own idle inhibitor (`RuntimeState.inhibitIdle`), which stops every idle
 //               action; the bar and the rest of the shell keep showing it as before
-// The card goes into the utilities drawer's `utilities.keepAwake` slot in place of the stock one.
+// Power+ registers the card (`utilities.keepAwake` slot), the `idle.blockAction` hook and the
+// quick toggle only while its keep-awake switch is on.
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Caelestia.State
 import qs.services
-import deeadly137.keepawake
 
 QtObject {
     id: root
-
-    readonly property string owner: "deeadly137/keepawake"
 
     readonly property int off: 0
     readonly property int noSleep: 1
@@ -32,10 +30,6 @@ QtObject {
         property real sleepSince: 0
 
         reloadableId: "keepawake"
-    }
-
-    readonly property Component card: Component {
-        KeepAwakeCard {}
     }
 
     readonly property IpcHandler ipc: IpcHandler {
@@ -69,19 +63,5 @@ QtObject {
 
     function cycle(): void {
         root.setMode((root.mode + 1) % 3);
-    }
-
-    function onUnload(): void {
-        // `root` is already gone when the loader calls this, hence the literal owner.
-        Hooks.retract("utilities.keepAwake", "deeadly137/keepawake");
-        Hooks.unregister("deeadly137/keepawake");
-    }
-
-    Component.onCompleted: {
-        Hooks.setValue("keepawake.service", root.owner, root);
-        Hooks.setFunction("idle.blockAction", root.owner, action => root.mode === root.noSleep && action !== "lock" && action !== "unlock");
-        Hooks.inject("utilities.keepAwake", root.owner, root.card, {
-            service: root
-        });
     }
 }

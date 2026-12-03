@@ -7,7 +7,7 @@ import M3Shapes
 import Caelestia.Components
 import Caelestia.Config
 import qs.components
-import deeadly137.powerhub
+import deeadly137.powerplus
 import "Dial.js" as Dial
 
 Item {

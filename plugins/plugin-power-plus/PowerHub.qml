@@ -17,7 +17,7 @@ import qs.services
 import qs.utils
 import Caelestia.State
 import M3Shapes
-import deeadly137.powerhub
+import deeadly137.powerplus
 import "Dial.js" as Dial
 
 Item {
