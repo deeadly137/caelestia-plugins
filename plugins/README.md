@@ -59,6 +59,8 @@ MiDnight Shell's features, one plugin per feature area. They replace the old `Mi
 
 `plugin-battery-plus` → `deeadly137/batteryplus` → a battery popout with a charge tank and power profiles (based on vacuited's shell)
 
+`plugin-audio-plus` → `deeadly137/audioplus` → an audio popout with a tall volume slider and per-app volume (based on vacuited's shell)
+
 `plugin-welcome` → `deeadly137/welcome` → first-run welcome card and an update avatar with an update popup
 
 `plugins/better-lyrics` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/betterlyrics` → Better Lyrics desktop lyrics

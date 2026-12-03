@@ -144,6 +144,11 @@
             "path": "plugins/plugin-battery-plus"
         },
         {
+            "id": "deeadly137/audioplus",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-audio-plus"
+        },
+        {
             "id": "deeadly137/welcome",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
             "path": "plugins/plugin-welcome"
