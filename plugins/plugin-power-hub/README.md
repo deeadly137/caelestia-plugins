@@ -1,7 +1,7 @@
 # Power Hub
 
 Replaces the session menu with a **radial power hub**. Open the session menu as usual (the power
-button, your session keybind, `caelestia shell drawers toggle session`) and instead of the button
+button, your session keybind, or `qs -c caelestia ipc call drawers toggle session`) and instead of the button
 column you get:
 
 - a dial that grows from the bar's corner with your session actions (logout, power off, hibernate,
