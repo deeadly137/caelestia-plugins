@@ -452,10 +452,13 @@ PluginManifest* Plugins::manifestForId(const QString& pluginId) const {
 void Plugins::loadConfig() {
     QFile file(m_configPath);
 
-    // No file at all is not a failure, it just means defaults
+    // No file at all is not a failure, it just means defaults. On this very first start the
+    // Welcome plugin is enabled so new users are greeted; once a config exists (including one
+    // that disables it) the user's choice is kept. PluginList installs it from the index if it
+    // is not installed yet.
     if (!file.exists()) {
         m_configOnDisk.clear();
-        m_enabled.clear();
+        m_enabled = { QStringLiteral("deeadly137/welcome") };
         m_extraPaths.clear();
         m_settings.clear();
         emit enabledChanged();
