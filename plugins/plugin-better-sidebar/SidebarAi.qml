@@ -302,30 +302,99 @@ Item {
     }
     property bool inAgentLoop: false
 
-    function runAgentCommand(cmd, type) {
-        var processQml = "import QtQuick\n" +
-                         "import Quickshell.Io\n" +
-                         "Process {\n" +
-                         "    id: proc\n" +
-                         "    command: [\"sh\", \"-c\", " + JSON.stringify(cmd) + "]\n" +
-                         "    property string outStr: \"\"\n" +
-                         "    property string errStr: \"\"\n" +
-                         "    property bool hasExited: false\n" +
-                                                  "    property int exitCode: 0\n" +
-                         "    property bool outFinished: false\n" +
-                         "    property bool errFinished: false\n" +
-                         "    function checkDone() {\n" +
-                         "        if (hasExited && outFinished && errFinished) {\n" +
-                         "            root.handleAgentProcessResult(" + JSON.stringify(type) + ", proc.outStr, proc.errStr, " + JSON.stringify(cmd) + ", proc.exitCode);\n" +
-                         "            proc.destroy();\n" +
-                         "        }\n" +
-                         "    }\n" +
-                         "    stdout: StdioCollector { onStreamFinished: { proc.outStr = text || \"\"; proc.outFinished = true; proc.checkDone(); } }\n" +
-                         "    stderr: StdioCollector { onStreamFinished: { proc.errStr = text || \"\"; proc.errFinished = true; proc.checkDone(); } }\n" +
-                         "    onExited: code => { proc.exitCode = code; proc.hasExited = true; proc.checkDone(); }\n" +
-                         "}";
-        var obj = Qt.createQmlObject(processQml, root, "agentProcess");
-        obj.running = true;
+    // Tools run as an argument list, never through a shell: arguments come from the model (and,
+    // through web pages it read, from anyone), so pasting them into an `sh -c` string let a
+    // crafted query run commands. `display` is what the tool result reports as the command.
+    readonly property Component agentProcess: Component {
+        Process {
+            id: proc
+
+            property string toolType
+            property string display
+            property string outStr
+            property string errStr
+            property bool hasExited
+            property int exitCode
+            property bool outFinished
+            property bool errFinished
+
+            function checkDone(): void {
+                if (proc.hasExited && proc.outFinished && proc.errFinished) {
+                    root.handleAgentProcessResult(proc.toolType, proc.outStr, proc.errStr, proc.display, proc.exitCode);
+                    proc.destroy();
+                }
+            }
+
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    proc.outStr = text || "";
+                    proc.outFinished = true;
+                    proc.checkDone();
+                }
+            }
+            stderr: StdioCollector {
+                onStreamFinished: {
+                    proc.errStr = text || "";
+                    proc.errFinished = true;
+                    proc.checkDone();
+                }
+            }
+            onExited: code => {
+                proc.exitCode = code;
+                proc.hasExited = true;
+                proc.checkDone();
+            }
+        }
+    }
+
+    function runAgentArgv(argv, type, display) {
+        const proc = agentProcess.createObject(root, {
+            "command": argv,
+            "toolType": type,
+            "display": display || argv.join(" ")
+        });
+        proc.running = true;
+    }
+
+    // `caelestia` subcommands the model may run; arguments are split on whitespace and passed as
+    // separate arguments. install/update/shell and the recorders are left out on purpose.
+    readonly property var allowedCaelestiaCommands: ["toggle", "scheme", "wallpaper"]
+
+    function addReminder(at, message) {
+        const reminders = Hooks.value("bettersidebar.reminders", null);
+        if (!reminders)
+            return false;
+        reminders.add(at, message);
+        return true;
+    }
+
+    // set_reminder's `at`: "18:30" (today, or tomorrow once it has passed) or a full date and time
+    function reminderTime(args) {
+        if (args.in_minutes !== undefined && args.in_minutes !== null && String(args.in_minutes) !== "")
+            return Date.now() + Math.max(0, Number(args.in_minutes) || 0) * 60 * 1000;
+        const at = String(args.at || "").trim();
+        const clock = at.match(/^(\d{1,2}):(\d{2})$/);
+        if (clock) {
+            const when = new Date();
+            when.setHours(Number(clock[1]), Number(clock[2]), 0, 0);
+            if (when.getTime() <= Date.now())
+                when.setDate(when.getDate() + 1);
+            return when.getTime();
+        }
+        const parsed = Date.parse(at);
+        return isNaN(parsed) ? NaN : parsed;
+    }
+
+    function openAppByName(name) {
+        const wanted = String(name || "").trim().toLowerCase();
+        if (!wanted)
+            return "No app name was given.";
+        const apps = DesktopEntries.applications.values;
+        const entry = apps.find(e => (e.name || "").toLowerCase() === wanted) || apps.find(e => (e.name || "").toLowerCase().includes(wanted)) || apps.find(e => (e.id || "").toLowerCase().includes(wanted));
+        if (!entry)
+            return "No installed app matches \"" + name + "\".";
+        entry.execute();
+        return "Launched " + entry.name + ".";
     }
 
     property int runningToolsCount: 0
@@ -1201,42 +1270,52 @@ Item {
                                     var toolName = calls[t].name;
                                     var args = calls[t].args;
                                     
-                                    if (toolName === "web_search" || toolName === "read_webpage" || toolName === "open_app" || toolName === "get_weather" || toolName === "caelestia_command") {
+                                    if (toolName === "web_search" || toolName === "read_webpage" || toolName === "get_weather" || toolName === "caelestia_command") {
                                         runningToolsCount++;
                                     }
                                     
                                     if (toolName === "web_search") {
                                         currentActionText = "Searching the web...";
-                                        var query = args.query;
-                                        var page = args.page || 1;
-                                        runAgentCommand('PYTHONIOENCODING=utf8 python3 "' + root.toolScript + '" --mode search --query "' + query.replace(new RegExp("\"", "g"), '\"') + '" --page ' + page, "exec_" + toolName);
+                                        runAgentArgv(["env", "PYTHONIOENCODING=utf8", "python3", root.toolScript, "--mode", "search", "--query", String(args.query || ""), "--page", String(Math.max(1, Math.floor(Number(args.page) || 1)))], "exec_" + toolName, "web_search " + String(args.query || ""));
                                     } else if (toolName === "read_webpage") {
                                         currentActionText = "Reading webpage...";
-                                        var url = args.url;
-                                        runAgentCommand('PYTHONIOENCODING=utf8 python3 "' + root.toolScript + '" --mode read --url "' + url.replace(new RegExp("\"", "g"), '\"') + '"', "exec_" + toolName);
+                                        const pageUrl = String(args.url || "");
+                                        if (!/^https?:\/\//i.test(pageUrl)) {
+                                            runningToolsCount--;
+                                            recordToolResult(toolName, "TOOL FAILED: only http and https URLs can be read.");
+                                        } else {
+                                            runAgentArgv(["env", "PYTHONIOENCODING=utf8", "python3", root.toolScript, "--mode", "read", "--url", pageUrl], "exec_" + toolName, "read_webpage " + pageUrl);
+                                        }
                                     } else if (toolName === "open_app") {
                                         currentActionText = "Opening app...";
-                                        var app = args.app_name;
-                                        runAgentCommand('grep -i -m 1 "^Exec=" $(find /usr/share/applications ~/.local/share/applications -name "*.desktop" -exec grep -il "Name=.*' + app.replace(new RegExp("\"", "g"), '\"') + '" {} \;) | cut -d "=" -f 2- | sed "s/ %[a-zA-Z]//g" | xargs -I {} sh -c "{} & disown"', "exec_" + toolName);
+                                        recordToolResult("open_app", root.openAppByName(args.app_name));
                                     } else if (toolName === "set_timer") {
                                         currentActionText = "Setting timer...";
-                                        var secs = args.seconds || 5;
-                                        var msg = args.message || "Timer finished";
-                                        var safeMsg = msg.replace(new RegExp("\"", "g"), '\"');
-                                        var timerQml = "import QtQuick; Timer { interval: " + (secs * 1000) + "; running: true; onTriggered: { root.runAgentCommand('notify-send \"Orion Timer\" \"" + safeMsg + "\"', \"timer_trigger\"); destroy(); } }";
-                                        Qt.createQmlObject(timerQml, root, "timer_" + Date.now());
-                                        recordToolResult("set_timer", "Timer successfully set for " + secs + " seconds in the background.");
+                                        const secs = Math.max(1, Math.floor(Number(args.seconds) || 5));
+                                        root.addReminder(Date.now() + secs * 1000, String(args.message || "Timer finished"));
+                                        recordToolResult("set_timer", "Timer set for " + secs + " seconds.");
+                                    } else if (toolName === "set_reminder") {
+                                        currentActionText = "Setting a reminder...";
+                                        const when = root.reminderTime(args);
+                                        if (isNaN(when))
+                                            recordToolResult("set_reminder", "TOOL FAILED: give in_minutes, or at as HH:MM or an ISO date and time.");
+                                        else if (!root.addReminder(when, String(args.message || "Reminder")))
+                                            recordToolResult("set_reminder", "TOOL FAILED: reminders are not available.");
+                                        else
+                                            recordToolResult("set_reminder", "Reminder set for " + Qt.formatDateTime(new Date(when), "dddd hh:mm") + ". It will arrive as a notification.");
                                     } else if (toolName === "get_weather") {
                                         currentActionText = "Checking weather...";
-                                        var loc = args.location;
-                                        runAgentCommand('curl -s "wttr.in/' + loc.replace(new RegExp("\"", "g"), '\"') + '?0T"', "exec_" + toolName);
+                                        runAgentArgv(["curl", "-s", "--max-time", "15", "https://wttr.in/" + encodeURIComponent(String(args.location || "")) + "?0T"], "exec_" + toolName, "get_weather " + String(args.location || ""));
                                     } else if (toolName === "caelestia_command") {
                                         currentActionText = "Running caelestia...";
-                                        var subcmd = args.subcommand || "";
-                                        var subargs = args.args || "";
-                                        var cmd = "caelestia " + subcmd;
-                                        if (subargs) cmd += " " + subargs;
-                                        runAgentCommand(cmd, "exec_" + toolName);
+                                        const subcmd = String(args.subcommand || "").trim();
+                                        if (root.allowedCaelestiaCommands.indexOf(subcmd) === -1) {
+                                            runningToolsCount--;
+                                            recordToolResult(toolName, "TOOL FAILED: only these caelestia subcommands are allowed: " + root.allowedCaelestiaCommands.join(", ") + ".");
+                                        } else {
+                                            const extra = String(args.args || "").split(/\s+/).filter(a => a !== "");
+                                            runAgentArgv(["caelestia", subcmd].concat(extra), "exec_" + toolName);
+                                        }
                                     }
                                 }
                                 
@@ -1429,6 +1508,22 @@ Item {
                 {
                     "type": "function",
                     "function": {
+                        "name": "set_reminder",
+                        "description": "Reminds the user later with a desktop notification. Give either in_minutes or at. Reminders survive a shell restart. The current local time is " + Qt.formatDateTime(new Date(), "yyyy-MM-ddThh:mm") + ".",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "message": { "type": "string", "description": "What to remind the user about" },
+                                "in_minutes": { "type": "number", "description": "Minutes from now" },
+                                "at": { "type": "string", "description": "A local time as HH:MM (today, or tomorrow if it has passed) or an ISO date and time like 2026-12-24T09:00" }
+                            },
+                            "required": ["message"]
+                        }
+                    }
+                },
+                {
+                    "type": "function",
+                    "function": {
                         "name": "get_weather",
                         "description": "Gets the current weather for a specific location.",
                         "parameters": {
@@ -1444,11 +1539,11 @@ Item {
                     "type": "function",
                     "function": {
                         "name": "caelestia_command",
-                        "description": "Execute a caelestia CLI command to manage the system. Valid subcommands: shell, toggle, scheme, search, screenshot, record, clipboard, emoji, wallpaper, resizer, install, update.",
+                        "description": "Run a caelestia CLI command. Only these subcommands are allowed: toggle (special workspaces), scheme (colour scheme), wallpaper (set or pick a wallpaper).",
                         "parameters": {
                             "type": "object",
                             "properties": {
-                                "subcommand": { "type": "string", "description": "The subcommand to run (e.g., scheme, wallpaper, toggle, record)" },
+                                "subcommand": { "type": "string", "description": "toggle, scheme or wallpaper" },
                                 "args": { "type": "string", "description": "Additional arguments to pass to the subcommand" }
                             },
                             "required": ["subcommand"]
