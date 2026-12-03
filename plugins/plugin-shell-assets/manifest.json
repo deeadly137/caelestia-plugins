@@ -1,0 +1,32 @@
+{
+    "name": "shellassets",
+    "displayName": "Shell Assets",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "image",
+    "description": "Change the shell's pictures from Nexus: your profile picture, the logo, the session and media GIFs, and the images shown when there are no notifications.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-shell-assets",
+    "permissions": [
+        "files"
+    ],
+    "tags": [
+        "nexus",
+        "appearance",
+        "customisation"
+    ],
+    "entryPoints": [
+        {
+            "type": "page-extension",
+            "source": "AssetsPage.qml",
+            "properties": {
+                "page": "wallpaper",
+                "subpage": "assets",
+                "subpageTitle": "Shell assets",
+                "subpageIcon": "photo_library",
+                "order": 30
+            }
+        }
+    ]
+}
