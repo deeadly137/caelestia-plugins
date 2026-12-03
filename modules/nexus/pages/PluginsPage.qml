@@ -32,6 +32,7 @@ PageBase {
     readonly property var installedIds: installedPlugins.map(plugin => plugin.id)
     readonly property var updates: installedPlugins.filter(plugin => plugin.update).map(plugin => plugin.update)
     readonly property var storePlugins: Array.from(PluginList.plugins).filter(plugin => installedIds.indexOf(plugin.id) === -1).map(plugin => Object.assign({}, plugin, {
+            key: `store:${plugin.listedId || plugin.id}`,
             installed: false
         }))
 
@@ -50,6 +51,7 @@ PageBase {
         const name = plugin.displayName || plugin.name || plugin.dir.slice(plugin.dir.lastIndexOf("/") + 1);
 
         return {
+            key: `installed:${plugin.dir}`,
             dir: plugin.dir,
             id: plugin.id,
             name: name,
@@ -411,8 +413,14 @@ PageBase {
             return Qt.rect(0, root.flickable.contentY - mapToItem(root.flickable.contentItem, 0, 0).y, width, root.flickable.height);
         }
 
+        // Rows are matched by `key`, so a plugin whose data changes (metadata arriving, an update
+        // or compatibility flag) keeps its card and gets the new data in place. Compared by
+        // content, it was removed and re-inserted, replaying the enter animation on every list
+        // refresh.
         model: ScriptModel {
             id: model
+
+            objectProp: "key"
         }
 
         delegate: PluginCard {}
