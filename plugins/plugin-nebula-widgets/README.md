@@ -48,21 +48,9 @@ dragging across monitors.
 
 ## Install
 
-```sh
-mkdir -p ~/.local/share/caelestia/plugins
-git clone https://github.com/deeadly137/plugin-nebula-widgets.git \
-  ~/.local/share/caelestia/plugins/nebulawidgets
-```
-
-Then enable `deeadly137/nebulawidgets` in `~/.config/caelestia/plugins.json`:
-
-```json
-{
-    "enabled": ["deeadly137/nebulawidgets"]
-}
-```
-
-Or install it from **Nexus → System → Plugins**.
+Install it from **Nexus → System → Plugins** (part of the MiDnight plugin collection), or enable
+`deeadly137/nebulawidgets` in `~/.config/caelestia/plugins.json` with this repository's
+`plugins/plugin-nebula-widgets` in your plugin path.
 
 ## Credit
 
