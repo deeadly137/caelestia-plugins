@@ -1,0 +1,55 @@
+{
+    "name": "tailscale",
+    "displayName": "Tailscale",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "vpn_lock",
+    "description": "Tailscale in the bar: connection status icon, a popout with devices, exit node, accounts and network settings, and a quick toggle.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-tailscale",
+    "permissions": [
+        "network",
+        "processes",
+        "privileged"
+    ],
+    "tags": [
+        "bar",
+        "network",
+        "vpn",
+        "tailscale"
+    ],
+    "settings": "settings.qml",
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "Tailscale.qml"
+        },
+        {
+            "type": "status-icon",
+            "source": "TailscaleIcon.qml",
+            "properties": {
+                "name": "tailscale",
+                "order": 40
+            }
+        },
+        {
+            "type": "bar-popout",
+            "source": "TailscalePopout.qml",
+            "properties": {
+                "name": "tailscale",
+                "entry": "tailscale"
+            }
+        },
+        {
+            "type": "quick-toggle",
+            "source": "TailscaleToggle.qml",
+            "properties": {
+                "name": "tailscale",
+                "title": "Tailscale",
+                "description": "Connect or disconnect Tailscale",
+                "order": 30
+            }
+        }
+    ]
+}
