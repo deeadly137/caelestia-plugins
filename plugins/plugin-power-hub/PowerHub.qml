@@ -51,6 +51,15 @@ Item {
     readonly property Item powerGlyph: powerSource?.glyph ?? null
     readonly property string actionTitle: (view.item as PowerView)?.action?.title ?? Tr.tr("Session")
     readonly property string actionIcon: (view.item as PowerView)?.action?.icon ?? "power_settings_new"
+
+    // hyprshutdown closes every app gracefully (showing what is still open), exits Hyprland and
+    // then runs `--post-cmd` from its own forked process.
+    readonly property var shutdownLabels: ({
+            logout: qsTr("Logging out..."),
+            shutdown: qsTr("Shutting down..."),
+            reboot: qsTr("Rebooting...")
+        })
+
     readonly property color actionColour: (view.item as PowerView)?.accent ?? Colours.palette.m3primary
 
     readonly property string barPosition: Hooks.barPosition(Config)
@@ -172,6 +181,35 @@ Item {
             Quickshell.execDetached(["sh", "-c", command.join(" ")]);
         else
             Quickshell.execDetached(command);
+    }
+
+    // The post command for a configured session command. `logout`, `poweroff` and `reboot` (and
+    // their systemctl/loginctl spellings) are SessionManager names, not programs: once Hyprland
+    // has exited a logout needs nothing more, the other two map to systemctl.
+    function hyprshutdownPostCommand(command: var): string {
+        let name = String(command[0] ?? "");
+        if ((name === "systemctl" || name === "loginctl") && command.length === 2)
+            name = String(command[1]);
+        if (name === "loginctl" && command.length === 3 && command[1] === "terminate-user" && command[2] === "")
+            name = "logout";
+        const builtIn = {
+            logout: "",
+            poweroff: "systemctl poweroff",
+            reboot: "systemctl reboot"
+        }[name.replace(/[-_]/g, "").toLowerCase()];
+        if (builtIn !== undefined)
+            return builtIn;
+        return Array.from(command).map(arg => `'${String(arg).replace(/'/g, `'\\''`)}'`).join(" ");
+    }
+
+    function runThroughHyprshutdown(actionId: string, command: var): void {
+        const args = ["-t", root.shutdownLabels[actionId]];
+        const post = root.hyprshutdownPostCommand(command);
+        if (post !== "")
+            args.push("--post-cmd", post);
+        hyprshutdown.fallback = Array.from(command);
+        hyprshutdown.command = ["sh", "-c", 'command -v hyprshutdown >/dev/null 2>&1 || exit 127; exec hyprshutdown "$@"', "sh", ...args];
+        hyprshutdown.running = true;
     }
 
     onWidthChanged: Qt.callLater(refreshGeometry)
@@ -386,7 +424,24 @@ Item {
             }
             const entry = root.actions.find(a => a.id === actionId);
             const command = entry?.command ?? (actionId === "shutdown" ? ["poweroff"] : [actionId]);
-            root.runSessionCommand(command);
+            if (root.settings?.hyprshutdown === true && root.shutdownLabels[actionId] && String(command[0] ?? "").split("/").pop() !== "hyprshutdown")
+                root.runThroughHyprshutdown(actionId, command);
+            else
+                root.runSessionCommand(command);
+        }
+    }
+
+    // Without hyprshutdown installed the configured command runs as usual.
+    Process {
+        id: hyprshutdown
+
+        property var fallback: []
+
+        onExited: code => {
+            if (code === 127) {
+                console.warn("Power hub: hyprshutdown is not installed, running the session command directly");
+                root.runSessionCommand(hyprshutdown.fallback);
+            }
         }
     }
 }

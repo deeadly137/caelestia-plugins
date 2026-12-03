@@ -3,6 +3,7 @@ import Caelestia.Plugins
 SettingsObject {
     property string dialStyle: "rim"
     property bool confirmDangerous: true
+    property bool hyprshutdown: false
     property bool statusChips: true
     property bool centreLogo: false
     property bool pitchBlack: false
@@ -19,6 +20,13 @@ SettingsObject {
         label: "Confirm power off and reboot"
         description: "Ask for a second press before powering off or rebooting."
         icon: "verified_user"
+        inputType: SettingMeta.Switch
+    }
+
+    SettingMeta on hyprshutdown {
+        label: "Close apps first"
+        description: "Log out, power off and reboot through hyprshutdown, which closes every app gracefully and shows what is still open. Without hyprshutdown installed the normal command runs."
+        icon: "apps_outage"
         inputType: SettingMeta.Switch
     }
 

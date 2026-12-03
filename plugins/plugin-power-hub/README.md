@@ -23,6 +23,11 @@ logo. Disable the plugin to get the stock session menu back.
 Dial style (rim or halo), confirmation for power off and reboot, status chips, Caelestia logo in
 the centre, and a pitch black backdrop.
 
+**Close apps first** runs log out, power off and reboot through
+[hyprshutdown](https://github.com/hyprwm/hyprshutdown), which closes every app gracefully and shows
+what is still open before Hyprland exits. Your configured `session.commands` still decide what
+happens afterwards. Without hyprshutdown installed, the normal command runs.
+
 For testing, start the shell with `CAELESTIA_POWER_DRY_RUN=1`: actions are then only logged.
 
 ## Credit

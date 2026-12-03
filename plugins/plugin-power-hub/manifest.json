@@ -2,7 +2,7 @@
     "name": "powerhub",
     "displayName": "Power Hub",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "api": 1,
     "icon": "power_settings_new",
     "description": "Replaces the session menu with a radial power hub: a dial that grows from the corner, with a clock, action details and confirmation for power off and reboot.",

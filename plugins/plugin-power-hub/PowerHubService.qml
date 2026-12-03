@@ -17,6 +17,22 @@ QtObject {
         PowerHub {}
     }
 
+    readonly property Connections hyprWatch: Connections {
+        function onConfigReloaded(): void {
+            root.applyLayerRules();
+        }
+
+        target: Hypr
+    }
+
+    readonly property Connections settingsWatch: Connections {
+        function onChanged(): void {
+            root.applyLayerRules();
+        }
+
+        target: root.settings
+    }
+
     function setOpen(hub: var, open: bool): void {
         const others = root.openHubs.filter(item => item !== hub);
         root.openHubs = open ? [...others, hub] : others;
@@ -27,6 +43,18 @@ QtObject {
             Hooks.clearValue("drawers.overlayInput", root.owner);
             Hooks.clearValue("drawers.holdOpen", root.owner);
         }
+    }
+
+    // hyprshutdown's overlay gets the same blur as the shell's drawers. A runtime rule like the
+    // ones Colours sets for the shell's own layers; Hyprland drops it on a config reload, so it is
+    // applied again then.
+    function applyLayerRules(): void {
+        if (root.settings.hyprshutdown !== true)
+            return;
+        const transparency = Colours.transparency;
+        const rule = Hypr.usingLua ? `eval hl.layer_rule({ match = { namespace = "hyprshutdown" }, %1 = %2 })` : "keyword layerrule %1 %2, match:namespace hyprshutdown";
+        const enabled = Hypr.usingLua ? transparency.enabled : (transparency.enabled ? 1 : 0);
+        Hypr.extras.batchMessage([rule.arg("blur").arg(enabled), rule.arg("ignore_alpha").arg(Math.max(0, transparency.base - 0.03))]);
     }
 
     function onUnload(): void {
@@ -41,5 +69,6 @@ QtObject {
             settings: root.settings,
             service: root
         });
+        root.applyLayerRules();
     }
 }
