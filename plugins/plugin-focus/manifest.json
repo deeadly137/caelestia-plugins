@@ -1,0 +1,40 @@
+{
+    "name": "focus",
+    "displayName": "Focus",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "timer",
+    "description": "A Focus tab in the dashboard: Pomodoro and stopwatch timer with subjects, daily goal, streaks, a study heatmap, countdowns and per-app screen time. Everything stays on this machine.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-focus",
+    "permissions": [
+        "files",
+        "hyprland",
+        "audio"
+    ],
+    "tags": [
+        "dashboard",
+        "productivity",
+        "pomodoro",
+        "screen time"
+    ],
+    "settings": "settings.qml",
+    "settingsUi": "FocusSettings.qml",
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "Focus.qml"
+        },
+        {
+            "type": "dashboard-tab",
+            "source": "FocusTab.qml",
+            "properties": {
+                "name": "focus",
+                "label": "Focus",
+                "icon": "timer",
+                "order": 50
+            }
+        }
+    ]
+}

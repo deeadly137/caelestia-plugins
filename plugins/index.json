@@ -107,6 +107,11 @@
             "id": "deeadly137/equalizer",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
             "path": "plugins/plugin-equalizer"
+        },
+        {
+            "id": "deeadly137/focus",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-focus"
         }
     ]
 }

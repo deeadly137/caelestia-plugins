@@ -175,6 +175,16 @@ Two more hook points a `custom` entry point can use:
   modes (`>clipboard `), and `open <text>` opens with any text. This is what the MiDnight CLI's
   `caelestia clipboard` and `caelestia emoji -p` call.
 
+Shell state plugins can read from `qs.services.ShellState`: `sessionLocked` is true while the
+shell's lock screen is up (another locker such as hyprlock is not seen), and
+`launcherInitialSearch` is one-shot text for the next launcher open.
+
+A plugin's entry points share state through a value hook: the long-lived `custom` entry point
+publishes itself (`Hooks.setValue("<area>.state", owner, root)`) and tabs, pages and the
+`settingsUi` page read it with `Hooks.value("<area>.state", null)`. Because the object belongs to
+the entry point, disabling the plugin stops it, unlike a `pragma Singleton`, which lives until
+the shell restarts.
+
 ## Settings
 
 `settings.qml` must be a `SettingsObject` root. It is instantiated by the shell, never declared a
