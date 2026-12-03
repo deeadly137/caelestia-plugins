@@ -13,6 +13,10 @@ Singleton {
     // toggle) can set this and then open the launcher; the launcher consumes and clears it.
     property string launcherInitialSearch: ""
 
+    // Whether the shell's own lock screen is up. Written by the lock module; plugins read it (for
+    // example to stop counting screen time while the session is locked).
+    property bool sessionLocked: false
+
     function anySidebarOpen(): bool {
         return states.instances.some(s => s.sidebar);
     }
