@@ -1,3 +1,9 @@
 {
-    "message": "A new version of Caelestia Shell with plugins is available. Update whenever you're ready."
+    "message": "There's a new version of Caelestia Shell (with plugins). I'd recommend to update.",
+    "changes": [
+        "Install asks first, in a popup",
+        "Shell Assets moved to its settings",
+        "Power+: battery, keep awake, power hub",
+        "Classic style in GPU Visualiser"
+    ]
 }

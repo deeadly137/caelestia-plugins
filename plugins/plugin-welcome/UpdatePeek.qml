@@ -21,6 +21,12 @@ StyledWindow {
     property bool rightEdge: true
     property bool active: false
     property bool popupOpen: false
+    // The "What's new" side of the popup
+    property bool whatsNew: false
+    // Delayed copies of it for the fades: the bubble's contents come in once the figure has
+    // jumped, and the Update available texts once the figure is back in the banner
+    property bool newsShown: false
+    property bool normalShown: true
     property var info: ({})
 
     // Sketch style: light fill, black cartoon outline. The "fixed" tone stays light in light and
@@ -44,7 +50,6 @@ StyledWindow {
     property real hidden: 1
 
     signal updateRequested
-    signal compareRequested
     signal pluginsRequested
     signal dismissed
 
@@ -61,10 +66,14 @@ StyledWindow {
 
     function closePopup(): void {
         window.popupOpen = false;
+        window.whatsNew = false;
+        normalDelay.stop();
+        window.normalShown = true;
     }
 
     function dismiss(): void {
         window.popupOpen = false;
+        window.whatsNew = false;
         outro.restart();
     }
 
@@ -84,6 +93,32 @@ StyledWindow {
     onPopupOpenChanged: {
         if (window.active && !intro.running && !outro.running)
             window.hidden = window.popupOpen ? 1 : 0;
+    }
+    onWhatsNewChanged: {
+        if (window.whatsNew) {
+            window.normalShown = false;
+            normalDelay.stop();
+            newsDelay.restart();
+        } else {
+            window.newsShown = false;
+            newsDelay.stop();
+            normalDelay.restart();
+        }
+    }
+
+    Timer {
+        id: newsDelay
+
+        interval: 420
+        onTriggered: window.newsShown = window.whatsNew
+    }
+
+    Timer {
+        id: normalDelay
+
+        // After the figure is back in the banner
+        interval: 560
+        onTriggered: window.normalShown = !window.whatsNew
     }
 
     Region {
@@ -256,9 +291,21 @@ StyledWindow {
         }
     }
 
-    // The popup, in the same top corner
+    // The popup, in the same top corner. "What's new" turns it around: the letters fade out, the
+    // figure jumps out of the banner and lands at the bottom, and the banner becomes a speech
+    // bubble with the latest changes.
     StyledRect {
         id: popup
+
+        readonly property real pad: Tokens.padding.large
+        readonly property real bannerHeight: 136
+        // The figure standing at the bottom in "What's new"
+        readonly property real standHeight: 150
+        readonly property real bubbleHeight: Math.max(96, changesColumn.implicitHeight + Tokens.padding.large * 2)
+        readonly property real newsHeight: pad + bubbleHeight + 26 + standHeight + pad
+        readonly property real normalHeight: normalContent.implicitHeight + pad * 2
+        // Room above the banner for the hop out of it
+        readonly property real headroom: 24
 
         focus: window.popupOpen
         anchors.top: parent.top
@@ -268,7 +315,7 @@ StyledWindow {
         anchors.rightMargin: window.rightEdge ? Tokens.padding.large : 0
         anchors.leftMargin: window.rightEdge ? 0 : Tokens.padding.large
         implicitWidth: 410
-        implicitHeight: popupContent.implicitHeight + Tokens.padding.large * 2
+        implicitHeight: window.whatsNew ? newsHeight : normalHeight
         radius: Tokens.rounding.extraLarge
         color: Colours.tPalette.m3surfaceContainer
         border.width: 1
@@ -279,7 +326,18 @@ StyledWindow {
         visible: opacity > 0
         enabled: window.popupOpen
 
-        Keys.onEscapePressed: window.closePopup()
+        Keys.onEscapePressed: {
+            if (window.whatsNew)
+                window.whatsNew = false;
+            else
+                window.closePopup();
+        }
+
+        Behavior on implicitHeight {
+            Anim {
+                type: Anim.DefaultSpatial
+            }
+        }
 
         Behavior on opacity {
             Anim {
@@ -297,81 +355,29 @@ StyledWindow {
             anchors.fill: parent
         }
 
+        // Update available: message, plugin updates and the buttons, under the banner
         ColumnLayout {
-            id: popupContent
+            id: normalContent
 
-            anchors.fill: parent
-            anchors.margins: Tokens.padding.large
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: popup.pad
             spacing: Tokens.spacing.medium
+            opacity: window.normalShown ? 1 : 0
+            enabled: !window.whatsNew
+            visible: opacity > 0
 
-            // Header: the figure from the waist up, cut by the bottom of the band
-            StyledRect {
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
+
+            // Room for the banner, which is drawn on its own so it can turn into the bubble
+            Item {
                 Layout.fillWidth: true
-                implicitHeight: 136
-                radius: Tokens.rounding.large
-                color: Colours.tPalette.m3primaryContainer
-                clip: true
-
-                Mascot {
-                    id: bust
-
-                    property real rise: window.popupOpen ? 0 : 1
-
-                    x: window.rightEdge ? parent.width - width - Tokens.padding.small : Tokens.padding.small
-                    y: 12 + rise * 140
-                    height: 180
-                    mirrored: window.rightEdge
-                    colour: window.fill
-                    outlineColour: window.ink
-                    outlineWidth: 3
-                    rotation: window.rightEdge ? -6 : 6
-                    transformOrigin: Item.Bottom
-
-                    Behavior on rise {
-                        Anim {
-                            type: Anim.DefaultSpatial
-                        }
-                    }
-                }
-
-                Exclaim {
-                    id: popupBang
-
-                    x: window.rightEdge ? bust.x - width - 12 : bust.x + bust.width + 12
-                    y: bust.y + 4
-                    height: 46
-                    opacity: 1 - bust.rise
-                    colour: window.fill
-                    outlineColour: window.ink
-                    outlineWidth: 2.5
-                    rotation: window.rightEdge ? -14 : 14
-                }
-
-                ColumnLayout {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.leftMargin: window.rightEdge ? Tokens.padding.large : bust.width + popupBang.width + Tokens.padding.large * 2
-                    anchors.rightMargin: window.rightEdge ? bust.width + popupBang.width + Tokens.padding.large * 2 : Tokens.padding.large
-                    spacing: 0
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: window.info.title ?? qsTr("Update available")
-                        font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
-                        color: Colours.palette.m3onPrimaryContainer
-                        wrapMode: Text.WordWrap
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        visible: (window.info.versionLine ?? "").length > 0
-                        text: window.info.versionLine ?? ""
-                        color: Qt.alpha(Colours.palette.m3onPrimaryContainer, 0.8)
-                        font: Tokens.font.body.small
-                        wrapMode: Text.WordWrap
-                    }
-                }
+                implicitHeight: popup.bannerHeight
             }
 
             StyledText {
@@ -380,46 +386,6 @@ StyledWindow {
                 text: window.info.message ?? ""
                 color: Colours.palette.m3onSurface
                 wrapMode: Text.WordWrap
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: (window.info.changes ?? []).length > 0
-                spacing: Tokens.spacing.extraSmall
-
-                StyledText {
-                    text: qsTr("Latest changes")
-                    color: Colours.palette.m3onSurfaceVariant
-                    font: Tokens.font.label.builders.medium.weight(Font.Medium).build()
-                }
-
-                Repeater {
-                    model: (window.info.changes ?? []).slice(-4).reverse()
-
-                    RowLayout {
-                        id: change
-
-                        required property string modelData
-
-                        Layout.fillWidth: true
-                        spacing: Tokens.spacing.small
-
-                        StyledRect {
-                            implicitWidth: 6
-                            implicitHeight: 6
-                            radius: 3
-                            color: Colours.palette.m3primary
-                        }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: change.modelData
-                            color: Colours.palette.m3onSurfaceVariant
-                            font: Tokens.font.body.small
-                            elide: Text.ElideRight
-                        }
-                    }
-                }
             }
 
             // Plugin updates share the popup when there are any
@@ -477,10 +443,10 @@ StyledWindow {
                 }
 
                 TextButton {
-                    visible: (window.info.compareUrl ?? "").length > 0
+                    visible: (window.info.changes ?? []).length > 0
                     text: qsTr("What's new")
                     type: TextButton.Tonal
-                    onClicked: window.compareRequested()
+                    onClicked: window.whatsNew = true
                 }
 
                 IconTextButton {
@@ -490,6 +456,318 @@ StyledWindow {
                     type: IconTextButton.Filled
                     onClicked: window.updateRequested()
                 }
+            }
+        }
+
+        // The bubble's tail, pointing down at the figure
+        StyledRect {
+            width: 22
+            height: 22
+            x: window.rightEdge ? popup.width - popup.pad - figureSlot.width * 0.55 - width / 2 - 14 : popup.pad + figureSlot.width * 0.55 - width / 2 + 14
+            y: popup.pad + banner.height - height / 2 - 2
+            rotation: 45
+            color: banner.color
+            opacity: window.newsShown ? 1 : 0
+            scale: window.newsShown ? 1 : 0.3
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
+
+            Behavior on scale {
+                Anim {
+                    type: Anim.DefaultSpatial
+                }
+            }
+        }
+
+        // The banner: the figure's box in Update available, the speech bubble in What's new
+        StyledRect {
+            id: banner
+
+            x: popup.pad
+            y: popup.pad
+            width: popup.width - popup.pad * 2
+            height: window.whatsNew ? popup.bubbleHeight : popup.bannerHeight
+            radius: Tokens.rounding.large
+            color: Colours.tPalette.m3primaryContainer
+
+            Behavior on height {
+                Anim {
+                    type: Anim.DefaultSpatial
+                }
+            }
+
+            ColumnLayout {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: window.rightEdge ? Tokens.padding.large : figureSlot.width + popupBang.width + Tokens.padding.large * 2
+                anchors.rightMargin: window.rightEdge ? figureSlot.width + popupBang.width + Tokens.padding.large * 2 : Tokens.padding.large
+                spacing: 0
+                opacity: window.normalShown ? 1 : 0
+                visible: opacity > 0
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: window.info.title ?? qsTr("Update available")
+                    font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
+                    color: Colours.palette.m3onPrimaryContainer
+                    wrapMode: Text.WordWrap
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: (window.info.versionLine ?? "").length > 0
+                    text: window.info.versionLine ?? ""
+                    color: Qt.alpha(Colours.palette.m3onPrimaryContainer, 0.8)
+                    font: Tokens.font.body.small
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            // The latest changes, said by the figure
+            ColumnLayout {
+                id: changesColumn
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: Tokens.padding.large
+                spacing: Tokens.spacing.small
+                opacity: window.newsShown ? 1 : 0
+                visible: opacity > 0
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: qsTr("Here's what's new:")
+                    font: Tokens.font.title.builders.small.weight(Font.DemiBold).build()
+                    color: Colours.palette.m3onPrimaryContainer
+                }
+
+                Repeater {
+                    model: (window.info.changes ?? []).slice(0, 4)
+
+                    RowLayout {
+                        id: change
+
+                        required property string modelData
+
+                        Layout.fillWidth: true
+                        spacing: Tokens.spacing.small
+
+                        StyledRect {
+                            Layout.alignment: Qt.AlignTop
+                            Layout.topMargin: 7
+                            implicitWidth: 6
+                            implicitHeight: 6
+                            radius: 3
+                            color: Colours.palette.m3primary
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: change.modelData
+                            color: Colours.palette.m3onPrimaryContainer
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                }
+            }
+        }
+
+        // The figure's stage: clipped to the banner in Update available, so only the waist up
+        // shows, and to the whole popup while it jumps out and stands at the bottom
+        Item {
+            id: stage
+
+            x: popup.pad
+            y: popup.pad - popup.headroom
+            width: popup.width - popup.pad * 2
+            height: (window.whatsNew || figureMove.running || figureBack.running ? popup.height - popup.pad * 2 : popup.bannerHeight) + popup.headroom
+            clip: true
+
+            Mascot {
+                id: bust
+
+                property real rise: window.popupOpen ? 0 : 1
+                // Added to y: the hop out of the banner
+                property real lift: 0
+                property real baseX: window.rightEdge ? stage.width - width - Tokens.padding.small : Tokens.padding.small
+                property real baseY: popup.headroom + 12
+
+                x: baseX
+                y: baseY + lift + rise * 140
+                height: 180
+                mirrored: window.rightEdge
+                colour: window.fill
+                outlineColour: window.ink
+                outlineWidth: 3
+                rotation: window.rightEdge ? -6 : 6
+                transformOrigin: Item.Bottom
+
+                states: State {
+                    name: "standing"
+                    when: window.whatsNew
+
+                    PropertyChanges {
+                        bust.baseX: window.rightEdge ? stage.width - bust.width - 6 : 6
+                        bust.baseY: popup.newsHeight - popup.pad * 2 + popup.headroom - popup.standHeight
+                        bust.height: popup.standHeight
+                        bust.rotation: 0
+                    }
+                }
+
+                transitions: [
+                    Transition {
+                        id: figureMove
+
+                        to: "standing"
+
+                        SequentialAnimation {
+                            // Up out of the box…
+                            NumberAnimation {
+                                target: bust
+                                property: "lift"
+                                to: -34
+                                duration: 220
+                                easing.type: Easing.OutQuad
+                            }
+                            // …and down to the bottom, landing with a little bounce
+                            ParallelAnimation {
+                                NumberAnimation {
+                                    target: bust
+                                    property: "lift"
+                                    to: 0
+                                    duration: 260
+                                    easing.type: Easing.InQuad
+                                }
+                                NumberAnimation {
+                                    target: bust
+                                    properties: "baseX,rotation,height"
+                                    duration: 420
+                                    easing.type: Easing.InOutQuad
+                                }
+                                NumberAnimation {
+                                    target: bust
+                                    property: "baseY"
+                                    duration: 520
+                                    easing.type: Easing.OutBounce
+                                }
+                            }
+                        }
+                    },
+                    Transition {
+                        id: figureBack
+
+                        to: ""
+
+                        SequentialAnimation {
+                            NumberAnimation {
+                                target: bust
+                                property: "lift"
+                                to: -30
+                                duration: 200
+                                easing.type: Easing.OutQuad
+                            }
+                            ParallelAnimation {
+                                NumberAnimation {
+                                    target: bust
+                                    property: "lift"
+                                    to: 0
+                                    duration: 300
+                                    easing.type: Easing.InOutQuad
+                                }
+                                NumberAnimation {
+                                    target: bust
+                                    properties: "baseX,baseY,rotation,height"
+                                    duration: 360
+                                    easing.type: Easing.InOutQuad
+                                }
+                            }
+                        }
+                    }
+                ]
+
+                Behavior on rise {
+                    Anim {
+                        type: Anim.DefaultSpatial
+                    }
+                }
+            }
+
+            Exclaim {
+                id: popupBang
+
+                x: window.rightEdge ? bust.x - width - 12 : bust.x + bust.width + 12
+                y: bust.y + 4
+                height: 46
+                opacity: (1 - bust.rise) * (window.normalShown ? 1 : 0)
+                colour: window.fill
+                outlineColour: window.ink
+                outlineWidth: 2.5
+                rotation: window.rightEdge ? -14 : 14
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
+            }
+        }
+
+        // Where the figure stands, for the tail and the buttons beside it
+        Item {
+            id: figureSlot
+
+            width: popup.standHeight * 359 / 638
+        }
+
+        // What's new: back, or update straight away, beside the standing figure
+        RowLayout {
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: popup.pad
+            anchors.left: window.rightEdge ? parent.left : undefined
+            anchors.right: window.rightEdge ? undefined : parent.right
+            anchors.leftMargin: popup.pad
+            anchors.rightMargin: popup.pad
+            spacing: Tokens.spacing.small
+            opacity: window.newsShown ? 1 : 0
+            enabled: window.whatsNew
+            visible: opacity > 0
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
+
+            TextButton {
+                text: qsTr("Back")
+                type: TextButton.Tonal
+                onClicked: window.whatsNew = false
+            }
+
+            IconTextButton {
+                visible: (window.info.headSha ?? "").length > 0
+                icon: "system_update"
+                text: qsTr("Update now")
+                type: IconTextButton.Filled
+                onClicked: window.updateRequested()
             }
         }
     }

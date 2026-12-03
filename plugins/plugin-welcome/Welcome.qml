@@ -19,7 +19,7 @@ import deeadly137.welcome
 //
 // Shell updates are detected by comparing the installed package's commit with `main` on GitHub;
 // the avatar peeks in from the screen edge opposite the bar, and clicking it opens the update
-// popup (custom message from the repo's `news.json`, the latest changes, and an Update button
+// popup (custom message from the repo's `news.json`, a "What's new" view, and an Update button
 // that opens a terminal with `caelestia update`).
 Scope {
     id: root
@@ -101,10 +101,10 @@ Scope {
                 const info = {
                     title: qsTr("Update available"),
                     versionLine: qsTr("%1 new commit(s) on main%2").arg(data.ahead_by).arg(parsed.rev ? ` · installed r${parsed.rev}` : ""),
-                    changes: commits.slice(-4).map(c => c.commit.message.split("\n")[0]),
+                    changes: commits.slice(-4).reverse().map(c => root.shortChange(c.commit.message.split("\n")[0])),
                     compareUrl: data.html_url ?? `${root.repoUrl}/compare/${sha}...main`,
                     headSha: headSha,
-                    message: qsTr("A new version of Caelestia Shell with plugins is available. Update whenever you're ready.")
+                    message: qsTr("There's a new version of Caelestia Shell (with plugins). I'd recommend to update.")
                 };
                 root.fetchNews(info, force);
             } catch (e) {
@@ -115,7 +115,14 @@ Scope {
         xhr.send();
     }
 
-    // The maintainer can put a custom message in `news.json` on main.
+    // A commit subject as a short "What's new" line, when news.json has no list of its own
+    function shortChange(subject: string): string {
+        const text = String(subject ?? "").trim();
+        const line = text.charAt(0).toUpperCase() + text.slice(1);
+        return line.length > 40 ? line.slice(0, 39).replace(/\s+$/, "") + "…" : line;
+    }
+
+    // The maintainer can put a custom message and a short list of changes in `news.json` on main.
     function fetchNews(info: var, force: bool): void {
         const xhr = new XMLHttpRequest();
         xhr.onreadystatechange = function () {
@@ -125,6 +132,9 @@ Scope {
                 const news = JSON.parse(xhr.responseText);
                 if (typeof news.message === "string" && news.message.length > 0)
                     info.message = news.message;
+                const changes = Array.isArray(news.changes) ? news.changes.filter(c => typeof c === "string" && c.length > 0) : [];
+                if (changes.length > 0)
+                    info.changes = changes.slice(0, 4);
             } catch (e) {}
             root.shellInfo = info;
             if (force || root.state.dismissedHead !== info.headSha)
@@ -163,10 +173,10 @@ Scope {
             root.shellInfo = {
                 title: qsTr("Update available"),
                 versionLine: qsTr("3 new commits on main%1").arg(parsed.rev ? ` · installed r${parsed.rev}` : ""),
-                changes: ["add the welcome plugin", "let a plugin replace the session menu", "add the power hub plugin"],
+                changes: ["Install asks first, in a popup", "Shell Assets moved to its settings", "Power+: battery, keep awake, power hub", "Classic style in GPU Visualiser"],
                 compareUrl: `${root.repoUrl}/commits/main`,
                 headSha: "preview",
-                message: qsTr("A new version of Caelestia Shell with plugins is available. Update whenever you're ready.")
+                message: qsTr("There's a new version of Caelestia Shell (with plugins). I'd recommend to update.")
             };
         }
         root.showPeek();
@@ -255,7 +265,6 @@ Scope {
         screen: Quickshell.screens[0]
 
         onUpdateRequested: root.runUpdate()
-        onCompareRequested: Qt.openUrlExternally(peek.info.compareUrl)
         onPluginsRequested: root.openPlugins()
         onDismissed: root.saveState({
             dismissedHead: peek.info.headSha ?? root.state.dismissedHead
