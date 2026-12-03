@@ -1,5 +1,5 @@
-// Nexus → Wallpaper & style → Shell assets: the shell's pictures in one place (from vacuited's
-// shell, GPL-3.0). Every row edits an existing option or ~/.face; nothing in core changes.
+// The plugin's settings page (manifest `settingsUi`): the shell's pictures in one place (from
+// vacuited's shell, GPL-3.0). Every row edits an existing option or ~/.face; nothing in core changes.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -13,6 +13,9 @@ import deeadly137.shellassets
 
 Item {
     id: root
+
+    // Injected by the settings page host; this plugin keeps no settings of its own
+    property var settings: null
 
     // A setting's default as declared by the shell, or `fallback` when it cannot be read
     function defaultOf(node: var, key: string, fallback: string): string {

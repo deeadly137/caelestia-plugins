@@ -1,7 +1,7 @@
 # Shell Assets
 
-Change the shell's pictures from Nexus → Wallpaper & style → Shell assets, instead of editing files
-or `shell.json` by hand (from [vacuited's shell](https://github.com/vacuited/shell), GPL-3.0):
+Change the shell's pictures from the plugin's settings page (Nexus → Plugins → Shell Assets), instead
+of editing files or `shell.json` by hand (from [vacuited's shell](https://github.com/vacuited/shell), GPL-3.0):
 
 - **Profile picture**: replaces `~/.face`, shown on the dashboard and the lock screen.
 - **Logo**: the Caelestia logo, your distro's logo, or any image.
