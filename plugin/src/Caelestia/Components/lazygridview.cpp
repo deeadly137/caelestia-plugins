@@ -22,7 +22,10 @@ constexpr qreal SETTLE_VEL = 0.5;
 constexpr qreal WIDTH_STEP = 0.2;
 
 qreal quantizeWidth(qreal w) {
-    return std::round(w / WIDTH_STEP) * WIDTH_STEP;
+    // Multiply by the step count rather than the step: 1730 * 0.2 is not exactly 346, and a
+    // delegate's text can wrap differently across such a hair.
+    const qreal steps = 1.0 / WIDTH_STEP;
+    return std::round(w * steps) / steps;
 }
 
 // Analytical spring step, ported from androidx Compose SpringSimulation
@@ -581,7 +584,7 @@ void LazyGridView::updateResolvedColumns() {
         // Fixed column count; cells stretch to fill the available width.
         cols = m_columns;
         const qreal avail = width() - m_columnSpacing * (cols - 1);
-        cw = std::max(0.0, avail / cols);
+        cw = std::max(0.0, std::floor(avail / cols));
     } else if (m_cellWidth > 0) {
         // cellWidth is a target/minimum; the column count is derived from the
         // view's own width and cells stretch to fill the row. Deriving columns
@@ -589,7 +592,7 @@ void LazyGridView::updateResolvedColumns() {
         // cell width in sync within a single layout pass, so a boundary-crossing
         // resize animates cleanly instead of being snapped by a trailing cycle.
         cols = std::max(1, static_cast<int>(std::floor(width() / m_cellWidth)));
-        cw = std::max(0.0, (width() - m_columnSpacing * (cols - 1)) / cols);
+        cw = std::max(0.0, std::floor((width() - m_columnSpacing * (cols - 1)) / cols));
     } else {
         cols = 1;
         cw = width();
@@ -1144,7 +1147,10 @@ LazyGridView::DelegateEntry LazyGridView::createDelegate(int modelIndex) {
     m_delegate->setInitialProperties(entry.item, initialProps);
 
     entry.item->setParentItem(this);
-    entry.item->setWidth(m_resolvedCellWidth);
+    // The width it will be placed at (see positionItem), so the height measured below is the one
+    // it keeps. A card created at 346.5 and placed at 346.4 rewrapped a line of text, changed
+    // height, and moved everything below it every time it was recreated while scrolling.
+    entry.item->setWidth(quantizeWidth(m_resolvedCellWidth));
 
     // Genuinely new model items animate in; viewport scroll-ins appear instantly.
     entry.isEnter = modelIndex < static_cast<int>(m_layout.size()) && m_layout[modelIndex].isNew;
