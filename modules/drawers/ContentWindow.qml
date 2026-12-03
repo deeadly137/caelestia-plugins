@@ -156,7 +156,8 @@ StyledWindow {
 
     StyledRect {
         anchors.fill: parent
-        opacity: (root.screenState.session && Config.session.enabled) || panels.popouts.detachedMode !== "" ? 0.5 : 0
+        // A plugin session menu (`session.replaced`) brings its own backdrop
+        opacity: (root.screenState.session && Config.session.enabled && Hooks.value("session.replaced", false) !== true) || panels.popouts.detachedMode !== "" ? 0.5 : 0
         color: Colours.palette.m3scrim
 
         Behavior on opacity {

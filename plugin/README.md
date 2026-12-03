@@ -175,6 +175,10 @@ Two more hook points a `custom` entry point can use:
   modes (`>clipboard `), and `open <text>` opens with any text. This is what the MiDnight CLI's
   `caelestia clipboard` and `caelestia emoji -p` call.
 
+- `session.replaced` is a value hook. While any plugin sets it to true, the stock session menu
+  stays closed and takes no space, and its dimmed backdrop is skipped, so a plugin can draw its
+  own session menu from a `drawers.overlay` component (open while `screenState.session` is true).
+
 Shell state plugins can read from `qs.services.ShellState`: `sessionLocked` is true while the
 shell's lock screen is up (another locker such as hyprlock is not seen), and
 `launcherInitialSearch` is one-shot text for the next launcher open.
