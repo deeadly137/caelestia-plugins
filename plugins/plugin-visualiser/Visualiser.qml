@@ -1,14 +1,18 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
+import Caelestia.Components
 import Caelestia.Config
 import Caelestia.Plugins
 import Caelestia.Services
 import qs.components
 import qs.services
+import qs.utils
 
-// A GPU audio visualiser on the desktop, in five styles. The shaders and the motion (attack/decay,
+// A GPU audio visualiser on the desktop, in five styles plus "classic", which is the shell's own
+// visualiser (VisualiserBars); while the plugin is enabled the shell's one stands aside. The shaders and the motion (attack/decay,
 // peak hold with gravity, onset sparks, bass-kick and beat energy, ambient idle) come from
 // vacuited's shell (https://github.com/vacuited/shell, GPL-3.0), where they are a C++ item; here
 // the motion runs in JavaScript and the bars reach the shader as uniforms.
@@ -43,6 +47,12 @@ Item {
     property bool fadedOut: false
 
     readonly property real liveThreshold: 0.012
+
+    readonly property bool classic: root.settings.style === "classic"
+    // The wallpaper behind the visualiser, blurred where it draws (the shell's visualiser does the
+    // same). A widget cannot sample the shell's wallpaper item, so it draws the wallpaper image
+    // itself; videos and live wallpapers are left alone.
+    readonly property bool blurActive: root.settings.blur === true && !Wallpapers.externalActive && Images.isValidImageByName(Wallpapers.current ?? "")
 
     function styleOptions(): vector4d {
         const s = root.settings;
@@ -246,8 +256,51 @@ Item {
     }
 
     FrameAnimation {
-        running: root.visible && !root.settled
+        running: root.visible && !root.settled && !root.classic
         onTriggered: root.advance(frameTime)
+    }
+
+    Image {
+        id: wallpaperCopy
+
+        anchors.fill: parent
+        source: root.blurActive ? Wallpapers.current : ""
+        asynchronous: true
+        fillMode: Image.PreserveAspectCrop
+        sourceSize: Qt.size(root.width, root.height)
+    }
+
+    ShaderEffectSource {
+        id: wallpaperSource
+
+        anchors.fill: parent
+        sourceItem: wallpaperCopy
+        hideSource: true
+        visible: false
+    }
+
+    ShaderEffectSource {
+        id: maskSource
+
+        anchors.fill: parent
+        sourceItem: root.classic ? classicArea : effect
+        visible: false
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.blurActive && wallpaperCopy.status === Image.Ready
+
+        sourceComponent: MultiEffect {
+            source: wallpaperSource
+            maskSource: maskSource
+            maskEnabled: true
+            maskThresholdMin: 0.05
+            blurEnabled: true
+            blur: 1
+            blurMax: 32
+            autoPaddingEnabled: false
+        }
     }
 
     ShaderEffect {
@@ -316,9 +369,73 @@ Item {
         anchors.rightMargin: root.barPosition === "right" ? root.barZone : Config.border.thickness
         anchors.topMargin: root.barPosition === "top" ? root.barZone : Config.border.thickness
         anchors.bottomMargin: root.barPosition === "bottom" ? root.barZone : Config.border.thickness
+        visible: !root.classic
         opacity: root.fadeOpacity
         blending: true
         vertexShader: Qt.resolvedUrl("shaders/visualiser.vert.qsb")
         fragmentShader: Qt.resolvedUrl(`shaders/visualiser_${["aurora", "bars", "wave", "dots", "glow"].includes(root.settings.style) ? root.settings.style : "aurora"}.frag.qsb`)
+    }
+
+    // The classic style: the shell's own spring-animated bars, turned to face the chosen edge
+    Item {
+        id: classicArea
+
+        readonly property string edge: ["top", "left", "right"].includes(root.settings.position) ? root.settings.position : "bottom"
+        readonly property bool sideways: classicArea.edge === "left" || classicArea.edge === "right"
+
+        anchors.fill: effect
+        visible: root.classic
+        opacity: root.shouldBeActive ? 1 : 0
+
+        Item {
+            anchors.centerIn: parent
+            width: classicArea.sideways ? parent.height : parent.width
+            height: classicArea.sideways ? parent.width : parent.height
+            rotation: ({
+                    "bottom": 0,
+                    "top": 180,
+                    "left": 90,
+                    "right": -90
+                })[classicArea.edge]
+
+            Loader {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                // VisualiserBars caps bars at 40% of its height; size it so they reach heightScale
+                height: parent.height * Math.max(0.1, Math.min(0.8, root.settings.heightScale)) / 0.4
+                active: root.classic && classicArea.opacity > 0
+
+                sourceComponent: Item {
+                    ServiceRef {
+                        service: Audio.cava
+                    }
+
+                    VisualiserBars {
+                        id: bars
+
+                        anchors.fill: parent
+                        values: Audio.cava.values
+                        primaryColor: Qt.alpha(Colours.palette.m3primary, root.settings.opacity)
+                        secondaryColor: Qt.alpha(Colours.palette.m3inversePrimary, root.settings.opacity)
+                        rounding: Tokens.rounding.medium * root.settings.rounding
+                        spacing: Tokens.spacing.extraSmall * root.settings.spacing
+                        centerGap: root.settings.layout === "split" ? Math.max(0, Math.min(0.9, root.settings.centerGap)) : 0
+                        animationDuration: Tokens.anim.durations.normal
+                    }
+
+                    FrameAnimation {
+                        running: !bars.settled
+                        onTriggered: bars.advance(frameTime)
+                    }
+                }
+            }
+        }
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
     }
 }

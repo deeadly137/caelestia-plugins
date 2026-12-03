@@ -20,6 +20,7 @@ SettingsObject {
     property string idleMode: "ambient"
     property real idleTimeout: 3
     property bool autoHide: true
+    property bool blur: false
     property bool peakCaps: true
     property real auroraLayers: 3
     property real auroraSpeed: 0.85
@@ -34,10 +35,10 @@ SettingsObject {
 
     SettingMeta on style {
         label: "Style"
-        description: "How the audio is drawn."
+        description: "How the audio is drawn. Classic is the shell's own visualiser."
         icon: "graphic_eq"
         inputType: SettingMeta.Dropdown
-        options: ["aurora", "bars", "wave", "dots", "glow"]
+        options: ["classic", "aurora", "bars", "wave", "dots", "glow"]
     }
 
     SettingMeta on position {
@@ -203,6 +204,13 @@ SettingsObject {
         label: "Hide behind windows"
         description: "Only show on workspaces without tiled windows (and never over a fullscreen one)."
         icon: "visibility_off"
+        inputType: SettingMeta.Switch
+    }
+
+    SettingMeta on blur {
+        label: "Blur the wallpaper"
+        description: "Blur the wallpaper behind the visualiser, like the shell's own one. Image wallpapers only."
+        icon: "blur_on"
         inputType: SettingMeta.Switch
     }
 

@@ -1,7 +1,9 @@
 # GPU Visualiser
 
-An audio visualiser on the desktop, drawn on the GPU, in five styles:
+An audio visualiser on the desktop, drawn on the GPU, in six styles:
 
+- **classic**: the shell's own visualiser bars, now with the position, height, opacity and layout
+  settings below
 - **aurora**: flowing curtains of light
 - **bars**: rounded bars with falling peak caps
 - **wave**: layered filled waves with a crest line
@@ -15,8 +17,13 @@ middle, split around a centre gap, full width or mirrored, and takes its colours
 scheme.
 
 By default it only shows on workspaces without tiled windows, and never over a fullscreen window.
-The shell's own background visualiser (Nexus → Background) is separate: turn it off when using this
-one, or you get both.
+"Blur the wallpaper" blurs the wallpaper behind it like the shell's visualiser does (image
+wallpapers only).
+
+While the plugin is enabled it takes the place of the shell's own background visualiser, so there
+are never two. The first time it runs it carries that visualiser's settings over (auto-hide, blur,
+rounding, spacing, centre gap) and starts in the classic style if it was switched on, so nothing
+changes on screen. Disable the plugin and the shell's visualiser is back as it was.
 
 ## Requirements
 

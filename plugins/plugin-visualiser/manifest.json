@@ -2,10 +2,10 @@
     "name": "visualiser",
     "displayName": "GPU Visualiser",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "api": 1,
     "icon": "graphic_eq",
-    "description": "A shader-drawn audio visualiser on the desktop in five styles (aurora, bars, wave, dots, glow) with peak caps, beat reactions and an ambient idle motion.",
+    "description": "A shader-drawn audio visualiser on the desktop in five styles (aurora, bars, wave, dots, glow) plus the shell's own classic bars, with peak caps, beat reactions, an ambient idle motion and an optional wallpaper blur. Takes the place of the shell's built-in visualiser.",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-visualiser",
     "permissions": [
@@ -18,6 +18,10 @@
     ],
     "settings": "settings.qml",
     "entryPoints": [
+        {
+            "type": "custom",
+            "source": "VisualiserService.qml"
+        },
         {
             "type": "desktop-widget",
             "source": "Visualiser.qml"
