@@ -1,0 +1,32 @@
+{
+    "name": "keepawake",
+    "displayName": "Keep Awake",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "coffee",
+    "description": "Three keep-awake modes in place of the utilities card's switch: off, no sleep (still locks when idle), and no lock or sleep. Plus a quick toggle and an IPC target.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-keep-awake",
+    "tags": [
+        "utilities",
+        "idle",
+        "power"
+    ],
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "KeepAwake.qml"
+        },
+        {
+            "type": "quick-toggle",
+            "source": "KeepAwakeToggle.qml",
+            "properties": {
+                "name": "keepawake",
+                "title": "Keep awake",
+                "description": "Cycle off, no sleep, and no lock or sleep",
+                "order": 40
+            }
+        }
+    ]
+}

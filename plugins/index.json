@@ -134,6 +134,11 @@
             "path": "plugins/plugin-power-hub"
         },
         {
+            "id": "deeadly137/keepawake",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-keep-awake"
+        },
+        {
             "id": "deeadly137/welcome",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
             "path": "plugins/plugin-welcome"
