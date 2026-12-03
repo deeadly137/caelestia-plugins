@@ -15,7 +15,10 @@ Item {
     required property ShellScreen screen
     required property Item wallpaper
 
-    readonly property bool shouldBeActive: Config.background.visualiser.enabled && (!Config.background.visualiser.autoHide || (Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.every(t => t.lastIpcObject?.floating) ?? true))
+    // A plugin that draws its own visualiser (GPU Visualiser) sets `background.visualiser.replaced`
+    // so the two are never on screen together.
+    readonly property bool replaced: Hooks.value("background.visualiser.replaced", false) === true
+    readonly property bool shouldBeActive: !root.replaced && Config.background.visualiser.enabled && (!Config.background.visualiser.autoHide || (Hypr.monitorFor(screen)?.activeWorkspace?.toplevels?.values.every(t => t.lastIpcObject?.floating) ?? true))
     property real offset: shouldBeActive ? 0 : screen.height * 0.2
 
     // The bars have to clear the bar on whichever edge it sits on. `exclusiveZone` is the bar's
