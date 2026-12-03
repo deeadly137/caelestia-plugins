@@ -9,6 +9,7 @@ import Caelestia.Config
 import Caelestia.Plugins
 import qs.components
 import qs.components.controls
+import qs.components.effects
 import qs.services
 import qs.modules.nexus.common
 
@@ -27,6 +28,10 @@ PageBase {
     // The list is fetched once per session; refresh it when it is older than 10 minutes so updates
     // published meanwhile are offered.
     Component.onCompleted: PluginList.refreshIfStale(10 * 60 * 1000)
+
+    readonly property InstallDialog installDialog: InstallDialog {
+        parent: root.Window.contentItem
+    }
 
     readonly property var installedPlugins: Array.from(Plugins.plugins).map(installedCard)
     readonly property var installedIds: installedPlugins.map(plugin => plugin.id)
@@ -212,11 +217,8 @@ PageBase {
                 id: section
 
                 required property var modelData
-                property bool confirming: false
                 // Model data arrives as list wrappers without the newer Array methods, so copy first
                 readonly property var installable: Array.from(section.modelData.installable ?? [])
-                readonly property var unionPermissions: Array.from(new Set(section.installable.reduce((all, p) => all.concat(Array.from(p.permissions ?? [])), []))) // no flatMap in this JS engine
-                readonly property var sources: Array.from(new Set(section.installable.map(p => p.repo)))
 
                 Layout.fillWidth: true
                 Layout.topMargin: Tokens.spacing.large
@@ -262,47 +264,11 @@ PageBase {
                                 return qsTr("All installed");
                             return qsTr("Install all (%1)").arg(section.modelData.installable.length);
                         }
-                        disabled: section.confirming || Plugins.installing || PluginList.batchInstalling || section.modelData.installable.length === 0
-                        onClicked: section.confirming = true
-                    }
-                }
-
-                ConsentNote {
-                    visible: section.confirming
-                    sources: section.sources
-                    permissions: section.unionPermissions
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    visible: section.confirming
-                    text: section.installable.map(p => p.name).join(", ")
-                    color: Colours.palette.m3onSurfaceVariant
-                    font: Tokens.font.body.small
-                    wrapMode: Text.WordWrap
-                }
-
-                ButtonRow {
-                    Layout.fillWidth: true
-                    visible: section.confirming
-                    spacing: Tokens.spacing.extraSmall
-
-                    TextButton {
-                        isRound: true
-                        fillWidth: true
-                        text: qsTr("Install %1 plugins").arg(section.installable.length)
+                        disabled: Plugins.installing || PluginList.batchInstalling || section.modelData.installable.length === 0
                         onClicked: {
-                            section.confirming = false;
-                            PluginList.installAll(section.installable);
+                            const plugins = section.installable;
+                            root.installDialog.ask(qsTr("Are you sure you want to install all %1 plugins in %2?").arg(plugins.length).arg(section.modelData.collection.name), () => PluginList.installAll(plugins));
                         }
-                    }
-
-                    TextButton {
-                        isRound: true
-                        fillWidth: true
-                        type: TextButton.Tonal
-                        text: qsTr("Cancel")
-                        onClicked: section.confirming = false
                     }
                 }
 
@@ -447,9 +413,6 @@ PageBase {
 
         // TODO: it won't have the installed property, it would be more like checking instanceof PluginManifest vs another type
         readonly property bool isInstalled: modelData.installed ?? false
-        // Install asks first: the card shows where the plugin comes from and what it declares it
-        // uses, because enabling a plugin runs its code with the shell's permissions.
-        property bool confirming: false
 
         color: Colours.tPalette.m3surfaceContainer
         radius: Tokens.rounding.extraLarge
@@ -650,49 +613,6 @@ PageBase {
                 }
             }
 
-            ConsentNote {
-                Layout.topMargin: Tokens.spacing.medium
-                visible: plugin.confirming && !plugin.isInstalled
-                sources: [`${plugin.modelData.repo}${plugin.modelData.path ? ` → ${plugin.modelData.path}` : ""}`]
-                permissions: plugin.modelData.permissions ?? []
-                license: plugin.modelData.license ?? ""
-            }
-
-            Loader {
-                Layout.topMargin: Tokens.spacing.medium
-                Layout.fillWidth: true
-
-                active: !plugin.isInstalled && plugin.confirming
-                visible: active
-
-                sourceComponent: ButtonRow {
-                    spacing: Tokens.spacing.extraSmall
-
-                    TextButton {
-                        isRound: true
-                        shapeMorph: true
-                        fillWidth: true
-                        text: qsTr("Install")
-                        disabled: Plugins.installing
-                        font: Tokens.font.body.builders.small.width(110).build()
-                        onClicked: {
-                            plugin.confirming = false;
-                            Plugins.installPlugin(plugin.modelData.repo, plugin.modelData.path ?? "", plugin.modelData.id);
-                        }
-                    }
-
-                    TextButton {
-                        isRound: true
-                        shapeMorph: true
-                        fillWidth: true
-                        type: TextButton.Tonal
-                        text: qsTr("Cancel")
-                        font: Tokens.font.body.builders.small.width(110).build()
-                        onClicked: plugin.confirming = false
-                    }
-                }
-            }
-
             // A newer version in the index. Updating keeps settings and the enabled state.
             Loader {
                 Layout.topMargin: Tokens.spacing.medium
@@ -716,7 +636,7 @@ PageBase {
                 Layout.topMargin: Tokens.spacing.medium
                 Layout.fillWidth: true
 
-                active: !plugin.isInstalled && !plugin.confirming
+                active: !plugin.isInstalled
                 visible: active
 
                 sourceComponent: ButtonRow {
@@ -736,7 +656,8 @@ PageBase {
                                 return;
                             }
 
-                            plugin.confirming = true;
+                            const entry = plugin.modelData;
+                            root.installDialog.ask(qsTr("Are you sure you want to install %1?").arg(entry.name), () => Plugins.installPlugin(entry.repo, entry.path ?? "", entry.id));
                         }
                     }
 
@@ -763,46 +684,122 @@ PageBase {
         }
     }
 
-    // What the user agrees to before installing: where the code comes from, what it says it uses,
-    // and that plugins are not sandboxed.
-    component ConsentNote: ColumnLayout {
-        property var sources: []
-        property var permissions: []
-        property string license
+    // Install asks first: enabling a plugin runs its code with the shell's permissions. One dialog
+    // for the page, over the whole Nexus window.
+    component InstallDialog: Item {
+        id: dialog
 
-        Layout.fillWidth: true
-        spacing: Tokens.spacing.extraSmall
+        property bool open: false
+        property string title
+        property var onAccept: null
 
-        StyledText {
-            Layout.fillWidth: true
-            text: qsTr("From %1").arg(Array.from(sources ?? []).join(", "))
-            color: Colours.palette.m3onSurfaceVariant
-            font: Tokens.font.body.small
-            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+        function ask(title: string, accept: var): void {
+            dialog.title = title;
+            dialog.onAccept = accept;
+            dialog.open = true;
         }
 
-        StyledText {
-            Layout.fillWidth: true
-            text: (permissions ?? []).length > 0 ? qsTr("It says it: %1").arg(Array.from(permissions).map(p => PluginList.permissionLabel(p)).join(", ")) : qsTr("It does not declare what it uses.")
-            color: Colours.palette.m3onSurfaceVariant
-            font: Tokens.font.body.small
-            wrapMode: Text.WordWrap
+        function close(): void {
+            dialog.open = false;
         }
 
-        StyledText {
-            Layout.fillWidth: true
-            visible: (license ?? "").length > 0
-            text: qsTr("License: %1").arg(license)
-            color: Colours.palette.m3onSurfaceVariant
-            font: Tokens.font.body.small
+        anchors.fill: parent
+        z: 1000
+        visible: opacity > 0
+        opacity: dialog.open ? 1 : 0
+
+        // Clicking outside the dialog cancels it; scrolling does not reach the page behind
+        MouseArea {
+            anchors.fill: parent
+            onClicked: dialog.close()
+            onWheel: event => event.accepted = true
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.alpha(Colours.palette.m3scrim, 0.4)
+            }
         }
 
-        StyledText {
-            Layout.fillWidth: true
-            text: qsTr("Plugins run with your permissions and are not checked by Caelestia. Install only plugins you trust; nothing runs until you enable it.")
-            color: Colours.palette.m3error
-            font: Tokens.font.body.small
-            wrapMode: Text.WordWrap
+        Elevation {
+            anchors.fill: card
+            radius: card.radius
+            level: 3
+            scale: card.scale
+        }
+
+        StyledRect {
+            id: card
+
+            anchors.centerIn: parent
+            width: Math.min(parent.width - Tokens.padding.extraLarge * 2, 440)
+            implicitHeight: content.implicitHeight + Tokens.padding.extraLarge * 2
+            radius: Tokens.rounding.extraLarge
+            color: Colours.palette.m3surfaceContainerHigh
+            scale: dialog.open ? 1 : 0.92
+
+            MouseArea {
+                anchors.fill: parent
+            }
+
+            ColumnLayout {
+                id: content
+
+                anchors.fill: parent
+                anchors.margins: Tokens.padding.extraLarge
+                spacing: Tokens.spacing.medium
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: dialog.title
+                    font: Tokens.font.title.builders.medium.weight(Font.Normal).build()
+                    wrapMode: Text.WordWrap
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: qsTr("Plugins run with your permissions and are not checked by Caelestia. Install only plugins you trust; nothing runs until you enable it.")
+                    color: Colours.palette.m3onSurfaceVariant
+                    font: Tokens.font.body.medium
+                    wrapMode: Text.WordWrap
+                }
+
+                RowLayout {
+                    Layout.topMargin: Tokens.spacing.small
+                    Layout.alignment: Qt.AlignRight
+                    spacing: Tokens.spacing.small
+
+                    TextButton {
+                        isRound: true
+                        horizontalPadding: Tokens.padding.largeIncreased
+                        verticalPadding: Tokens.padding.small
+                        text: qsTr("Install")
+                        onClicked: {
+                            const accept = dialog.onAccept;
+                            dialog.close();
+                            accept?.();
+                        }
+                    }
+
+                    TextButton {
+                        isRound: true
+                        type: TextButton.Tonal
+                        horizontalPadding: Tokens.padding.largeIncreased
+                        verticalPadding: Tokens.padding.small
+                        text: qsTr("Cancel")
+                        onClicked: dialog.close()
+                    }
+                }
+            }
+
+            Behavior on scale {
+                Anim {}
+            }
+        }
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
         }
     }
 }

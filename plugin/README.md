@@ -57,8 +57,9 @@ the index lists. Repositories must be `https://` (absolute local paths are allow
 development), and an installed plugin may not contain symbolic links that point outside its own
 directory. Removing a plugin that is itself a symlink (a linked working copy) only removes the link.
 
-Nexus asks before installing, showing where the plugin comes from, what it declares and its
-licence. A plugin installed from Nexus is offered an update when the index has a higher `version`
+Nexus asks before installing with a dialog naming the plugin and warning that plugins run with the
+user's permissions and are not checked by Caelestia. `permissions`, `license` and `homepage` stay
+informational manifest fields. A plugin installed from Nexus is offered an update when the index has a higher `version`
 than the installed one (`1.0` equals `1.0.0`). Updating clones the new version, validates it the
 same way as an install, and only then swaps it in, restoring the installed copy if anything fails;
 settings and the enabled state are kept. Bump `version` whenever you publish a change, or users
