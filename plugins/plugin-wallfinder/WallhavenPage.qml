@@ -19,7 +19,12 @@ Item {
     property var selected: null
     property int selectedIndex: -1
 
-    implicitHeight: layout.implicitHeight
+    readonly property string selectionId: root.selected ? String(root.selected.id ?? "") : ""
+
+    // Sorting chips: [setting value, label]. Relevance only applies to a search.
+    readonly property var sortOptions: [["toplist", "Toplist"], ["date_added", "Latest"], ["views", "Most viewed"], ["favorites", "Favourites"], ["relevance", "Relevance"], ["random", "Random"]]
+    readonly property var rangeOptions: [["1d", "Day"], ["3d", "3 days"], ["1w", "Week"], ["1M", "Month"], ["3M", "3 months"], ["6M", "6 months"], ["1y", "Year"]]
+    readonly property string activeSorting: service.effectiveSorting(searchField.text.trim(), false)
 
     function selectAt(index): void {
         if (index < 0 || index >= service.results.length)
@@ -33,7 +38,25 @@ Item {
         root.selectedIndex = -1;
     }
 
-    readonly property string selectionId: root.selected ? String(root.selected.id ?? "") : ""
+    function runSearch(): void {
+        root.clearSelection();
+        service.search(searchField.text);
+    }
+
+    function setSorting(value): void {
+        root.settings.wallhaven.sorting = value;
+        Qt.callLater(root.runSearch);
+    }
+
+    function setRange(value): void {
+        root.settings.wallhaven.topRange = value;
+        Qt.callLater(root.runSearch);
+    }
+
+    implicitHeight: layout.implicitHeight
+
+    // Browse the toplist (or the chosen sorting) as soon as the page opens
+    Component.onCompleted: Qt.callLater(root.runSearch)
 
     WallhavenService {
         id: service
@@ -42,9 +65,12 @@ Item {
     }
 
     Connections {
-        function onDownloaded(path): void {
-            Toaster.toast("Wallpaper set", String(path).split("/").pop(), "image");
-            root.clearSelection();
+        function onDownloaded(path, applied): void {
+            Toaster.toast(applied ? "Wallpaper set" : "Wallpaper saved", String(path).split("/").pop(), applied ? "image" : "download_done");
+        }
+
+        function onAlreadySaved(path, applied): void {
+            Toaster.toast(applied ? "Wallpaper set" : "Already saved", String(path).split("/").pop(), applied ? "image" : "check_circle");
         }
 
         function onDownloadFailed(message): void {
@@ -68,9 +94,9 @@ Item {
                 id: searchField
 
                 Layout.fillWidth: true
-                placeholderText: "Search Wallhaven..."
+                placeholderText: "Search Wallhaven, or press Enter to browse..."
                 leadingIcon: "search"
-                onAccepted: service.search(text)
+                onAccepted: root.runSearch()
             }
 
             CircularIndicator {
@@ -81,17 +107,58 @@ Item {
             IconButton {
                 icon: "shuffle"
                 type: IconButton.Tonal
-                disabled: searchField.text.trim() === ""
-                onClicked: service.search(searchField.text, {
-                    "random": true
-                })
+                onClicked: {
+                    root.clearSelection();
+                    service.search(searchField.text, {
+                        "random": true
+                    });
+                }
             }
 
             IconButton {
                 icon: "search"
                 type: IconButton.Tonal
-                disabled: searchField.text.trim() === ""
-                onClicked: service.search(searchField.text)
+                onClicked: root.runSearch()
+            }
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.extraSmall
+
+            Repeater {
+                model: root.sortOptions
+
+                TextButton {
+                    required property var modelData
+
+                    type: TextButton.Tonal
+                    isToggle: true
+                    checked: root.activeSorting === modelData[0]
+                    disabled: modelData[0] === "relevance" && searchField.text.trim() === ""
+                    text: modelData[1]
+                    onClicked: root.setSorting(modelData[0])
+                }
+            }
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            visible: root.activeSorting === "toplist"
+            spacing: Tokens.spacing.extraSmall
+
+            Repeater {
+                model: root.rangeOptions
+
+                TextButton {
+                    required property var modelData
+
+                    type: TextButton.Text
+                    isToggle: true
+                    checked: service.topRange === modelData[0]
+                    text: modelData[1]
+                    onClicked: root.setRange(modelData[0])
+                }
             }
         }
 
@@ -107,7 +174,7 @@ Item {
                     if (service.error !== "")
                         return service.error;
                     if (service.page === 0)
-                        return "Search for wallpapers, or shuffle for something random";
+                        return "Loading...";
                     if (service.results.length === 0)
                         return "No wallpapers found";
                     return `${service.results.length} wallpapers (page ${service.page} of ${service.lastPage})`;
@@ -207,7 +274,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: root.selected?.resolution ?? ""
+                        text: (root.selected?.resolution ?? "") + (service.isSaved(root.selected) ? " · saved" : "")
                         font: Tokens.font.title.small
                         elide: Text.ElideRight
                     }
@@ -225,6 +292,11 @@ Item {
                         }
                         color: Colours.palette.m3onSurfaceVariant
                         font: Tokens.font.body.small
+                    }
+
+                    IconButton {
+                        icon: "open_in_new"
+                        onClicked: Qt.openUrlExternally(root.selected?.url || `https://wallhaven.cc/w/${root.selectionId}`)
                     }
 
                     IconButton {
@@ -259,9 +331,16 @@ Item {
                     }
 
                     TextButton {
+                        type: TextButton.Tonal
+                        text: service.isSaved(root.selected) ? "Saved" : "Save"
+                        disabled: service.downloading || service.isSaved(root.selected)
+                        onClicked: service.download(root.selected, false)
+                    }
+
+                    TextButton {
                         text: service.downloading && service.downloadId === root.selectionId ? "Downloading..." : "Set as wallpaper"
-                        enabled: !service.downloading
-                        onClicked: service.download(root.selected)
+                        disabled: service.downloading
+                        onClicked: service.download(root.selected, true)
                     }
                 }
             }

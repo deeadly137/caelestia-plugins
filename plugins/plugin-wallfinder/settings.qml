@@ -14,6 +14,9 @@ SettingsObject {
 
         property string sorting: "relevance"
         property string minimumResolution: "any"
+        property string topRange: "1M"
+        property string order: "desc"
+        property string ratios: "any"
 
         SettingMeta on general {
             label: "General"
@@ -65,6 +68,30 @@ SettingsObject {
             icon: "aspect_ratio"
             inputType: SettingMeta.SplitButton
             options: ["any", "1920x1080", "2560x1440", "3440x1440", "3840x2160"]
+        }
+
+        SettingMeta on topRange {
+            label: "Toplist range"
+            description: "How far back the toplist looks. Browsing without a search shows the toplist."
+            icon: "date_range"
+            inputType: SettingMeta.SplitButton
+            options: ["1d", "3d", "1w", "1M", "3M", "6M", "1y"]
+        }
+
+        SettingMeta on order {
+            label: "Order"
+            description: "Highest first (desc) or lowest first (asc)."
+            icon: "swap_vert"
+            inputType: SettingMeta.SplitButton
+            options: ["desc", "asc"]
+        }
+
+        SettingMeta on ratios {
+            label: "Aspect ratio"
+            description: "Only show wallpapers with this shape."
+            icon: "crop"
+            inputType: SettingMeta.SplitButton
+            options: ["any", "landscape", "portrait", "16x9", "16x10", "21x9", "9x16"]
         }
 
         SettingMeta on apiKey {
