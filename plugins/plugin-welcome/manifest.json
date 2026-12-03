@@ -2,7 +2,7 @@
     "name": "welcome",
     "displayName": "Welcome",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "api": 1,
     "icon": "waving_hand",
     "description": "A warm welcome to Caelestia Plugins on first start, and a notification when a new shell version or plugin update drops.",

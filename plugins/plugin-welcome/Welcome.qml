@@ -66,7 +66,11 @@ Scope {
         peek.screen = Quickshell.screens.find(s => s.name === Hypr.focusedMonitor?.name) ?? Quickshell.screens[0];
         // The session-menu side: opposite the bar (left bar → peek from the right)
         peek.rightEdge = Hooks.barPosition(Config) !== "right";
-        peek.info = Object.assign({}, root.shellInfo ?? {}, {
+        // Plugin updates alone get their own title; with a shell update they share its popup
+        peek.info = Object.assign(root.shellInfo ? {} : {
+            title: qsTr("Plugin updates ready"),
+            message: root.pluginInfo?.names ?? ""
+        }, root.shellInfo ?? {}, {
             pluginCount: root.pluginInfo?.count ?? 0
         });
         peek.start();

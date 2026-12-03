@@ -3,15 +3,18 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 
-// The maintainer's exclamation mark, in the same single-path cut-line style as the figure.
+// The maintainer's exclamation mark: a chunky tapered bar and a round dot, drawn like the figure
+// in the maintainer's sketch (light fill, dark cartoon outline).
 Item {
     id: root
 
     property color colour: "black"
+    property color outlineColour: "black"
+    property real outlineWidth: 0
 
     readonly property real designWidth: 40
     readonly property real designHeight: 100
-    readonly property string pathData: "M8 6C8 0 32 0 32 6L26.5 64C26 72 14 72 13.5 64Z M10.2 22C14 26.2 26 26.2 29.8 22L29.1 27.4C25.2 31 14.8 31 10.9 27.4Z M30 84C30 89.5228475 25.5228475 94 20 94C14.477152499999999 94 10 89.5228475 10 84C10 78.4771525 14.477152499999999 74 20 74C25.5228475 74 30 78.4771525 30 84Z M26.4 84C26.4 87.5346224 23.5346224 90.4 20 90.4C16.4653776 90.4 13.6 87.5346224 13.6 84C13.6 80.4653776 16.4653776 77.6 20 77.6C23.5346224 77.6 26.4 80.4653776 26.4 84Z M24.4 84C24.4 86.4300529 22.4300529 88.4 20 88.4C17.5699471 88.4 15.6 86.4300529 15.6 84C15.6 81.5699471 17.5699471 79.6 20 79.6C22.4300529 79.6 24.4 81.5699471 24.4 84Z"
+    readonly property string pathData: "M8 13C8 1.5 32 1.5 32 13L25.4 61.5C24.8 69 15.2 69 14.6 61.5Z M29.5 85C29.5 90.25 25.25 94.5 20 94.5C14.75 94.5 10.5 90.25 10.5 85C10.5 79.75 14.75 75.5 20 75.5C25.25 75.5 29.5 79.75 29.5 85Z"
 
     implicitHeight: 60
     implicitWidth: height * designWidth / designHeight
@@ -23,9 +26,20 @@ Item {
         transformOrigin: Item.TopLeft
         preferredRendererType: Shape.CurveRenderer
 
+        // Outline: the same shape grown by `outlineWidth` pixels, behind the fill
+        ShapePath {
+            fillColor: root.outlineWidth > 0 ? root.outlineColour : "transparent"
+            strokeColor: root.outlineWidth > 0 ? root.outlineColour : "transparent"
+            strokeWidth: root.outlineWidth > 0 ? root.outlineWidth * 2 * root.designHeight / Math.max(1, root.height) : -1
+            joinStyle: ShapePath.RoundJoin
+
+            PathSvg {
+                path: root.pathData
+            }
+        }
+
         ShapePath {
             fillColor: root.colour
-            fillRule: ShapePath.OddEvenFill
             strokeWidth: -1
 
             PathSvg {
