@@ -10,11 +10,58 @@ import qs.services
 import deeadly137.nebulawidgets
 
 // Widget manager for Nexus → Wallpaper & style → Widgets. Adding, enabling and removing lives
-// here; shape, size, colour and source are changed by right-clicking the widget on the desktop.
+// here; each widget's options open from a right click (or its tune handle in edit mode).
 ColumnLayout {
     id: root
 
     spacing: Tokens.spacing.extraSmall / 2
+
+    StyledRect {
+        Layout.fillWidth: true
+        Layout.bottomMargin: Tokens.spacing.small
+        implicitHeight: editRow.implicitHeight + Tokens.padding.large * 2
+        color: Colours.tPalette.m3surfaceContainer
+        radius: Tokens.rounding.medium
+
+        RowLayout {
+            id: editRow
+
+            anchors.fill: parent
+            anchors.margins: Tokens.padding.large
+            spacing: Tokens.spacing.medium
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+
+                StyledText {
+                    text: "Edit layout"
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: "Drag widgets to move them (they snap to each other and the screen centre; hold Shift to place freely), drag the corner handle to resize. Click the empty desktop when you are done."
+                    color: Colours.palette.m3outline
+                    font: Tokens.font.body.small
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            StyledSwitch {
+                checked: Widgets.editing
+                onToggled: Widgets.editing = checked
+            }
+        }
+    }
+
+    StyledText {
+        Layout.fillWidth: true
+        visible: Widgets.loadError.length > 0
+        text: `The widget file could not be read (${Widgets.loadError}), so it is not being changed. Fix or move ~/.local/state/caelestia/nebulawidgets.json and restart the shell.`
+        color: Colours.palette.m3error
+        font: Tokens.font.body.small
+        wrapMode: Text.WordWrap
+    }
 
     Repeater {
         model: Widgets.idModel
@@ -96,7 +143,7 @@ ColumnLayout {
 
             anchors.centerIn: parent
             width: Math.min(implicitWidth, parent.width - Tokens.padding.large * 2)
-            text: "No widgets yet. Add one below, then right-click it on the desktop to change its shape, size and colour."
+            text: "No widgets yet. Add one below, then right-click it on the desktop to change it."
             color: Colours.palette.m3outline
             font: Tokens.font.body.small
             horizontalAlignment: Text.AlignHCenter

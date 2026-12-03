@@ -1,8 +1,17 @@
 # Nebula Widgets
 
-Shape-based desktop widgets for Caelestia, ported from [Nebula](https://github.com/LilaccFlowerr/Nebula).
-The plugin includes the analog clock, calendar, battery, image, and text widgets, plus Nebula's
-widget canvas, right-click menu, and add/list corner.
+Desktop widgets for Caelestia. **2.0** combines Nebula's shaped widgets with the widget frame and
+desktop clocks of [vacuited's shell](https://github.com/vacuited/shell):
+
+- **Shaped widgets** from [Nebula](https://github.com/LilaccFlowerr/Nebula): analog clock,
+  calendar, battery, image and note, each drawn inside a Material shape.
+- **Desktop clock** card in five styles (classic, smooth with weather, stacked, pixel, cookie) on a
+  glass, blur, frosted or material surface.
+- **Edit mode**: drag widgets to move them. They snap to the screen centre, the work area edges,
+  each other's edges and centres, and an even gap, with guide lines while you drag; hold Shift to
+  place freely. Drag the corner handle to resize, or use the tune handle for a widget's options.
+  Outside edit mode widgets stay put and are interactive.
+- **Fade behind windows**: widgets fade out while windows are tiled over the desktop.
 
 ![Nebula Widgets](preview.png)
 
@@ -13,18 +22,28 @@ the desktop stays clickable.
 ## Usage
 
 - Add, enable or remove widgets in **Nexus → Wallpaper & style → Widgets**, next to *Colours*.
-- Hover the bottom-left corner for a quick widget list and **Add widget** shortcut. Turn it off with
-  the **Corner widget list** switch in **Nexus → System → Plugins → NebulaWidgets**.
-- Right-click a widget to change its shape, size, colour, opacity, or source. Drag it to move it.
-- GIF and APNG images animate inside their shape.
-- Image widgets have a folder button for choosing a picture. Text widgets have an inline editor.
-- The calendar expands when clicked; use its arrows or scroll to change months.
-- Widget positions and settings are saved to `${XDG_STATE_HOME:-~/.local/state}/caelestia/nebulawidgets.json`.
+- Turn on **Edit layout** there, from the corner list, or with
+  `qs -c caelestia ipc call nebulawidgets toggleEdit` (also `edit`, `lock`). Click the empty desktop
+  to finish.
+- Hover the bottom-left corner for a quick widget list, **Add widget** and **Edit layout**. Turn it
+  off with the **Corner widget list** switch on the plugin's page.
+- Right-click a widget (or its tune handle in edit mode) for its options: shape, size, colour,
+  opacity and source for shaped widgets; style, surface, background, seconds, date and scale for the
+  desktop clock; moving it to another screen.
+- GIF and APNG images animate inside their shape. The calendar expands when clicked.
+- Widgets are saved to `${XDG_STATE_HOME:-~/.local/state}/caelestia/nebulawidgets.json`. A file
+  that cannot be read is left untouched (the widget page says so) instead of being replaced.
+
+### Upgrading from 0.x
+
+Your widgets carry over. The first time 2.0 saves, the old file is kept as
+`nebulawidgets.json.v1.bak`. Widgets no longer move with a plain drag: turn on **Edit layout**.
+They also stay on their screen; use **Move to next screen** in a widget's options instead of
+dragging across monitors.
 
 ## Requirements
 
-- A plugin-enabled Caelestia Shell build with the `desktop-widget` entry point and `page-extension`
-  sub-pages (2.5.0.r104 or newer), such as `caelestia-shell-plugins-git`.
+- A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r217** or newer.
 - `qt6-m3shapes-git` (already required by the shell).
 
 ## Install
@@ -44,3 +63,11 @@ Then enable `deeadly137/nebulawidgets` in `~/.config/caelestia/plugins.json`:
 ```
 
 Or install it from **Nexus → System → Plugins**.
+
+## Credit
+
+Shaped widgets ported from [Nebula](https://github.com/LilaccFlowerr/Nebula). The widget frame
+(`WidgetWrapper`, `WidgetSurface`, `WidgetGridLines`, `WidgetMetrics`), the desktop clock
+(`DeskClock`, `SmoothClock`, `StackedClock`, `PixelClock`, `CookieClock`) and the frosted glass
+shader are from [vacuited's shell](https://github.com/vacuited/shell) (GPL-3.0), changed to read
+each widget's own options instead of the shell's config.

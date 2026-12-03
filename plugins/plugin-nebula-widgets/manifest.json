@@ -1,9 +1,9 @@
 {
     "name": "NebulaWidgets",
     "author": "deeadly137",
-    "version": "0.3.0",
+    "version": "2.0.0",
     "icon": "widgets",
-    "description": "Shape-based desktop widgets inspired by Nebula: clock, calendar, battery, images, and notes.",
+    "description": "Desktop widgets: Nebula-style shaped clock, calendar, battery, image and note, plus a desktop clock card in five styles with glass, blur, frosted or material surfaces. Edit mode with snapping and resizing.",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-nebula-widgets",
     "permissions": [
@@ -18,7 +18,8 @@
         "image",
         "text",
         "notes",
-        "nebula"
+        "nebula",
+        "edit mode"
     ],
     "banner": "preview.png",
     "settings": "settings.qml",

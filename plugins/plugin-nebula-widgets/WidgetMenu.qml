@@ -44,6 +44,7 @@ StyledWindow {
     readonly property real screenHeight: screen?.height ?? height
     readonly property var cfg: Widgets.get(Widgets.menuId) ?? ({})
     readonly property var kind: Widgets.types[cfg.type] ?? ({ size: 200, minSize: 80, maxSize: 600, color: "secondary" })
+    readonly property bool card: kind.card === true
     readonly property bool open: Widgets.menuId !== "" && Widgets.menuScreen === screenName && cfg.id !== undefined
     readonly property real gap: Tokens.spacing.medium
     readonly property real cardWidth: 352
@@ -157,7 +158,7 @@ StyledWindow {
                 MaterialShape {
                     Layout.preferredWidth: 28
                     Layout.preferredHeight: 28
-                    shape: MaterialShape[window.cfg.shape ?? "Circle"] ?? MaterialShape.Circle
+                    shape: window.card ? MaterialShape.Square : (MaterialShape[window.cfg.shape ?? "Circle"] ?? MaterialShape.Circle)
                     color: Widgets.palette(window.cfg.color).fill
                     animationDuration: Tokens.anim.durations.expressiveSlowEffects
                 }
@@ -210,9 +211,76 @@ StyledWindow {
                 }
             }
 
+            // Desktop clock: style, surface and what it shows
+            ChoiceRow {
+                visible: window.cfg.type === "deskclock"
+                label: "Style"
+                choices: Widgets.clockStyles
+                current: window.cfg.style ?? "classic"
+                onChosen: choice => window.set({ style: choice })
+            }
+
+            ChoiceRow {
+                visible: window.card
+                label: "Surface"
+                choices: Widgets.surfaceStyles
+                current: window.cfg.surface ?? "glass"
+                onChosen: choice => window.set({ surface: choice })
+            }
+
+            SwitchRow {
+                visible: window.card
+                label: "Background card"
+                checked: window.cfg.background ?? true
+                onToggled: on => window.set({ background: on })
+            }
+
+            SwitchRow {
+                visible: window.cfg.type === "deskclock"
+                label: "Seconds"
+                checked: window.cfg.showSeconds ?? false
+                onToggled: on => window.set({ showSeconds: on })
+            }
+
+            SwitchRow {
+                visible: window.cfg.type === "deskclock"
+                label: "Date"
+                checked: window.cfg.showDate ?? true
+                onToggled: on => window.set({ showDate: on })
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: window.card
+                spacing: Tokens.spacing.medium
+
+                Text {
+                    text: "aspect_ratio"
+                    font.family: Tokens.font.icon.medium.family
+                    font.pixelSize: 22
+                    color: Colours.palette.m3onSurfaceVariant
+                }
+
+                StyledSlider {
+                    Layout.fillWidth: true
+                    value: ((window.cfg.scale ?? 1) - 0.5) / 2.5
+                    onInteraction: value => window.set({ scale: Math.round((0.5 + value * 2.5) * 20) / 20 })
+                }
+
+                Text {
+                    Layout.preferredWidth: 40
+                    horizontalAlignment: Text.AlignRight
+                    text: Math.round((window.cfg.scale ?? 1) * 100) + "%"
+                    font.family: window.family
+                    font.pixelSize: 12
+                    color: Colours.palette.m3onSurfaceVariant
+                }
+            }
+
             Flickable {
                 id: shapeFlick
 
+                visible: !window.card
                 Layout.fillWidth: true
                 implicitHeight: 40
                 contentWidth: shapeRow.implicitWidth
@@ -276,6 +344,7 @@ StyledWindow {
 
             RowLayout {
                 Layout.fillWidth: true
+                visible: !window.card
                 spacing: Tokens.spacing.medium
 
                 Text {
@@ -363,6 +432,30 @@ StyledWindow {
                 IconButton {
                     implicitWidth: 36
                     implicitHeight: 36
+                    type: Widgets.editing ? IconButton.Filled : IconButton.Text
+                    icon: "edit"
+                    onClicked: {
+                        Widgets.closeMenu();
+                        Widgets.editing = !Widgets.editing;
+                    }
+                }
+
+                IconButton {
+                    implicitWidth: 36
+                    implicitHeight: 36
+                    visible: Quickshell.screens.length > 1
+                    type: IconButton.Text
+                    icon: "move_down"
+                    onClicked: {
+                        const id = Widgets.menuId;
+                        Widgets.closeMenu();
+                        Widgets.moveToNextScreen(id);
+                    }
+                }
+
+                IconButton {
+                    implicitWidth: 36
+                    implicitHeight: 36
                     type: IconButton.Text
                     icon: "center_focus_strong"
                     onClicked: window.center()
@@ -380,6 +473,69 @@ StyledWindow {
                     }
                 }
             }
+        }
+    }
+
+    component ChoiceRow: ColumnLayout {
+        id: choiceRow
+
+        property string label: ""
+        property var choices: []
+        property string current: ""
+
+        signal chosen(string choice)
+
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.extraSmall
+
+        Text {
+            text: choiceRow.label
+            color: Colours.palette.m3onSurfaceVariant
+            font.family: window.family
+            font.pixelSize: 12
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.extraSmall
+
+            Repeater {
+                model: choiceRow.choices
+
+                TextButton {
+                    required property string modelData
+
+                    text: modelData.charAt(0).toUpperCase() + modelData.slice(1)
+                    type: TextButton.Tonal
+                    checked: modelData === choiceRow.current
+                    onClicked: choiceRow.chosen(modelData)
+                }
+            }
+        }
+    }
+
+    component SwitchRow: RowLayout {
+        id: switchRow
+
+        property string label: ""
+        property bool checked: false
+
+        signal toggled(bool on)
+
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.medium
+
+        Text {
+            Layout.fillWidth: true
+            text: switchRow.label
+            color: Colours.palette.m3onSurface
+            font.family: window.family
+            font.pixelSize: 14
+        }
+
+        StyledSwitch {
+            checked: switchRow.checked
+            onToggled: switchRow.toggled(checked)
         }
     }
 }

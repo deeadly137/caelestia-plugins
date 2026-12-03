@@ -351,13 +351,28 @@ StyledWindow {
                 }
             }
 
-            IconTextButton {
+            RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 visible: !window.adding
-                icon: "add"
-                text: "Add widget"
-                type: IconTextButton.Filled
-                onClicked: window.adding = true
+                spacing: Tokens.spacing.small
+
+                IconTextButton {
+                    icon: "add"
+                    text: "Add widget"
+                    type: IconTextButton.Filled
+                    onClicked: window.adding = true
+                }
+
+                // Move and resize widgets; click the empty desktop to finish
+                IconTextButton {
+                    icon: Widgets.editing ? "check" : "edit"
+                    text: Widgets.editing ? "Done" : "Edit layout"
+                    type: IconTextButton.Tonal
+                    onClicked: {
+                        Widgets.closeMenu();
+                        Widgets.editing = !Widgets.editing;
+                    }
+                }
             }
         }
     }

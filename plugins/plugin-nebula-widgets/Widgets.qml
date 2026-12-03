@@ -20,8 +20,22 @@ Singleton {
         calendar: { title: "Calendar", description: "Today, tap to open the month", icon: "calendar_month", shape: "Cookie9Sided", size: 200, minSize: 140, maxSize: 420, color: "tertiary" },
         clock: { title: "Clock", description: "An analog clock in a shape", icon: "schedule", shape: "Cookie12Sided", size: 220, minSize: 100, maxSize: 600, color: "primary" },
         image: { title: "Image", description: "Any picture, in a shape", picker: true, icon: "image", shape: "Clover4Leaf", size: 200, minSize: 80, maxSize: 600, color: "secondary" },
-        text: { title: "Text", description: "A note on your desktop", icon: "sticky_note_2", shape: "Sunny", size: 180, minSize: 80, maxSize: 600, color: "tertiary" }
+        text: { title: "Text", description: "A note on your desktop", icon: "sticky_note_2", shape: "Sunny", size: 180, minSize: 80, maxSize: 600, color: "tertiary" },
+        // A card rather than a shape: style, surface and scale live in its entry
+        deskclock: { title: "Desktop clock", description: "A digital clock in five styles", icon: "nest_clock_farsight_digital", shape: "", size: 0, minSize: 0, maxSize: 0, color: "default", card: true }
     })
+
+    readonly property var clockStyles: ["classic", "smooth", "stacked", "pixel", "cookie"]
+    readonly property var surfaceStyles: ["glass", "blur", "frosted", "material"]
+
+    // Edit mode: widgets can be moved and resized; otherwise they are fixed and interactive.
+    property bool editing: false
+    // Global widget scale (plugin setting), read by WidgetMetrics
+    property real scale: 1
+    // Set when the widget file exists but cannot be read; nothing is saved then, so it is not lost.
+    property string loadError: ""
+    // The file was a 0.x list (a copy is kept as nebulawidgets.json.v1.bak)
+    property bool migrated: false
 
     readonly property var shapes: ["Circle", "Square", "Slanted", "Arch", "Oval", "Pill", "Diamond", "Pentagon", "Gem", "Sunny", "VerySunny", "Cookie4Sided", "Cookie6Sided", "Cookie7Sided", "Cookie9Sided", "Cookie12Sided", "Ghostish", "Clover4Leaf", "Clover8Leaf", "Burst", "SoftBurst", "Boom", "SoftBoom", "Flower", "Puffy", "PuffyDiamond", "PixelCircle", "Bun"]
     readonly property var colorRoles: ["primary", "secondary", "tertiary", "surface"]
@@ -165,18 +179,27 @@ Singleton {
         if (screenName === "")
             return "";
         const id = `${type}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        const defaults = kind.card ? {
+            style: "classic",
+            surface: "glass",
+            background: true,
+            scale: 1,
+            showSeconds: false,
+            showDate: true
+        } : {
+            shape: kind.shape,
+            size: kind.size,
+            textScale: 1,
+            source: ""
+        };
         save(list.concat([Object.assign({
             id: id,
             type: type,
             enabled: true,
-            shape: kind.shape,
-            size: kind.size,
             color: kind.color,
             opacity: 1,
-            textScale: 1,
-            screen: screenName,
-            source: ""
-        }, spawn(kind.size, screenName), props ?? {})]));
+            screen: screenName
+        }, defaults, spawn(kind.size || 240, screenName), props ?? {})]));
         return id;
     }
 
@@ -205,6 +228,21 @@ Singleton {
         update(id, { z: others + 1 });
     }
 
+    // Widgets stay on one screen; this moves one to the next screen, keeping its spot if it fits.
+    function moveToNextScreen(id: string): void {
+        const widget = get(id);
+        const screens = Quickshell.screens;
+        if (!widget || screens.length < 2)
+            return;
+        const index = screens.findIndex(screen => screen.name === widget.screen);
+        const next = screens[(index + 1) % screens.length];
+        update(id, {
+            screen: next.name,
+            x: Math.min(widget.x ?? 0, Math.max(0, next.width - 200)),
+            y: Math.min(widget.y ?? 0, Math.max(0, next.height - 200))
+        });
+    }
+
     function remove(id: string): void {
         if (!ready)
             return;
@@ -215,17 +253,27 @@ Singleton {
     property bool loading: true
     property bool pending: false
 
-    function parse(raw: string): var {
-        try {
-            const data = JSON.parse(raw);
-            return Array.isArray(data) ? data : [];
-        } catch (e) {
-            return [];
-        }
-    }
-
     function apply(raw: string): void {
-        list = parse(raw).filter(widget => widget && typeof widget.id === "string" && types[widget.type] !== undefined);
+        let data;
+        try {
+            data = raw.trim() === "" ? [] : JSON.parse(raw);
+        } catch (e) {
+            loadError = String(e.message ?? e);
+        }
+        const widgets = Array.isArray(data) ? data : Array.isArray(data?.widgets) ? data.widgets : null;
+        if (!loadError && widgets === null)
+            loadError = "unexpected format";
+        if (loadError) {
+            console.warn(`[nebulawidgets] not saving: ${storePath} could not be read (${loadError})`);
+            list = [];
+            loading = false;
+            return;
+        }
+        // 0.x files are a bare list: keep a copy before the first 2.0 save
+        migrated = Array.isArray(data) && widgets.length > 0;
+        if (migrated)
+            backup.setText(raw);
+        list = widgets.filter(widget => widget && typeof widget.id === "string" && types[widget.type] !== undefined);
         loaded = true;
         loading = false;
     }
@@ -258,7 +306,7 @@ Singleton {
 
     function save(next: var): void {
         list = next;
-        if (!loaded)
+        if (!loaded || loadError)
             return;
         pending = true;
         saveTimer.restart();
@@ -270,8 +318,18 @@ Singleton {
         interval: 250
         onTriggered: {
             root.pending = false;
-            store.setText(JSON.stringify(root.list));
+            store.setText(JSON.stringify({
+                version: 2,
+                widgets: root.list
+            }));
         }
+    }
+
+    FileView {
+        id: backup
+
+        path: `${root.storePath}.v1.bak`
+        printErrors: false
     }
 
     FileView {
@@ -285,8 +343,10 @@ Singleton {
                 root.seed();
                 return;
             }
-            console.warn(`[nebulawidgets] failed to load ${root.storePath}: ${error}`);
-            root.seed();
+            // Exists but cannot be opened: leave it alone
+            root.loadError = FileViewError.toString(error);
+            root.loading = false;
+            console.warn(`[nebulawidgets] not saving: failed to load ${root.storePath}: ${root.loadError}`);
         }
     }
 

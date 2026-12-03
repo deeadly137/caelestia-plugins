@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Caelestia.Config
 import Caelestia.Plugins
 import qs.services
@@ -21,11 +22,19 @@ Item {
     readonly property alias inputMask: canvas.inputMask
     readonly property bool cornerEnabled: root.settings?.corner ?? true
 
+    // Every screen's entry writes the same plugin-wide values
+    Binding {
+        target: Widgets
+        property: "scale"
+        value: root.settings?.scale ?? 1
+    }
+
     WidgetsWindow {
         id: canvas
 
         anchors.fill: parent
         screenName: root.screenName
+        hideWithWindows: root.settings?.hideWithWindows ?? true
     }
 
     WidgetMenu {
@@ -35,5 +44,28 @@ Item {
     WidgetsCorner {
         screen: root.screen
         visible: root.cornerEnabled
+    }
+
+    // `qs -c caelestia ipc call nebulawidgets edit` and friends; registered once, by the first screen
+    Loader {
+        active: root.screen === Quickshell.screens[0]
+
+        sourceComponent: IpcHandler {
+            function edit(): void {
+                Widgets.editing = true;
+            }
+
+            function lock(): void {
+                Widgets.closeMenu();
+                Widgets.editing = false;
+            }
+
+            function toggleEdit(): void {
+                Widgets.closeMenu();
+                Widgets.editing = !Widgets.editing;
+            }
+
+            target: "nebulawidgets"
+        }
     }
 }
