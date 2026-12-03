@@ -74,7 +74,14 @@ Scope {
             }
             timeout: modelData.timeout
             respectInhibitors: modelData.respectInhibitors ?? true
-            onIsIdleChanged: root.handleIdleAction(isIdle ? modelData.idleAction : modelData.returnAction)
+            onIsIdleChanged: {
+                const action = isIdle ? modelData.idleAction : modelData.returnAction;
+                // A plugin may hold an idle action back (Keep Awake's "no sleep" mode skips screen-off
+                // and suspend but still locks). Return actions always run.
+                if (isIdle && Hooks.any("idle.blockAction", [action]))
+                    return;
+                root.handleIdleAction(action);
+            }
         }
     }
 }

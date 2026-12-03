@@ -6,6 +6,7 @@ import Caelestia
 import Caelestia.Config
 import Caelestia.Plugins
 import qs.components
+import qs.services
 import qs.modules.bar.popouts as BarPopouts
 import qs.modules.utilities.cards
 
@@ -53,7 +54,7 @@ Item {
     }
 
     readonly property int enabledCards: (idleInhibit.active ? 1 : 0) + (record.active ? 1 : 0) + (toggles.active ? 1 : 0) + pluginCardCount
-    readonly property real nonAnimHeight: ((idleInhibit.item as IdleInhibit)?.nonAnimHeight ?? 0) + ((record.item as Record)?.nonAnimHeight ?? 0) + ((toggles.item as Toggles)?.implicitHeight ?? 0) + pluginCardHeight + layout.spacing * Math.max(0, enabledCards - 1)
+    readonly property real nonAnimHeight: (idleInhibit.item?.nonAnimHeight ?? 0) + ((record.item as Record)?.nonAnimHeight ?? 0) + ((toggles.item as Toggles)?.implicitHeight ?? 0) + pluginCardHeight + layout.spacing * Math.max(0, enabledCards - 1)
 
     // A card must be an Item; `visible` is how a plugin hides a card that has nothing to show, and
     // an invisible card must not take a slot in the column.
@@ -82,15 +83,28 @@ Item {
         anchors.fill: parent
         spacing: Tokens.spacing.medium
 
+        // A plugin can put its own keep-awake card in this place through the `utilities.keepAwake`
+        // slot (the newest injection wins); the stock card shows otherwise. A replacement exposes
+        // `nonAnimHeight` like the stock card.
         Loader {
             id: idleInhibit
+
+            readonly property var replacement: {
+                const slot = Hooks.slot("utilities.keepAwake");
+                return slot.length > 0 ? slot[slot.length - 1] : null;
+            }
 
             Layout.fillWidth: true
             active: Config.utilities.cards.keepAwake
             visible: active
 
-            sourceComponent: IdleInhibit {
-                objectName: "utilitiesKeepAwake"
+            sourceComponent: replacement ? replacement.component : stockKeepAwake
+
+            onLoaded: {
+                item.objectName = "utilitiesKeepAwake";
+                const properties = replacement?.properties ?? {};
+                for (const key in properties)
+                    item[key] = properties[key];
             }
         }
 
@@ -154,5 +168,11 @@ Item {
     RecordingDeleteModal {
         props: root.props
         deformMatrix: root.deformMatrix
+    }
+
+    Component {
+        id: stockKeepAwake
+
+        IdleInhibit {}
     }
 }
