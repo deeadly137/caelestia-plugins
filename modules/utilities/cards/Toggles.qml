@@ -27,9 +27,16 @@ StyledRect {
         const configured = Config.utilities.quickToggles.values;
         const placed = new Set(configured.map(item => item.id));
         const seenIds = new Set();
+        const builtIn = new Set(["wifi", "bluetooth", "mic", "settings", "gameMode", "wallpaperPlaying", "dnd", "vpn"]);
+        const provided = new Set(Plugins.entryPoints(EntryPointType.QuickToggle).map(entry => entry.properties.name ?? ""));
 
         const result = configured.filter(item => {
             if (!item.enabled || seenIds.has(item.id))
+                return false;
+
+            // A plugin toggle left in the config after its plugin was removed or disabled would
+            // otherwise keep an empty slot in the row.
+            if (!builtIn.has(item.id) && !provided.has(item.id))
                 return false;
 
             // TODO: hide wallpaper playing toggle if wallpaper is live
