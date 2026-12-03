@@ -1,0 +1,283 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Caelestia
+import Caelestia.Config
+import Caelestia.Plugins
+import qs.services
+import qs.utils
+import qs.modules.nexus
+import deeadly137.welcome
+
+// First-run welcome and "update dropped" notices.
+//
+// State lives in ~/.local/state/caelestia/plugins-welcome.json: whether the welcome was shown, the
+// last shell version seen, the remote head the update avatar was dismissed for, and the last set
+// of plugin updates announced.
+//
+// Shell updates are detected by comparing the installed package's commit with `main` on GitHub;
+// the avatar peeks in from the screen edge opposite the bar, and clicking it opens the update
+// popup (custom message from the repo's `news.json`, the latest changes, and an Update button
+// that opens a terminal with `caelestia update`).
+Scope {
+    id: root
+
+    required property SettingsObject settings
+
+    readonly property string statePath: `${Paths.state}/plugins-welcome.json`
+    readonly property string repoUrl: "https://github.com/deeadly137/caelestia-plugins"
+    property var state: ({})
+    property bool stateLoaded: false
+    property bool versionChecked: false
+    property bool pluginsChecked: false
+
+    property string installedRev: ""
+    property string installedSha: ""
+    property var shellInfo: null
+    property var pluginInfo: null
+
+    function saveState(patch: var): void {
+        root.state = Object.assign({}, root.state, patch);
+        stateFile.setText(JSON.stringify(root.state, null, 2));
+    }
+
+    function showWelcome(): void {
+        card.screen = Quickshell.screens.find(s => s.name === Hypr.focusedMonitor?.name) ?? Quickshell.screens[0];
+        card.start();
+    }
+
+    function openPlugins(): void {
+        WindowFactory.create(null, {}, "plugins");
+    }
+
+    // "2.5.0.r240.g0b1ab74f-1" → { rev: "240", sha: "0b1ab74f" }
+    function parseVersion(version: string): var {
+        return {
+            rev: (version.match(/\.r(\d+)\./) ?? [])[1] ?? "",
+            sha: (version.match(/\.g([0-9a-f]{7,})/) ?? [])[1] ?? ""
+        };
+    }
+
+    function showPeek(): void {
+        if (!root.shellInfo && !root.pluginInfo)
+            return;
+        peek.screen = Quickshell.screens.find(s => s.name === Hypr.focusedMonitor?.name) ?? Quickshell.screens[0];
+        // The session-menu side: opposite the bar (left bar → peek from the right)
+        peek.rightEdge = Hooks.barPosition(Config) !== "right";
+        peek.info = Object.assign({}, root.shellInfo ?? {}, {
+            pluginCount: root.pluginInfo?.count ?? 0
+        });
+        peek.start();
+    }
+
+    function runUpdate(): void {
+        peek.closePopup();
+        Quickshell.execDetached([...GlobalConfig.general.apps.terminal, "fish", "-C", "caelestia update"]);
+    }
+
+    function checkVersion(): void {
+        if (!root.versionChecked && root.stateLoaded)
+            versionProc.running = true;
+    }
+
+    function fetchCompare(sha: string, force: bool): void {
+        const xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return;
+            try {
+                const data = JSON.parse(xhr.responseText);
+                if (data.status !== "ahead" || !(data.ahead_by > 0))
+                    return;
+                const commits = data.commits ?? [];
+                const headSha = commits.length > 0 ? commits[commits.length - 1].sha : "main";
+                const parsed = root.parseVersion(root.state.seenVersion ?? "");
+                const info = {
+                    title: qsTr("Update available"),
+                    versionLine: qsTr("%1 new commit(s) on main%2").arg(data.ahead_by).arg(parsed.rev ? ` · installed r${parsed.rev}` : ""),
+                    changes: commits.slice(-4).map(c => c.commit.message.split("\n")[0]),
+                    compareUrl: data.html_url ?? `${root.repoUrl}/compare/${sha}...main`,
+                    headSha: headSha,
+                    message: qsTr("A new version of Caelestia Shell with plugins is available. Update whenever you're ready.")
+                };
+                root.fetchNews(info, force);
+            } catch (e) {
+                console.warn("[welcome] could not read update info:", e);
+            }
+        };
+        xhr.open("GET", `https://api.github.com/repos/deeadly137/caelestia-plugins/compare/${sha}...main`);
+        xhr.send();
+    }
+
+    // The maintainer can put a custom message in `news.json` on main.
+    function fetchNews(info: var, force: bool): void {
+        const xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return;
+            try {
+                const news = JSON.parse(xhr.responseText);
+                if (typeof news.message === "string" && news.message.length > 0)
+                    info.message = news.message;
+            } catch (e) {}
+            root.shellInfo = info;
+            if (force || root.state.dismissedHead !== info.headSha)
+                root.showPeek();
+        };
+        xhr.open("GET", `https://raw.githubusercontent.com/deeadly137/caelestia-plugins/main/news.json`);
+        xhr.send();
+    }
+
+    function checkPluginUpdates(): void {
+        if (root.pluginsChecked || !root.stateLoaded || PluginList.loading || PluginList.fromCache)
+            return;
+        root.pluginsChecked = true;
+        if (!root.settings.pluginUpdateNotices)
+            return;
+        const updates = Array.from(Plugins.plugins).map(p => PluginList.updateFor(p)).filter(u => u);
+        const key = updates.map(u => `${u.listedId}@${u.version}`).sort().join(",");
+        if (key === (root.state.pluginUpdates ?? ""))
+            return;
+        root.saveState({
+            pluginUpdates: key
+        });
+        if (updates.length > 0) {
+            root.pluginInfo = {
+                count: updates.length,
+                names: updates.map(u => u.name || u.listedId).join(", ")
+            };
+            root.showPeek();
+        }
+    }
+
+    // Preview the update avatar with the real data if we have it, otherwise sample data
+    function testUpdate(): void {
+        if (!root.shellInfo) {
+            const parsed = root.parseVersion(root.state.seenVersion ?? "2.5.0.r1.g0000000");
+            root.shellInfo = {
+                title: qsTr("Update available"),
+                versionLine: qsTr("3 new commits on main%1").arg(parsed.rev ? ` · installed r${parsed.rev}` : ""),
+                changes: ["add the welcome plugin", "let a plugin replace the session menu", "add the power hub plugin"],
+                compareUrl: `${root.repoUrl}/commits/main`,
+                headSha: "preview",
+                message: qsTr("A new version of Caelestia Shell with plugins is available. Update whenever you're ready.")
+            };
+        }
+        root.showPeek();
+    }
+
+    FileView {
+        id: stateFile
+
+        path: root.statePath
+        printErrors: false
+        onLoaded: {
+            try {
+                root.state = JSON.parse(text()) ?? {};
+            } catch (e) {
+                root.state = {};
+            }
+            root.stateLoaded = true;
+        }
+        onLoadFailed: {
+            root.state = {};
+            root.stateLoaded = true;
+        }
+    }
+
+    // Give the shell a moment to settle before greeting
+    Timer {
+        running: root.stateLoaded
+        interval: 3000
+        onTriggered: {
+            if (!root.state.welcomed && root.settings.welcome)
+                root.showWelcome();
+            root.checkVersion();
+            root.checkPluginUpdates();
+        }
+    }
+
+    Connections {
+        function onLoadingChanged(): void {
+            root.checkPluginUpdates();
+        }
+
+        target: PluginList
+    }
+
+    Process {
+        id: versionProc
+
+        command: ["sh", "-c", "pacman -Q caelestia-shell-plugins-git 2>/dev/null || pacman -Q caelestia-shell-git 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.versionChecked = true;
+                const version = text.trim().split(/\s+/)[1] ?? "";
+                if (!version)
+                    return;
+                root.saveState({
+                    seenVersion: version
+                });
+                const parsed = root.parseVersion(version);
+                root.installedRev = parsed.rev;
+                root.installedSha = parsed.sha;
+                if (root.settings.updateNotices && parsed.sha)
+                    root.fetchCompare(parsed.sha, false);
+            }
+        }
+    }
+
+    WelcomeCard {
+        id: card
+
+        screen: Quickshell.screens[0]
+
+        onExplore: {
+            root.saveState({
+                welcomed: true
+            });
+            root.openPlugins();
+        }
+        onDismissed: root.saveState({
+            welcomed: true
+        })
+    }
+
+    UpdatePeek {
+        id: peek
+
+        screen: Quickshell.screens[0]
+
+        onUpdateRequested: root.runUpdate()
+        onCompareRequested: Qt.openUrlExternally(peek.info.compareUrl)
+        onPluginsRequested: root.openPlugins()
+        onDismissed: root.saveState({
+            dismissedHead: peek.info.headSha ?? root.state.dismissedHead
+        })
+    }
+
+    IpcHandler {
+        // Show the welcome again
+        function show(): void {
+            root.showWelcome();
+        }
+
+        function hide(): void {
+            card.close(false);
+        }
+
+        // Preview the update avatar and popup
+        function testUpdate(): void {
+            root.testUpdate();
+        }
+
+        // Open the update popup (after testUpdate or a real notice)
+        function popup(): void {
+            peek.openPopup();
+        }
+
+        target: "welcome"
+    }
+}

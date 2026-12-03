@@ -55,6 +55,8 @@ MiDnight Shell's features, one plugin per feature area. They replace the old `Mi
 
 `plugin-power-hub` → `deeadly137/powerhub` → radial power hub in place of the session menu (based on vacuited's shell)
 
+`plugin-welcome` → `deeadly137/welcome` → first-run welcome card and an update avatar with an update popup
+
 `plugins/better-lyrics` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/betterlyrics` → Better Lyrics desktop lyrics
 
 `plugins/astra-strike` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/astra` → Astra Strike, a quick-toggle arcade game (Rust engine built locally)
