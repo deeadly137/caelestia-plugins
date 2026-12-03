@@ -2,7 +2,7 @@
     "name": "wallfinder",
     "displayName": "WallFinder",
     "author": "deeadly137",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "api": 1,
     "icon": "wallpaper",
     "description": "Find and play wallpapers: folder tabs in the wallpaper picker, a picker quick toggle, Wallhaven search and download, and video, animated-image and Wallpaper Engine wallpapers that pause behind fullscreen windows.",

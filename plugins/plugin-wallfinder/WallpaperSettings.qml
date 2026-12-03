@@ -2,12 +2,14 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Caelestia
 import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Plugins
 import Caelestia.State
 import qs.components
+import qs.components.controls
 import qs.components.filedialog
 import qs.services
 import qs.modules.nexus.common
@@ -24,6 +26,10 @@ ColumnLayout {
     readonly property string engineScene: String(root.settings.live.engineSource ?? "")
     readonly property bool engineActive: Wallpapers.externalProvider === "deeadly137/wallfinder"
     property string errorText: ""
+
+    // The shell's wallpaper transitions (background.wallpaperTransition), which it has no Nexus
+    // control for. [enum value, label], one per WallpaperTransition value.
+    readonly property var transitions: [[WallpaperTransition.ChromaticBloom, "Chromatic bloom"], [WallpaperTransition.ColourDistance, "Colour distance"], [WallpaperTransition.Crossfade, "Crossfade"], [WallpaperTransition.Crosshatch, "Crosshatch"], [WallpaperTransition.Crosswarp, "Crosswarp"], [WallpaperTransition.Directional, "Directional"], [WallpaperTransition.DirectionalWipe, "Directional wipe"], [WallpaperTransition.FadeColour, "Fade colour"], [WallpaperTransition.Glitch, "Glitch"], [WallpaperTransition.GlitchDisplace, "Glitch displace"], [WallpaperTransition.HeatMelt, "Heat melt"], [WallpaperTransition.InkSplash, "Ink splash"], [WallpaperTransition.InkwellDrop, "Inkwell drop"], [WallpaperTransition.Iris, "Iris"], [WallpaperTransition.Morph, "Morph"], [WallpaperTransition.ParametricGlitch, "Parametric glitch"], [WallpaperTransition.Perlin, "Perlin"], [WallpaperTransition.Pixelate, "Pixelate"], [WallpaperTransition.PixelfadeWave, "Pixelfade wave"], [WallpaperTransition.PlasmaFlow, "Plasma flow"], [WallpaperTransition.PolkaDotsCurtain, "Polka dots curtain"], [WallpaperTransition.PuzzleRight, "Puzzle right"], [WallpaperTransition.RandomSquares, "Random squares"], [WallpaperTransition.Smoke, "Smoke"], [WallpaperTransition.SoftWarpFade, "Soft warp fade"], [WallpaperTransition.VoronoiShatter, "Voronoi shatter"], [WallpaperTransition.ZoomBlurPull, "Zoom blur pull"]]
 
     spacing: Tokens.spacing.extraSmall / 2
 
@@ -53,6 +59,33 @@ ColumnLayout {
         // meaningful; the engine surface covers it while it is running.
         if (preview !== "" && CUtils.fileExists(preview))
             Wallpapers.setWallpaper(preview);
+    }
+
+    SectionHeader {
+        text: Tr.tr("Transition")
+    }
+
+    SelectRow {
+        first: true
+        last: true
+        label: Tr.tr("Wallpaper transition")
+        subtext: Tr.tr("The animation when the wallpaper changes")
+        menuItems: transitionItems.instances
+        active: transitionItems.instances.find(item => item.value === GlobalConfig.background.wallpaperTransition) ?? null
+        onSelected: item => GlobalConfig.background.wallpaperTransition = item.value
+
+        Variants {
+            id: transitionItems
+
+            model: root.transitions
+
+            MenuItem {
+                required property var modelData
+
+                text: modelData[1]
+                value: modelData[0]
+            }
+        }
     }
 
     SectionHeader {

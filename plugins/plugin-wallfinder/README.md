@@ -5,6 +5,8 @@ Part of the **MiDnight plugin collection**. Everything about finding and playing
 - **Folder tabs** in the launcher's wallpaper picker: the wallpaper directory itself is *Main*,
   each first-level subdirectory is a tab, and Wallpaper Engine workshop items get their own tab.
 - **Wallpaper quick toggle** that opens the picker.
+- **Wallpaper transition**: pick any of the shell's 27 wallpaper transitions (crossfade, morph,
+  iris, smoke, …) from Nexus → Wallpaper & style. The shell has them but no control for them.
 - **Wallhaven**: browse and search from Nexus → Wallpaper & style → Wallhaven. The page opens on
   the toplist; chips switch between toplist (with a time range), latest, most viewed, favourites,
   relevance and random, and Load more keeps the sorting. Save a wallpaper to your wallpaper folder
