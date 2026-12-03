@@ -14,7 +14,7 @@ ClipRect {
     required property ShellScreen screen
     required property bool fullscreen
 
-    readonly property bool onSpecial: (Hypr.monitorFor(screen))?.lastIpcObject.specialWorkspace?.name !== ""
+    readonly property bool onSpecial: !!Hypr.specialWorkspaceFor(Hypr.monitorFor(screen))
     readonly property int activeWsId: Hypr.monitorFor(screen)?.activeWorkspace?.id ?? 1
 
     readonly property var occupied: {
@@ -105,7 +105,7 @@ ClipRect {
                 const ws = (layout.childAt(event.x, event.y) as Workspace)?.ws;
                 if (!ws)
                     return;
-                if (Hypr.activeWsId !== ws)
+                if (Hypr.activeWsNumber !== ws)
                     Hypr.focusWorkspace(ws);
                 else
                     Hypr.toggleSpecial("special");

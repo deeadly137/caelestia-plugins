@@ -15,7 +15,7 @@ Item {
 
     required property ShellScreen screen
     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
-    readonly property string activeSpecial: monitor?.lastIpcObject.specialWorkspace?.name ?? ""
+    readonly property string activeSpecial: Hypr.specialWorkspaceFor(monitor)?.name ?? ""
 
     readonly property bool isHorizontal: Hooks.barPosition(Config) === "top" || Hooks.barPosition(Config) === "bottom"
 
@@ -110,7 +110,7 @@ Item {
         onCurrentIndexChanged: currentIndex = Qt.binding(() => model.values.findIndex(w => w.name === root.activeSpecial))
 
         model: ScriptModel {
-            values: Hypr.workspaces.values.filter(w => w.name.startsWith("special:") && w.monitor === root.monitor)
+            values: Hypr.workspaces.values.filter(w => Hypr.isSpecialWorkspace(w) && w.monitor === root.monitor)
         }
 
         preferredHighlightBegin: 0
@@ -278,9 +278,9 @@ Item {
 
             const ws = view.itemAt(event.x, event.y) as SpecialWsDelegate;
             if (ws?.modelData)
-                Hypr.dispatch(Hypr.usingLua ? `hl.dsp.workspace.toggle_special("${ws.modelData.name.slice(8)}")` : `togglespecialworkspace ${ws.modelData.name.slice(8)}`);
+                Hypr.toggleSpecial(ws.modelData.name);
             else
-                Hypr.dispatch(Hypr.usingLua ? 'hl.dsp.workspace.toggle_special("special")' : "togglespecialworkspace special");
+                Hypr.toggleSpecial("special");
         }
     }
 
@@ -289,7 +289,8 @@ Item {
 
         required property HyprlandWorkspace modelData
         readonly property int size: isHorizontal ? (label.Layout.preferredWidth + (hasWindows ? windows.implicitWidth + Tokens.padding.extraSmall : 0)) : (label.Layout.preferredHeight + (hasWindows ? windows.implicitHeight + Tokens.padding.extraSmall : 0))
-        property int wsId
+        // Hyprland 0.57 gives special workspaces no numeric id; the address identifies them
+        property string wsAddress
         property string icon
         property bool hasWindows
 
@@ -306,15 +307,15 @@ Item {
         rowSpacing: 0
 
         Component.onCompleted: {
-            wsId = modelData.id;
+            wsAddress = modelData.address;
             icon = Icons.getSpecialWsIcon(modelData.name);
             hasWindows = Config.bar.workspaces.showWindowsOnSpecialWorkspaces && modelData.lastIpcObject.windows > 0;
         }
 
         Connections {
-            function onIdChanged(): void {
+            function onAddressChanged(): void {
                 if (ws.modelData)
-                    ws.wsId = ws.modelData.id;
+                    ws.wsAddress = ws.modelData.address;
             }
 
             function onNameChanged(): void {
@@ -325,7 +326,7 @@ Item {
             function onLastIpcObjectChanged(): void {
                 if (ws.modelData) {
                     ws.hasWindows = root.Config.bar.workspaces.showWindowsOnSpecialWorkspaces && ws.modelData.lastIpcObject.windows > 0;
-                    ws.wsId = ws.modelData.id;
+                    ws.wsAddress = ws.modelData.address;
                 }
             }
 
@@ -427,7 +428,7 @@ Item {
                 Repeater {
                     model: ScriptModel {
                         values: {
-                            const windows = Hypr.toplevelsForWs(ws.wsId, GlobalConfig.bar.workspaces.ignoredTags);
+                            const windows = Hypr.toplevelsForWs(ws.wsAddress, GlobalConfig.bar.workspaces.ignoredTags);
                             const maxIcons = root.Config.bar.workspaces.maxWindowIcons;
                             return maxIcons > 0 ? windows.slice(0, maxIcons) : windows;
                         }
@@ -471,7 +472,7 @@ Item {
                 Repeater {
                     model: ScriptModel {
                         values: {
-                            const windows = Hypr.toplevelsForWs(ws.wsId, GlobalConfig.bar.workspaces.ignoredTags);
+                            const windows = Hypr.toplevelsForWs(ws.wsAddress, GlobalConfig.bar.workspaces.ignoredTags);
                             const maxIcons = root.Config.bar.workspaces.maxWindowIcons;
                             return maxIcons > 0 ? windows.slice(0, maxIcons) : windows;
                         }

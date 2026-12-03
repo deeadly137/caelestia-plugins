@@ -302,7 +302,7 @@ GridLayout {
                 model: ScriptModel {
                     values: {
                         const ws = root.ws;
-                        const windows = Hypr.toplevelsForWs(ws, GlobalConfig.bar.workspaces.ignoredTags);
+                        const windows = Hypr.toplevelsForWs(String(ws), GlobalConfig.bar.workspaces.ignoredTags);
                         const maxIcons = root.Config.bar.workspaces.maxWindowIcons;
                         return maxIcons > 0 ? windows.slice(0, maxIcons) : windows;
                     }
@@ -348,7 +348,7 @@ GridLayout {
             Repeater {
                 model: ScriptModel {
                     values: {
-                        const windows = Hypr.toplevelsForWs(root.ws, GlobalConfig.bar.workspaces.ignoredTags);
+                        const windows = Hypr.toplevelsForWs(String(root.ws), GlobalConfig.bar.workspaces.ignoredTags);
                         const maxIcons = root.Config.bar.workspaces.maxWindowIcons;
                         return maxIcons > 0 ? windows.slice(0, maxIcons) : windows;
                     }
