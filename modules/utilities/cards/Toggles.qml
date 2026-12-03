@@ -35,8 +35,9 @@ StyledRect {
                 return false;
 
             // A plugin toggle left in the config after its plugin was removed or disabled would
-            // otherwise keep an empty slot in the row.
-            if (!builtIn.has(item.id) && !provided.has(item.id))
+            // otherwise keep an empty slot in the row. A plugin can also hide its toggle while the
+            // feature behind it is switched off (`utilities.toggleHidden(id)`).
+            if (!builtIn.has(item.id) && (!provided.has(item.id) || Hooks.any("utilities.toggleHidden", [item.id])))
                 return false;
 
             // TODO: hide wallpaper playing toggle if wallpaper is live
@@ -51,7 +52,7 @@ StyledRect {
         // Plugin toggles without a config entry are appended after the configured ones, in
         // `properties.order` order. Listing an id in the config (enabled or not) takes it over.
         const extra = Plugins.entryPoints(EntryPointType.QuickToggle)
-            .filter(entry => !placed.has(entry.properties.name ?? ""))
+            .filter(entry => !placed.has(entry.properties.name ?? "") && !Hooks.any("utilities.toggleHidden", [entry.properties.name ?? ""]))
             .sort((a, b) => {
                 const byOrder = (a.properties.order ?? 100) - (b.properties.order ?? 100);
                 return byOrder !== 0 ? byOrder : (a.properties.name ?? "").localeCompare(b.properties.name ?? "");

@@ -18,8 +18,10 @@ Item {
     readonly property Item current: currentPopout?.item ?? null
 
     // A plugin `bar-popout` whose `entry` is a stock popout's name ("battery", "audio", …) takes
-    // that popout's place: the stock one stays inactive while the plugin provides one.
-    readonly property var pluginPopoutNames: Array.from(Plugins.entryPoints(EntryPointType.BarPopout)).map(entry => entry.properties.entry ?? "")
+    // that popout's place: the stock one stays inactive while the plugin provides one. A plugin
+    // that bundles several features can switch its popout off at runtime by answering true to
+    // `popouts.pluginOff(name)`; the stock popout is then used again.
+    readonly property var pluginPopoutNames: Array.from(Plugins.entryPoints(EntryPointType.BarPopout)).map(entry => entry.properties.entry ?? "").filter(name => !Hooks.any("popouts.pluginOff", [name]))
 
     readonly property var trayItemsToIndices: SystemTray.items.values.filter(i => i.status !== Status.Passive && !GlobalConfig.bar.tray.hiddenIcons.includes(i.id)).reduce((acc, item, i) => {
         acc[item.id] = i;
@@ -199,7 +201,7 @@ Item {
 
         required property string name
         property bool fromPlugin: false
-        readonly property bool shouldBeActive: root.popouts.currentName === name && (fromPlugin || !root.pluginPopoutNames.includes(name))
+        readonly property bool shouldBeActive: root.popouts.currentName === name && (fromPlugin ? root.pluginPopoutNames.includes(name) : !root.pluginPopoutNames.includes(name))
         property bool ready: true
 
         anchors.centerIn: parent
