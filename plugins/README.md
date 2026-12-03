@@ -51,6 +51,8 @@ MiDnight Shell's features, one plugin per feature area. They replace the old `Mi
 
 `plugin-visualiser` → `deeadly137/visualiser` → GPU audio visualiser on the desktop, five styles (based on vacuited's shell)
 
+`plugin-bar-penguin` → `deeadly137/barpenguin` → a penguin in the bar that sleeps, walks or runs with the CPU load
+
 `plugins/better-lyrics` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/betterlyrics` → Better Lyrics desktop lyrics
 
 `plugins/astra-strike` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/astra` → Astra Strike, a quick-toggle arcade game (Rust engine built locally)

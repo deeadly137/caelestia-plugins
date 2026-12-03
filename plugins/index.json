@@ -122,6 +122,11 @@
             "id": "deeadly137/visualiser",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
             "path": "plugins/plugin-visualiser"
+        },
+        {
+            "id": "deeadly137/barpenguin",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-bar-penguin"
         }
     ]
 }

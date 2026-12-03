@@ -1,0 +1,35 @@
+{
+    "name": "barpenguin",
+    "displayName": "Bar Penguin",
+    "author": "deeadly137",
+    "version": "1.0.0",
+    "api": 1,
+    "icon": "pets",
+    "description": "A little penguin in the bar that sleeps, walks or runs with your CPU load. Hover for the load, click to make it hop.",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-bar-penguin",
+    "permissions": [],
+    "tags": [
+        "bar",
+        "fun",
+        "cpu"
+    ],
+    "settings": "settings.qml",
+    "entryPoints": [
+        {
+            "type": "bar-entry",
+            "source": "BarPenguin.qml",
+            "properties": {
+                "name": "barpenguin"
+            }
+        },
+        {
+            "type": "bar-popout",
+            "source": "BarPenguinPopout.qml",
+            "properties": {
+                "name": "barpenguin",
+                "entry": "barpenguin"
+            }
+        }
+    ]
+}
