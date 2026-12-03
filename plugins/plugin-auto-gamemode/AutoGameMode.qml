@@ -105,7 +105,7 @@ QtObject {
     function applyOpaque(): void {
         if (!root.opaqueWindows)
             return;
-        Hypr.extras.batchMessage([Hypr.usingLua ? "eval hl.window_rule({ match = { class = \".*\" }, opaque = true })" : "keyword windowrulev2 opaque, class:.*"]);
+        Hypr.extras.batchMessage([Hyprland.usingLua ? "eval hl.window_rule({ match = { class = \".*\" }, opaque = true })" : "keyword windowrulev2 opaque, class:.*"]);
     }
 
     onAutoEnableChanged: evaluateTimer.restart()

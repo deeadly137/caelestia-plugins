@@ -3,6 +3,7 @@
 // entry under the reserved `dockhover` name.
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Services.Mpris
@@ -139,7 +140,7 @@ RowLayout {
                             anchors.fill: parent
                             radius: Tokens.rounding.small
                             onClicked: {
-                                Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.close({ window = "address:0x${card.modelData.address}" })` : `closewindow address:0x${card.modelData.address}`);
+                                Hypr.dispatch(Hyprland.usingLua ? `hl.dsp.window.close({ window = "address:0x${card.modelData.address}" })` : `closewindow address:0x${card.modelData.address}`);
                                 root.popouts.hasCurrent = false;
                             }
                         }
@@ -166,7 +167,7 @@ RowLayout {
                         color: "transparent"
 
                         onClicked: {
-                            Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ window = "address:0x${card.modelData.address}" })` : `focuswindow address:0x${card.modelData.address}`);
+                            Hypr.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "address:0x${card.modelData.address}" })` : `focuswindow address:0x${card.modelData.address}`);
                             root.popouts.hasCurrent = false;
                         }
 

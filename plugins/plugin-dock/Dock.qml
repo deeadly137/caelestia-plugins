@@ -134,13 +134,13 @@ Item {
     function focusWindow(address: string): void {
         if (!address)
             return;
-        Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ window = "address:0x${address}" })` : `focuswindow address:0x${address}`);
+        Hypr.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "address:0x${address}" })` : `focuswindow address:0x${address}`);
     }
 
     function closeWindow(address: string): void {
         if (!address)
             return;
-        Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.close({ window = "address:0x${address}" })` : `closewindow address:0x${address}`);
+        Hypr.dispatch(Hyprland.usingLua ? `hl.dsp.window.close({ window = "address:0x${address}" })` : `closewindow address:0x${address}`);
     }
 
     function rebuildModel(): void {

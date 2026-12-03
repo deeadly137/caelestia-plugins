@@ -2,7 +2,7 @@
     "name": "launcherplus",
     "displayName": "Launcher+",
     "author": "deeadly137",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "api": 1,
     "icon": "apps",
     "description": "Launcher extras: clipboard history (>clipboard), emoji search (>emoji), a Hyprland keybind list (>keybinds), and a button on each app to hide it from the launcher.",

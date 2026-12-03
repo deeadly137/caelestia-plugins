@@ -81,13 +81,10 @@ QtObject {
         target: root.settings
     }
 
-    readonly property Connections barEvents: Connections {
-        function onPositionChanged(): void {
-            root.updateDebouncer.restart();
-        }
+    // The bar edge is the `bar.position` hook (Taskbar+), not a config value, so watch the
+    // hook registry for it to change.
+    readonly property string barPosition: Hooks.barPosition(Config)
 
-        target: GlobalConfig.bar
-    }
 
     readonly property Connections borderEvents: Connections {
         function onThicknessChanged(): void {
@@ -258,7 +255,7 @@ QtObject {
         root.lastPipY = moveY;
         root.lastPipMoveTime = Date.now();
 
-        if (Hypr.usingLua) {
+        if (Hyprland.usingLua) {
             Hypr.dispatch(`hl.dsp.window.resize({ x = ${resizeX}, y = ${resizeY}, window = "${addr}" })`);
             Hypr.dispatch(`hl.dsp.window.move({ x = ${moveX}, y = ${moveY}, relative = false, window = "${addr}" })`);
             Hypr.dispatch(`hl.dsp.window.set_prop({ prop = "keep_aspect_ratio", value = "true", window = "${addr}" })`);
@@ -269,5 +266,6 @@ QtObject {
         }
     }
 
+    onBarPositionChanged: root.updateDebouncer.restart()
     Component.onCompleted: root.checkPip()
 }

@@ -2,7 +2,7 @@
     "name": "pipmanager",
     "displayName": "PiP Manager",
     "author": "deeadly137",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "icon": "picture_in_picture_alt",
     "description": "Keeps Picture in Picture windows sized and parked in a screen quadrant, following the focused monitor, with a utilities card for pause and position.",
     "license": "GPL-3.0-only",

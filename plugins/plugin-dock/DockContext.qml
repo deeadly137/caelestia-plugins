@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Caelestia.Config
 import Caelestia.Plugins
 import qs.components
@@ -140,7 +141,7 @@ ColumnLayout {
 
         onClicked: {
             for (const toplevel of root.model.toplevels)
-                Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.close({ window = "address:0x${toplevel.address}" })` : `closewindow address:0x${toplevel.address}`);
+                Hypr.dispatch(Hyprland.usingLua ? `hl.dsp.window.close({ window = "address:0x${toplevel.address}" })` : `closewindow address:0x${toplevel.address}`);
             root.popouts.hasCurrent = false;
         }
     }

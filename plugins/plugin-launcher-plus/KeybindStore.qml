@@ -5,6 +5,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import qs.services
 
 QtObject {
@@ -69,14 +70,18 @@ QtObject {
             root.load(true);
         }
 
-        // `Hyprland.usingLua` is false until the compositor answers, so the first load can run the
-        // hyprctl fallback. Reload once the real mode is known (or if it changes).
+        target: Hypr
+    }
+
+    // `Hyprland.usingLua` is false until the compositor answers, so the first load can run the
+    // hyprctl fallback. Reload once the real mode is known (or if it changes).
+    readonly property Connections luaConnections: Connections {
         function onUsingLuaChanged(): void {
-            if (!root.loaded || root.loadedWithLua !== Hypr.usingLua)
+            if (!root.loaded || root.loadedWithLua !== Hyprland.usingLua)
                 root.load(true);
         }
 
-        target: Hypr
+        target: Hyprland
     }
 
     function load(force: bool): void {
@@ -94,7 +99,7 @@ QtObject {
         root.fallbackStarted = false;
         root.pendingReload = false;
 
-        if (Hypr.usingLua)
+        if (Hyprland.usingLua)
             root.luaReader.running = true;
         else
             root.runFallback();
@@ -197,7 +202,7 @@ QtObject {
         if (item.cmd)
             return ["sh", "-c", String(item.cmd)];
 
-        if (Hypr.usingLua && item.lua)
+        if (Hyprland.usingLua && item.lua)
             return ["hyprctl", "eval", String(item.lua)];
 
         const action = String(item.action ?? "").trim();
@@ -209,17 +214,17 @@ QtObject {
 
         if (action.startsWith("global ")) {
             const name = action.slice(7).trim();
-            return Hypr.usingLua ? ["hyprctl", "dispatch", `hl.dsp.global("${name}")`] : ["hyprctl", "dispatch", action];
+            return Hyprland.usingLua ? ["hyprctl", "dispatch", `hl.dsp.global("${name}")`] : ["hyprctl", "dispatch", action];
         }
 
         if (action.startsWith("eval "))
             return ["hyprctl", "eval", action.slice(5)];
 
         // Fallback rows from a Lua compositor carry opaque dispatcher objects, not runnable text.
-        if (Hypr.usingLua && /^(HL\.Dispatcher|function: )/.test(action))
+        if (Hyprland.usingLua && /^(HL\.Dispatcher|function: )/.test(action))
             return null;
 
-        return Hypr.usingLua ? ["hyprctl", "dispatch", `hl.dsp.${action}()`] : ["hyprctl", "dispatch", action];
+        return Hyprland.usingLua ? ["hyprctl", "dispatch", `hl.dsp.${action}()`] : ["hyprctl", "dispatch", action];
     }
 
     function execute(item: var): void {

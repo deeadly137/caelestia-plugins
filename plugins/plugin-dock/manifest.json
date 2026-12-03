@@ -2,7 +2,7 @@
     "name": "dock",
     "displayName": "Dock",
     "author": "deeadly137",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "icon": "dock",
     "description": "An application dock for the bar: pinned apps, running windows, live hover previews and a pin/open/end-task context menu.",
     "license": "GPL-3.0-only",
