@@ -57,6 +57,8 @@ MiDnight Shell's features, one plugin per feature area. They replace the old `Mi
 
 `plugin-keep-awake` → `deeadly137/keepawake` → three keep-awake modes in the utilities drawer, plus a quick toggle (based on vacuited's shell)
 
+`plugin-battery-plus` → `deeadly137/batteryplus` → a battery popout with a charge tank and power profiles (based on vacuited's shell)
+
 `plugin-welcome` → `deeadly137/welcome` → first-run welcome card and an update avatar with an update popup
 
 `plugins/better-lyrics` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/betterlyrics` → Better Lyrics desktop lyrics
