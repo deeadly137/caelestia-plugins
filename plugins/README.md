@@ -49,6 +49,8 @@ MiDnight Shell's features, one plugin per feature area. They replace the old `Mi
 
 `plugin-tailscale` → `deeadly137/tailscale` → Tailscale status icon, popout and quick toggle
 
+`plugin-visualiser` → `deeadly137/visualiser` → GPU audio visualiser on the desktop, five styles (based on vacuited's shell)
+
 `plugins/better-lyrics` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/betterlyrics` → Better Lyrics desktop lyrics
 
 `plugins/astra-strike` ([LonelyOmen/caelestia-plugins](https://github.com/LonelyOmen/caelestia-plugins)) → `xlonely/astra` → Astra Strike, a quick-toggle arcade game (Rust engine built locally)

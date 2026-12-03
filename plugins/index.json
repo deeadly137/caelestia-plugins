@@ -117,6 +117,11 @@
             "id": "deeadly137/tailscale",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
             "path": "plugins/plugin-tailscale"
+        },
+        {
+            "id": "deeadly137/visualiser",
+            "repo": "https://github.com/deeadly137/caelestia-plugins.git",
+            "path": "plugins/plugin-visualiser"
         }
     ]
 }
