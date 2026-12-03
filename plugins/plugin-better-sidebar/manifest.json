@@ -2,7 +2,7 @@
     "name": "bettersidebar",
     "displayName": "Better Sidebar",
     "author": "deeadly137",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "api": 1,
     "icon": "view_sidebar",
     "description": "MiDnight's sidebar: an AI assistant tab (Ollama, OpenRouter, OpenClaw) and an Arch Linux news tab next to the notifications, with the utilities panel kept separate.",

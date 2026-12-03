@@ -10,6 +10,7 @@ keyboard focus so you can type into the assistant.
 
 - A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r217** or newer, which has the hooks and settings migration this plugin uses.
 - `python-playwright` (plus `playwright install firefox`) only for celestial mode (web search).
+- `grim` for screenshots.
 
 ## Commands and memory
 
@@ -18,6 +19,13 @@ Type `/` in the prompt box for commands: `/new`, `/clear` (delete this chat and 
 `/forget <number|all>` and `/help`. What you `/learn` is added to every chat and kept in
 `~/.local/share/caelestia/ai/memory.json`. Commands and memory follow
 [vacuited's shell](https://github.com/vacuited/shell) (GPL-3.0).
+
+## Screenshots
+
+The screen button next to the prompt box takes a screenshot of the focused monitor (the sidebar
+steps out of the way for it) and sends it with your next message, for models that can see images
+(e.g. `llava`, `gemma3`, `qwen2.5vl` on Ollama, or vision models on OpenRouter). Press it again to
+drop the screenshot before sending. Only that one message carries the image. Needs `grim`.
 
 ## Tools (celestial mode)
 

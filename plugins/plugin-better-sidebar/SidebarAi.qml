@@ -34,7 +34,7 @@ Item {
     // choose the opening tab, and keep the sidebar loaded while an answer streams.
     readonly property bool available: root.settings.aiEnableOllama === true || root.settings.aiEnableOpenRouter === true || root.settings.aiEnableOpenClaw === true
     readonly property bool preferred: root.settings.initialSidebarTab === "ai"
-    property bool keepAlive: root.isStreaming
+    property bool keepAlive: root.isStreaming || root.capturing
     
 
     Timer {
@@ -993,6 +993,54 @@ Item {
         saveHistory();
     }
 
+    // --- Screen vision (from vacuited's shell) ----------------------------------------------------
+    // The camera button closes the sidebar so it is not in the picture, captures the focused
+    // monitor with grim, opens the sidebar again and attaches the image (base64 PNG) to the next
+    // message. Only that message carries it; the chat history keeps a "[screenshot]" note.
+    property bool capturing: false
+    property string attachedImage: ""
+    readonly property string capturePath: `${Paths.cache}/ai-screenshot.png`
+
+    function captureScreen() {
+        if (root.capturing)
+            return;
+        root.capturing = true;
+        root.attachedImage = "";
+        const state = ShellState.forActive();
+        captureTimer.screenState = state;
+        if (state)
+            state.sidebar = false;
+        captureTimer.restart();
+    }
+
+    function finishCapture(ok) {
+        const state = captureTimer.screenState;
+        if (state)
+            state.sidebar = true;
+        root.capturing = false;
+        if (!ok)
+            Toaster.toast(qsTr("Screenshot failed"), qsTr("grim could not capture the screen"), "error");
+    }
+
+    readonly property Timer captureTimer: Timer {
+        property var screenState: null
+
+        // Lets the sidebar close before the picture is taken
+        interval: 450
+        onTriggered: {
+            const monitor = Hypr.focusedMonitor?.name ?? "";
+            captureProc.command = ["sh", "-c", 'mkdir -p "$(dirname "$1")" && grim ${2:+-o "$2"} "$1" && base64 -w0 "$1"', "sh", root.capturePath, monitor];
+            captureProc.running = true;
+        }
+    }
+
+    readonly property Process captureProc: Process {
+        stdout: StdioCollector {
+            onStreamFinished: root.attachedImage = text.trim()
+        }
+        onExited: code => root.finishCapture(code === 0)
+    }
+
     // --- Memory and slash commands (from vacuited's shell) ---------------------------------------
     // Facts the user asked the assistant to remember (/learn), added to every chat's system
     // prompt. Stored next to the chat history.
@@ -1128,13 +1176,18 @@ Item {
     function sendPrompt(promptText, isSystemToolResult = false, toolName = "") {
         if (!promptText.trim()) return;
 
+        // A screenshot goes with this message only
+        const image = isSystemToolResult ? "" : root.attachedImage;
+        if (!isSystemToolResult)
+            root.attachedImage = "";
+
         if (!isSystemToolResult) {
             pendingToolCalls = null;
             pendingAssistantContent = "";
             agentRounds = 0;
             chatHistory.append({
                 "isUser": true,
-                "text": promptText || "",
+                "text": (promptText || "") + (image ? "\n\n[screenshot]" : ""),
                 "isFinished": true,
                 "thoughtText": ""
             });
@@ -1528,6 +1581,25 @@ Item {
                 "role": msg.isUser ? "user" : "assistant",
                 "content": msg.text || ""
             });
+        }
+
+        // Attach the screenshot to the message just typed (the last user message)
+        if (image) {
+            for (var im = messages.length - 1; im >= 0; im--) {
+                if (messages[im].role !== "user")
+                    continue;
+                const typed = String(messages[im].content).replace(/\n\n\[screenshot\]$/, "");
+                if (provider === "ollama") {
+                    messages[im].content = typed;
+                    messages[im].images = [image];
+                } else {
+                    messages[im].content = [
+                        { "type": "text", "text": typed },
+                        { "type": "image_url", "image_url": { "url": "data:image/png;base64," + image } }
+                    ];
+                }
+                break;
+            }
         }
 
         if (isSystemToolResult) {
@@ -2419,6 +2491,21 @@ Item {
                                   }
                               }
                           }
+                         IconButton {
+                             Layout.alignment: Qt.AlignVCenter
+                             icon: root.attachedImage ? "image" : "screenshot_monitor"
+                             type: IconButton.Text
+                             isToggle: true
+                             checked: root.attachedImage !== ""
+                             disabled: root.capturing || root.isTyping
+                             onClicked: {
+                                 if (root.attachedImage)
+                                     root.attachedImage = "";
+                                 else
+                                     root.captureScreen();
+                             }
+                         }
+
                          ScrollView {
                              id: inputScroll
                              Layout.fillWidth: true
@@ -2427,7 +2514,7 @@ Item {
                              TextArea {
                                  id: inputArea
                                  verticalAlignment: TextInput.AlignVCenter
-                                 placeholderText: qsTr("Ask assistant... (/ for commands)")
+                                 placeholderText: root.attachedImage ? qsTr("Ask about the screenshot...") : qsTr("Ask assistant... (/ for commands)")
                                  color: Colours.palette.m3onSurface
                                  placeholderTextColor: Colours.palette.m3outline
                                  font: Tokens.font.body.small
