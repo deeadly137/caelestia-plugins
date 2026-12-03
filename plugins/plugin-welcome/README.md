@@ -23,7 +23,7 @@ qs -c caelestia ipc call welcome testUpdate  # preview the update avatar and pop
 
 ## Requirements
 
-- A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r241** or newer
+- A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r242** or newer
   (to open Nexus on the Plugins page).
 - The installed version is read with `pacman -Q` (Arch package install), and compared with
   `main` on GitHub to detect available updates.
