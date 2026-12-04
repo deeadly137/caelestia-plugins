@@ -1,16 +1,14 @@
 // Notes tab for the dashboard. Based on ItsXyzzy's Caelestia-Notes-Dashboard
 // (https://github.com/ItsXyzzy/Caelestia-Notes-Dashboard, GPL-3.0), packaged as a plugin: no shell
-// files are patched, keyboard focus comes from the plugin's `drawers.wantsKeyboard` hook, and an
-// unreadable notes file is never overwritten.
+// files are patched, keyboard focus comes from the plugin's `drawers.wantsKeyboard` hook, and the
+// notes live in the plugin's NotesStore (`notes.state`), which never overwrites an unreadable file.
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import Caelestia.Config
 import Caelestia.I18n
 import qs.components
 import qs.components.controls
 import qs.services
-import qs.utils
 
 Item {
     id: root
@@ -18,23 +16,15 @@ Item {
     implicitWidth: 840
     implicitHeight: 560
 
-    property var notes: []
+    readonly property var store: Hooks.value("notes.state", null)
+    readonly property var notes: root.store?.notes ?? []
     property int selectedIndex: -1
     readonly property var selectedNote: root.selectedIndex >= 0 && root.selectedIndex < root.notes.length ? root.notes[root.selectedIndex] : null
 
     property bool previewMode: false
 
-    // Saving is only allowed once the existing file has been read successfully. A file that exists
-    // but cannot be parsed blocks saving, so a typo or a half-written file never turns into an
-    // empty notes list on disk.
-    property bool ready: false
-    property string loadError: ""
-    readonly property string notesPath: `${Paths.state}/notes_tab.json`
-
-    function save(): void {
-        if (root.ready && !root.loadError)
-            fileView.setText(JSON.stringify(root.notes));
-    }
+    readonly property string loadError: root.store?.loadError ?? ""
+    readonly property string notesPath: root.store?.notesPath ?? ""
 
     // Single newlines become paragraph breaks so quick notes still render, but lists,
     // headings and code blocks keep their own line breaks.
@@ -58,81 +48,25 @@ Item {
     }
 
     function newNote(): void {
-        const note = {
-            id: Date.now(),
-            title: Tr.tr("Untitled"),
-            body: "",
-            updated: Date.now()
-        };
-        root.notes = [note, ...root.notes];
+        if (!root.store)
+            return;
+        root.store.add(Tr.tr("Untitled"), "", null);
         root.selectedIndex = 0;
-        saveTimer.restart();
     }
 
     function deleteNote(index: int): void {
-        if (index < 0 || index >= root.notes.length)
+        if (!root.store || index < 0 || index >= root.notes.length)
             return;
-        const arr = root.notes.slice();
-        arr.splice(index, 1);
-        root.notes = arr;
-        root.selectedIndex = arr.length > 0 ? Math.min(index, arr.length - 1) : -1;
-        saveTimer.restart();
+        root.store.remove(root.notes[index].id);
+        root.selectedIndex = root.notes.length > 0 ? Math.min(index, root.notes.length - 1) : -1;
     }
 
     function updateSelected(field: string, value: string): void {
-        if (root.selectedIndex < 0)
+        if (!root.store || !root.selectedNote)
             return;
-        const arr = root.notes.slice();
-        arr[root.selectedIndex] = Object.assign({}, arr[root.selectedIndex], {
-            [field]: value,
-            updated: Date.now()
+        root.store.update(root.selectedNote.id, {
+            [field]: value
         });
-        root.notes = arr;
-        saveTimer.restart();
-    }
-
-    FileView {
-        id: fileView
-
-        path: root.notesPath
-        watchChanges: false
-        printErrors: false
-
-        onLoaded: {
-            const text = fileView.text();
-            try {
-                const data = text.trim() === "" ? [] : JSON.parse(text);
-                if (!Array.isArray(data))
-                    throw new Error("not a list of notes");
-                root.notes = data;
-                root.loadError = "";
-            } catch (e) {
-                root.notes = [];
-                root.loadError = String(e.message ?? e);
-                console.warn("notes: not saving,", root.notesPath, "could not be read:", root.loadError);
-            }
-            root.ready = true;
-        }
-
-        // A missing file is simply the first start
-        onLoadFailed: error => {
-            root.ready = true;
-            if (error !== FileViewError.FileNotFound)
-                root.loadError = FileViewError.toString(error);
-        }
-    }
-
-    Timer {
-        id: saveTimer
-        interval: 400
-        onTriggered: root.save()
-    }
-
-    Component.onCompleted: fileView.reload()
-    // The tab is unloaded when the dashboard closes; do not lose the last keystrokes.
-    Component.onDestruction: {
-        if (saveTimer.running)
-            root.save();
     }
 
     StyledRect {

@@ -2,7 +2,7 @@
     "name": "notes",
     "displayName": "Notes",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "api": 1,
     "icon": "edit_note",
     "description": "A notes tab in the dashboard with a markdown preview. Notes save as you type and never get overwritten if the file cannot be read.",

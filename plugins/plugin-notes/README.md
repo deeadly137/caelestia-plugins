@@ -6,6 +6,9 @@ restarts in `~/.local/state/caelestia/notes_tab.json`.
 
 Editor shortcuts: Ctrl+Z / Ctrl+Shift+Z or Ctrl+Y (undo/redo), Ctrl+B (bold), Ctrl+I (italic).
 
+The notes are shared with other plugins through the `notes.state` hook: [Nebula Widgets](../plugin-nebula-widgets)'
+notes card shows and edits the same notes while this plugin is enabled.
+
 ## Credit
 
 Based on [Caelestia-Notes-Dashboard](https://github.com/ItsXyzzy/Caelestia-Notes-Dashboard) by
