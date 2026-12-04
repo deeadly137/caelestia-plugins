@@ -21,6 +21,10 @@ SettingsObject {
     property string aiOpenClawToken: ""
     property string aiOpenClawModel: "openclaw/default"
 
+    // Off asks reasoning models to answer without thinking first (Ollama `think: false`, OpenRouter
+    // `reasoning.enabled: false`); much faster on models such as qwen3 or deepseek-r1
+    property bool aiThinking: true
+
     property bool aiEnableCelestialMode: false
     property string aiActiveProvider: "ollama"
     property var aiRecentModels: []
@@ -38,6 +42,13 @@ SettingsObject {
         inputType: SettingMeta.SplitButton
         options: ["notifications", "ai", "news"]
         optionIcons: ["notifications", "smart_toy", "newspaper"]
+    }
+
+    SettingMeta on aiThinking {
+        label: "Thinking"
+        description: "Let reasoning models think before they answer (Ollama and OpenRouter). Off is much faster; some models always think. Also /think on or /think off in the chat."
+        icon: "psychology"
+        inputType: SettingMeta.Switch
     }
 
     SettingMeta on aiEnableOllama {

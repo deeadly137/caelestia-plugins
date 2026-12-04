@@ -897,12 +897,12 @@ Item {
         };
         
         var safeMsg = firstMessage.substring(0, 200);
-        xhr.send(JSON.stringify({
+        xhr.send(JSON.stringify(Object.assign({
             model: settings.aiDefaultOllamaModel || "llama3",
             system: "You are a title generator. Output ONLY a 2-4 word title representing the user's message. NO quotes, NO explanation.",
             prompt: "Message: " + safeMsg + "\nTitle:",
             stream: false
-        }));
+        }, thinkingOptions("ollama"))));
     }
 
     function generateTitleOpenAiCompatible(chatId, firstMessage, provider) {
@@ -965,6 +965,7 @@ Item {
         if (provider === "openclaw") {
             body["user"] = "title_" + chatId;
         }
+        Object.assign(body, thinkingOptions(provider));
         xhr.send(JSON.stringify(body));
     }
 
@@ -1070,6 +1071,35 @@ Item {
         memoryDirProc.running = true;
     }
 
+    // Request fields that turn reasoning off when the Thinking setting is off. Nothing is sent
+    // while it is on, so models keep their own default.
+    function thinkingOptions(provider) {
+        if (settings.aiThinking !== false)
+            return {};
+        if (provider === "ollama")
+            return {
+                "think": false
+            };
+        if (provider === "openrouter")
+            return {
+                "reasoning": {
+                    "enabled": false
+                }
+            };
+        return {};
+    }
+
+    function setThinking(arg) {
+        const value = String(arg || "").toLowerCase();
+        if (value !== "on" && value !== "off") {
+            addAiMessage(settings.aiThinking !== false ? qsTr("Thinking is on. Use /think off to answer without it.") : qsTr("Thinking is off. Use /think on to turn it back on."));
+            return true;
+        }
+        settings.aiThinking = value === "on";
+        addAiMessage(value === "on" ? qsTr("Thinking is on: reasoning models think before answering.") : qsTr("Thinking is off: reasoning models answer straight away."));
+        return true;
+    }
+
     readonly property var slashCommands: [
         ["/new", qsTr("start a new chat")],
         ["/clear", qsTr("delete this chat and start a new one")],
@@ -1078,6 +1108,7 @@ Item {
         ["/learn <fact>", qsTr("remember something in every chat")],
         ["/memory", qsTr("list what is remembered")],
         ["/forget <number|all>", qsTr("forget one remembered thing, or all")],
+        ["/think <on|off>", qsTr("let reasoning models think first, or answer straight away")],
         ["/help", qsTr("list these commands")]
     ]
 
@@ -1159,6 +1190,13 @@ Item {
             addAiMessage(qsTr("Forgot: %1").arg(removed));
             return true;
         }
+        case "/think":
+            return setThinking(arg);
+        // Ollama's own spelling: /set think, /set nothink
+        case "/set":
+            if (arg.toLowerCase() === "think" || arg.toLowerCase() === "nothink")
+                return setThinking(arg.toLowerCase() === "think" ? "on" : "off");
+            return false;
         case "/help":
             addAiMessage(slashCommands.map(c => `${c[0]} — ${c[1]}`).join("\n"));
             return true;
@@ -1646,6 +1684,7 @@ Item {
             "messages": messages,
             "stream": true
         };
+        Object.assign(requestBody, thinkingOptions(provider));
 
         if (provider === "openclaw") {
             // Ties the OpenClaw agent session to this conversation
