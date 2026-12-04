@@ -109,6 +109,11 @@ opened from a button labelled by `subpageTitle`/`subpageIcon` next to the page's
 buttons. On the `wallpaper` page, `subpageButton: "wallpapers"` puts that button next to
 Browse/Random on the Wallpapers sub-page instead.
 
+A `desktop-widget` fills a layer window per screen (`properties.layer`: `bottom`, the default,
+below windows, or `top`). Its root item may expose `inputMask` (a Quickshell `Region`; without one
+the widget is click-through) and `wantsKeyboard` (while `true` the layer takes keyboard focus on
+demand, e.g. while text in the widget is edited).
+
 A `sidebar-page` is appended after the stock notifications tab. `properties.name` identifies it,
 `properties.title`/`icon` label it and `properties.order` sorts it among other plugin pages. The
 page item may declare `property bool available` (default `true`) to hide its tab while the feature

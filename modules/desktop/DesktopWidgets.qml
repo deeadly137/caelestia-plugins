@@ -38,6 +38,17 @@ Item {
                 return revision >= 0 ? masks : [];
             }
 
+            // A widget item may declare `wantsKeyboard` (for example while text in it is being
+            // edited); the layer then takes keyboard focus on demand.
+            readonly property bool wantsKeyboard: {
+                void maskRevision;
+                for (let i = 0; i < widgetRepeater.count; i++) {
+                    if (widgetRepeater.itemAt(i)?.item?.wantsKeyboard === true)
+                        return true;
+                }
+                return false;
+            }
+
             property int maskRevision: 0
 
             function refreshMasks(): void {
@@ -47,6 +58,7 @@ Item {
             screen: modelData
             name: "desktop-widgets"
             WlrLayershell.layer: WlrLayer.Bottom
+            WlrLayershell.keyboardFocus: bottomWin.wantsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             surfaceFormat.opaque: false
@@ -100,6 +112,15 @@ Item {
                 return revision >= 0 ? masks : [];
             }
 
+            readonly property bool wantsKeyboard: {
+                void maskRevision;
+                for (let i = 0; i < widgetRepeater.count; i++) {
+                    if (widgetRepeater.itemAt(i)?.item?.wantsKeyboard === true)
+                        return true;
+                }
+                return false;
+            }
+
             property int maskRevision: 0
 
             function refreshMasks(): void {
@@ -109,7 +130,7 @@ Item {
             screen: modelData
             name: "desktop-widgets-top"
             WlrLayershell.layer: WlrLayer.Top
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: topWin.wantsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             surfaceFormat.opaque: false
