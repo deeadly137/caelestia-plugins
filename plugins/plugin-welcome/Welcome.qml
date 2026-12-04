@@ -145,11 +145,14 @@ Scope {
         xhr.send();
     }
 
+    // Runs after every refresh of the plugin list (the shell refreshes it in the background); the
+    // stored key keeps the same set of updates from being announced twice
     function checkPluginUpdates(): void {
-        if (root.pluginsChecked || !root.stateLoaded || PluginList.loading || PluginList.fromCache)
+        if (!root.stateLoaded || PluginList.loading || PluginList.fromCache)
             return;
         root.pluginsChecked = true;
-        if (!root.settings.pluginUpdateNotices)
+        // Installed by themselves, nothing to ask about
+        if (!root.settings.pluginUpdateNotices || Plugins.autoUpdate === true)
             return;
         const updates = Array.from(Plugins.plugins).map(p => PluginList.updateFor(p)).filter(u => u);
         const key = updates.map(u => `${u.listedId}@${u.version}`).sort().join(",");
