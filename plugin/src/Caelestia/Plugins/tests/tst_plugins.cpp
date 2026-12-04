@@ -163,6 +163,7 @@ private slots:
     void installRejectsIdMismatch();
     void installRejectsMissingRepository();
     void installSucceedsForLocalRepository();
+    void installIgnoresUserGitConfig();
     void installRejectsSymlinkedSubpath();
     void installRejectsSymlinksLeavingThePlugin();
     void installRejectsInsecureRepositoryUrls();
@@ -1339,6 +1340,30 @@ void TestPlugins::installSucceedsForLocalRepository() {
 
     QVERIFY(found);
     QVERIFY(!plugins.enabled().contains(QStringLiteral("author/plugin")));
+}
+
+void TestPlugins::installIgnoresUserGitConfig() {
+    if (QStandardPaths::findExecutable(QStringLiteral("git")).isEmpty())
+        QSKIP("git is not installed");
+
+    const auto repo = makeRepo(QStringLiteral("rewritten"), QStringLiteral("author"), QStringLiteral("rewritten"));
+
+    // A user config that rewrites the repository to ssh, like the common
+    // `url."git@github.com:".insteadOf https://github.com/`. Installs must not follow it: ssh is
+    // not an allowed transport, so the clone failed with "transport 'ssh' not allowed".
+    const auto gitConfig = m_root->path() + QStringLiteral("/config/git/config");
+    writeFile(gitConfig, QStringLiteral("[url \"ssh://git.invalid%1\"]\n\tinsteadOf = %1\n").arg(repo).toUtf8());
+
+    Plugins plugins;
+    plugins.componentComplete();
+
+    QSignalSpy spy(&plugins, &Plugins::installFinished);
+    plugins.installPlugin(repo, {}, QStringLiteral("author/rewritten"));
+
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 20000);
+    QFile::remove(gitConfig);
+    QVERIFY2(spy.first().at(1).toBool(), qUtf8Printable(spy.first().at(2).toString()));
+    QVERIFY(QFile::exists(dataDir() + QStringLiteral("/author-rewritten/manifest.json")));
 }
 
 namespace {

@@ -201,6 +201,12 @@ Plugins::Plugins(QObject* parent)
     // Never let git wait for credentials on a socket the shell cannot answer
     auto installEnv = QProcessEnvironment::systemEnvironment();
     installEnv.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
+    // Clone the same way on every machine: the user's and the system's git config are left out. A
+    // common `url."git@github.com:".insteadOf https://github.com/` rewrote index URLs to ssh, which
+    // the transport allow-list below refuses ("transport 'ssh' not allowed"), so every install
+    // failed. Proxies still apply through the standard `https_proxy`/`http_proxy` variables.
+    installEnv.insert(QStringLiteral("GIT_CONFIG_GLOBAL"), QStringLiteral("/dev/null"));
+    installEnv.insert(QStringLiteral("GIT_CONFIG_NOSYSTEM"), QStringLiteral("1"));
     m_installProcess->setProcessEnvironment(installEnv);
 
     connect(m_installProcess, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus exitStatus) {
