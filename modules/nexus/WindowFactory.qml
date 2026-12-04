@@ -30,6 +30,10 @@ Singleton {
             id: win
 
             readonly property NexusState nState: nexus.nState
+            // A new window has no screen until the compositor has shown it on an output, which can
+            // take a moment. Until then it is sized and styled for the focused monitor; without
+            // this the window and the wallpaper preview had no size and popped in late.
+            readonly property ShellScreen shownScreen: win.screen ?? Quickshell.screens.find(s => s.name === Hypr.focusedMonitor?.name) ?? Quickshell.screens[0] ?? null
 
             color: Colours.tPalette.m3surface
             surfaceFormat.opaque: false
@@ -45,8 +49,8 @@ Singleton {
             minimumSize.width: contentItem.Tokens.sizes.nexus.minWidth
             minimumSize.height: contentItem.Tokens.sizes.nexus.minHeight
 
-            contentItem.Config.screen: screen.name
-            contentItem.Tokens.screen: screen.name
+            contentItem.Config.screen: win.shownScreen?.name ?? ""
+            contentItem.Tokens.screen: win.shownScreen?.name ?? ""
 
             title: Tr.tr("Nexus — %1").arg(PageRegistry.pages[nexus.nState.currentPageIdx].label)
 
@@ -54,7 +58,7 @@ Singleton {
                 id: nexus
 
                 anchors.fill: parent
-                nState.screen: win.screen
+                nState.screen: win.shownScreen
                 nState.isWindow: true
                 onClose: win.destroy()
             }
