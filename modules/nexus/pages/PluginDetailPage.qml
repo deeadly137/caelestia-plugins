@@ -22,6 +22,11 @@ PageBase {
     readonly property bool managed: plugin != null && Plugins.isManaged(plugin.id)
     readonly property var update: PluginList.updateFor(plugin)
 
+    // The plugin's quick toggles. Each can be hidden from the utilities card here; it is the same
+    // `utilities.quickToggles` entry as the switch in Nexus → Panels → Utilities, so a plugin does
+    // not need a setting of its own for it.
+    readonly property var quickToggles: Array.from(root.plugin?.entryPoints ?? []).filter(entry => entry.type === EntryPointType.QuickToggle && (entry.properties?.name ?? "") !== "")
+
     // A manifest `settingsUi` page replaces the generated rows. It is part of the plugin's QML
     // module, which only exists while the plugin is enabled, so a disabled plugin shows the
     // generated rows instead. If the page fails to load, the generated rows come back and the
@@ -57,6 +62,27 @@ PageBase {
         function onWarningsChanged(): void {
             root.reload();
         }
+    }
+
+    // A plugin toggle without a config entry is shown; writing the entry takes it over
+    function isToggleOn(id: string): bool {
+        const item = Config.utilities.quickToggles.values.find(t => t.id === id);
+        return item?.enabled ?? true;
+    }
+
+    function setToggleOn(id: string, on: bool): void {
+        const list = GlobalConfig.utilities.quickToggles;
+        for (let i = 0; i < list.count; i++) {
+            const item = list.at(i);
+            if (item.id === id) {
+                item.enabled = on;
+                return;
+            }
+        }
+        list.insert({
+            id,
+            enabled: on
+        });
     }
 
     function groupLabel(path: string): string {
@@ -261,7 +287,8 @@ PageBase {
             Layout.fillWidth: true
             Layout.leftMargin: Tokens.padding.small
             Layout.topMargin: Tokens.spacing.small
-            visible: root.generatedRows && root.rows.length === 0
+            // Not when the quick toggles below are all there is to configure
+            visible: root.generatedRows && root.rows.length === 0 && root.quickToggles.length === 0
             text: Tr.tr("This plugin has no configurable settings.")
             color: Colours.palette.m3outline
             font: Tokens.font.body.small
@@ -307,6 +334,30 @@ PageBase {
             onClicked: {
                 root.settings?.resetAll();
                 root.reload();
+            }
+        }
+
+        SectionHeader {
+            visible: root.quickToggles.length > 0
+            text: Tr.tr("Quick toggles")
+        }
+
+        Repeater {
+            model: root.quickToggles
+
+            delegate: ToggleRow {
+                required property var modelData
+                required property int index
+
+                readonly property string toggleId: modelData.properties.name
+
+                first: index === 0
+                last: index === root.quickToggles.length - 1
+                text: modelData.properties.title ?? toggleId
+                subtext: Config.utilities.cards.quickToggles ? (modelData.properties.description ?? Tr.tr("Show it in the utilities card")) : Tr.tr("The quick toggles card is turned off in Nexus → Panels → Utilities")
+                disabled: !Config.utilities.cards.quickToggles
+                checked: root.isToggleOn(toggleId)
+                onToggled: root.setToggleOn(toggleId, checked)
             }
         }
 
