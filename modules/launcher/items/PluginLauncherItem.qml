@@ -4,7 +4,8 @@ import qs.components
 import qs.services
 
 // Row for a result returned by a `launcher-provider` plugin. The host appends the result object to
-// the app list; it carries `name`, an optional `description`/`desc` and an optional `icon`.
+// the app list; it carries `name`, an optional `description`/`desc` and an optional `icon`. Without
+// a description the name sits alone, centred on the icon.
 Item {
     id: root
 
@@ -44,7 +45,7 @@ Item {
             anchors.verticalCenter: icon.verticalCenter
 
             implicitWidth: parent.width - icon.width
-            implicitHeight: name.implicitHeight + desc.implicitHeight
+            implicitHeight: name.implicitHeight + (desc.visible ? desc.implicitHeight : 0)
 
             StyledText {
                 id: name
@@ -58,6 +59,7 @@ Item {
             StyledText {
                 id: desc
 
+                visible: text.length > 0
                 text: (root.modelData?.description || root.modelData?.desc) ?? ""
                 font: Tokens.font.body.small
                 color: Colours.palette.m3outline
