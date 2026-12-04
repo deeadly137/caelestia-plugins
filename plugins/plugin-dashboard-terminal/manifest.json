@@ -6,6 +6,7 @@
     "api": 1,
     "icon": "terminal",
     "description": "A terminal tab in the dashboard: run shell commands and see their output without opening a terminal window.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-dashboard-terminal",
     "permissions": [

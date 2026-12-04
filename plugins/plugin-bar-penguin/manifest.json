@@ -6,6 +6,7 @@
     "api": 1,
     "icon": "pets",
     "description": "A little penguin in the bar that sleeps, walks or runs with your CPU load. Hover for the load, click to make it hop.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-bar-penguin",
     "permissions": [],

@@ -6,6 +6,7 @@
     "api": 1,
     "icon": "power_settings_new",
     "description": "Battery, keep-awake and session menu, each with its own switch: a battery popout with a charge tank and power profiles, three keep-awake modes (off, no sleep, no lock or sleep), and a radial power hub in place of the session menu.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-power-plus",
     "permissions": [

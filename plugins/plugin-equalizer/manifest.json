@@ -6,6 +6,7 @@
     "api": 1,
     "icon": "equalizer",
     "description": "An EasyEffects output equalizer in the dashboard: animated band sliders, a gain curve, nine presets and an on/off switch. Needs EasyEffects 8.3+ with an Equalizer effect.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-equalizer",
     "permissions": [

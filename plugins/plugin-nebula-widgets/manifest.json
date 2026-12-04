@@ -21,7 +21,7 @@
         "nebula",
         "edit mode"
     ],
-    "banner": "preview.png",
+    "banner": "banner.webp",
     "settings": "settings.qml",
     "entryPoints": [
         {

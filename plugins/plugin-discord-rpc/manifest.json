@@ -6,6 +6,7 @@
     "api": 1,
     "icon": "forum",
     "description": "Discord rich presence for Steam games, chosen windows or your shell, spoken over Discord's local IPC socket from QML.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-discord-rpc",
     "permissions": [

@@ -6,6 +6,7 @@
     "api": 1,
     "icon": "tune",
     "description": "An audio popout in place of the stock one: output and input devices next to a tall volume slider (tap its icon to mute), and a volume slider for every app that is playing.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-audio-plus",
     "permissions": [

@@ -6,6 +6,7 @@
     "api": 1,
     "icon": "edit_note",
     "description": "A notes tab in the dashboard with a markdown preview. Notes save as you type and never get overwritten if the file cannot be read.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-notes",
     "permissions": [

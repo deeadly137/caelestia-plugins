@@ -4,6 +4,7 @@
     "version": "0.3.2",
     "icon": "lyrics",
     "description": "Synced lyrics on the desktop, or on top of normal windows, with midnight-shell's options.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-desktop-lyrics",
     "permissions": [

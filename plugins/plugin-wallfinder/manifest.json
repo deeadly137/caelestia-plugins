@@ -6,6 +6,7 @@
     "api": 1,
     "icon": "wallpaper",
     "description": "Find and play wallpapers: folder tabs in the wallpaper picker, a picker quick toggle, Wallhaven search and download, and video, animated-image and Wallpaper Engine wallpapers that pause behind fullscreen windows.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-wallfinder",
     "permissions": [

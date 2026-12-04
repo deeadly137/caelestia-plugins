@@ -6,6 +6,7 @@
     "api": 1,
     "icon": "waving_hand",
     "description": "A warm welcome to Caelestia Plugins on first start, and a notification when a new shell version or plugin update drops.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-welcome",
     "permissions": [

@@ -6,6 +6,7 @@
     "api": 1,
     "icon": "sports_esports",
     "description": "Turns game mode on while a game window is open and forces windows opaque while it is on.",
+    "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-auto-gamemode",
     "permissions": [

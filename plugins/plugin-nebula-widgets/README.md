@@ -13,7 +13,7 @@ desktop clocks of [vacuited's shell](https://github.com/vacuited/shell):
   Outside edit mode widgets stay put and are interactive.
 - **Fade behind windows**: widgets fade out while windows are tiled over the desktop.
 
-![Nebula Widgets](preview.png)
+![Nebula Widgets](banner.webp)
 
 The plugin uses the `desktop-widget` entry point. Widgets sit above the wallpaper and below normal
 windows. The menu and corner are overlay windows, and input is masked to the widgets so the rest of
