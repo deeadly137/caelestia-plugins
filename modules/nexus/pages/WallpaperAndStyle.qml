@@ -123,6 +123,7 @@ PageBase {
                 onClicked: root.nState.openSubPage(3) // Colours page
             }
 
+            // Sub-pages that asked for their button on the Wallpapers sub-page are listed there
             Repeater {
                 model: root.subpageExtensions.slice(0, root.maxSubPages)
 
@@ -130,6 +131,7 @@ PageBase {
                     required property var modelData
                     required property int index
 
+                    visible: (modelData.properties.subpageButton ?? "") !== "wallpapers"
                     icon: modelData.properties.subpageIcon ?? "extension"
                     text: modelData.properties.subpageTitle ?? ""
                     font: Tokens.font.body.large

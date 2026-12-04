@@ -97,6 +97,12 @@ popout's `entry`, a page extension's `page`). A `custom` entry point is instanti
 as the plugin is enabled and is the place for timers, sockets and background work that needs no
 place in the UI.
 
+A `page-extension` adds its item to the Nexus page named by `properties.page` (`wallpaper`,
+`taskbar`), sorted by `properties.order`. With `properties.subpage` it becomes a sub-page of its own,
+opened from a button labelled by `subpageTitle`/`subpageIcon` next to the page's stock sub-page
+buttons. On the `wallpaper` page, `subpageButton: "wallpapers"` puts that button next to
+Browse/Random on the Wallpapers sub-page instead.
+
 A `sidebar-page` is appended after the stock notifications tab. `properties.name` identifies it,
 `properties.title`/`icon` label it and `properties.order` sorts it among other plugin pages. The
 page item may declare `property bool available` (default `true`) to hide its tab while the feature

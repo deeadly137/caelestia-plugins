@@ -7,6 +7,7 @@ import Caelestia.Components
 import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Models
+import Caelestia.Plugins
 import qs.components
 import qs.components.controls
 import qs.components.filedialog
@@ -16,6 +17,18 @@ import qs.modules.nexus.common
 
 PageBase {
     id: root
+
+    // Plugin sub-pages of the wallpaper page with `properties.subpageButton: "wallpapers"` put their
+    // button here instead of on the main page. Built like WallpaperAndStyle.subpageExtensions, as the
+    // position in that list is the sub-page slot.
+    readonly property var subpageExtensions: {
+        const entries = Array.from(Plugins.entryPoints(EntryPointType.PageExtension));
+        return entries
+            .filter(entry => (entry.properties.page ?? "") === "wallpaper" && (entry.properties.subpage ?? "") !== "")
+            .sort((a, b) => (a.properties.order ?? 0) - (b.properties.order ?? 0));
+    }
+    // Keep in sync with WallpaperAndStyle.maxSubPages
+    readonly property int maxSubPages: 4
 
     title: Tr.tr("Wallpapers")
     isSubPage: true
@@ -66,6 +79,26 @@ PageBase {
                 onClicked: {
                     Wallpapers.setRandom();
                     root.nState.closeSubPage();
+                }
+            }
+
+            Repeater {
+                model: root.subpageExtensions.slice(0, root.maxSubPages)
+
+                IconTextButton {
+                    required property var modelData
+                    required property int index
+
+                    visible: (modelData.properties.subpageButton ?? "") === "wallpapers"
+                    icon: modelData.properties.subpageIcon ?? "extension"
+                    text: modelData.properties.subpageTitle ?? ""
+                    font: Tokens.font.body.large
+                    isRound: true
+                    shapeMorph: true
+                    horizontalPadding: Tokens.padding.extraLarge
+                    verticalPadding: Tokens.padding.medium
+                    type: IconTextButton.Tonal
+                    onClicked: root.nState.openSubPage(4 + index) // Plugin sub-page slot index
                 }
             }
         }
