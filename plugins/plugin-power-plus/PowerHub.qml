@@ -44,11 +44,17 @@ Item {
     property string pendingAction: ""
 
     readonly property var actions: Dial.buildActions(Dial.buttonsFromSession(Config.session))
-    readonly property var barContent: bar?.barContent ?? null
+    // The bar item inside the bar wrapper's loader: the one with entry sections
+    readonly property Item barContent: {
+        for (const child of (bar?.children ?? []))
+            if (child.item?.sections !== undefined)
+                return child.item;
+        return null;
+    }
     readonly property Item logoSource: barContent ? CUtils.findChild(barContent, "taskbarLogo") : null
     readonly property Item titleSource: barContent ? CUtils.findChild(barContent, "taskbarActiveWindow") : null
     readonly property Item powerSource: barContent ? CUtils.findChild(barContent, "taskbarPowerButton") : null
-    readonly property Item powerGlyph: powerSource?.glyph ?? null
+    readonly property Item powerGlyph: powerSource ? Array.from(powerSource.children).find(child => child.text === "power_settings_new") ?? null : null
     readonly property string actionTitle: (view.item as PowerView)?.action?.title ?? Tr.tr("Session")
     readonly property string actionIcon: (view.item as PowerView)?.action?.icon ?? "power_settings_new"
 
@@ -113,7 +119,7 @@ Item {
     }
 
     function defaultPowerFallback(): rect {
-        const u = Math.max(0.25, Math.min(width / 1920, height / 1200));
+        const u = Dial.hubUnit(width, height);
         if (barPosition === "right")
             return Qt.rect(width - railWidth, height - 32 * u, railWidth, 24);
         if (barPosition === "top")

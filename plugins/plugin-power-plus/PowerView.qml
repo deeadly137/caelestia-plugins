@@ -79,7 +79,7 @@ Item {
     property bool clockRunning: false
     property date now: new Date()
 
-    readonly property real unit: (width > 0 && height > 0) ? Math.max(0.25, Math.min(width / 1920, height / 1200)) : 1
+    readonly property real unit: Dial.hubUnit(width, height)
     property bool horizontalBar: false
     property bool flipDialX: false
     property bool flipDialY: false
@@ -313,6 +313,10 @@ Item {
 
         // Fixed reference-sized canvas keeps proportions uniform across monitor resolutions.
         Item {
+            // The centre column is placed by fractions of this height. Short screens (canvas below
+            // ~1040) keep the reference spacing instead, so the clock does not run into the date.
+            readonly property real layoutHeight: Math.max(height, 1040)
+
             width: root.width / root.unit
             height: root.height / root.unit
             scale: root.unit
@@ -323,7 +327,7 @@ Item {
 
                 objectName: "powerMenuClock"
                 x: parent.width / 2 - width / 2
-                y: parent.height * 0.095 + (1 - root.clockReveal) * 20
+                y: parent.layoutHeight * 0.095 + (1 - root.clockReveal) * 20
                 width: timeRow.implicitWidth
                 height: timeRow.implicitHeight
                 opacity: Math.max(0, Math.min(1, root.clockReveal))
@@ -394,7 +398,7 @@ Item {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.318 + (1 - root.clockReveal) * 16
+                y: parent.layoutHeight * 0.318 + (1 - root.clockReveal) * 16
                 opacity: Math.max(0, Math.min(1, root.clockReveal))
                 scale: 0.94 + 0.06 * root.clockReveal
                 transformOrigin: Item.Center
@@ -413,7 +417,7 @@ Item {
             Row {
                 objectName: "powerMenuStatusChips"
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.365 + (1 - root.detailsReveal) * 16
+                y: parent.layoutHeight * 0.365 + (1 - root.detailsReveal) * 16
                 spacing: 10
                 visible: root.hasStatusChips
                 opacity: Math.max(0, Math.min(1, root.detailsReveal))
@@ -494,7 +498,7 @@ Item {
 
                 objectName: "powerMenuDetails"
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * (root.hasStatusChips ? 0.435 : 0.405) + (1 - root.detailsReveal) * 24
+                y: parent.layoutHeight * (root.hasStatusChips ? 0.435 : 0.405) + (1 - root.detailsReveal) * 24
                 width: 560
                 height: implicitHeight
                 opacity: Math.max(0, Math.min(1, root.detailsReveal))

@@ -2,7 +2,7 @@
     "name": "powerplus",
     "displayName": "Power+",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "api": 1,
     "icon": "power_settings_new",
     "description": "Battery, keep-awake and session menu, each with its own switch: a battery popout with a charge tank and power profiles, three keep-awake modes (off, no sleep, no lock or sleep), and a radial power hub in place of the session menu.",
