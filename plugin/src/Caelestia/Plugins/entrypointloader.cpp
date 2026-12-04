@@ -208,6 +208,14 @@ void EntryPointLoader::reload(Handover handover) {
         return;
     }
 
+    // The QML tree holding this loader can be torn down while a plugin change (an install, removal
+    // or edit) reloads every loader. Its context is invalid by then and has no engine; compiling
+    // against it crashed in QQmlEngine::baseUrl. The loader is going away, so do nothing.
+    if (!context->isValid() || !context->engine()) {
+        qCDebug(lcEntryPointLoader) << "Not loading" << src << "- its loader is being destroyed";
+        return;
+    }
+
     // An entry point's URL is already absolute and carries its plugin's generation; only an
     // explicitly set source is a path that has to be resolved against this loader's own file.
     const QUrl url(src);

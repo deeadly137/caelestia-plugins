@@ -7,6 +7,8 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QQmlContext>
+#include <QQmlEngine>
 #include <QtTest>
 #include <memory>
 
@@ -135,6 +137,7 @@ private slots:
     void entryPointErrorsAreTracked();
     void injectedPropertiesOnlyUseOwnProperties();
     void injectPropertiesOnlyWritesDeclaredProperties();
+    void loaderSkipsReloadInDestroyedContext();
 
     void settingsRoundTrip();
     void settingsChangedSignal();
@@ -1224,6 +1227,31 @@ void TestPlugins::injectPropertiesOnlyWritesDeclaredProperties() {
     QCOMPARE(injected, (QStringList{ QStringLiteral("value") }));
     QCOMPARE(object.value(), QStringLiteral("injected"));
     QCOMPARE(object.name(), QStringLiteral("own"));
+}
+
+void TestPlugins::loaderSkipsReloadInDestroyedContext() {
+    const auto file = m_root->path() + QStringLiteral("/Loaded.qml");
+    QFile out(file);
+    QVERIFY(out.open(QIODevice::WriteOnly));
+    out.write("import QtQuick\nItem {}\n");
+    out.close();
+
+    QQmlEngine engine;
+    auto* const tree = new QQmlContext(engine.rootContext());
+    const std::unique_ptr<QQmlContext> context(new QQmlContext(tree));
+    EntryPointLoader loader;
+    QQmlEngine::setContextForObject(&loader, context.get());
+    loader.componentComplete();
+
+    // The QML tree holding the loader goes away first (a drawer closing, a plugin being removed)
+    // while the loader is still connected to a plugin change that reloads it. Its context is then
+    // invalid and has no engine; the reload used to compile against it and crash in
+    // QQmlEngine::baseUrl.
+    delete tree;
+    QVERIFY(!context->isValid());
+    loader.setSource(QUrl::fromLocalFile(file).toString());
+
+    QVERIFY(loader.item() == nullptr);
 }
 
 void TestPlugins::installRejectsIdMismatch() {
