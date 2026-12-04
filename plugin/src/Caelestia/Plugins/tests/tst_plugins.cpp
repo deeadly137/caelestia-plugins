@@ -264,6 +264,7 @@ void TestPlugins::manifestParsesMetadata() {
             "icon": "widgets",
             "description": "Does things",
             "tags": ["a", "a", "b", ""],
+            "categories": ["Bar", "bar", " desktop ", ""],
             "banner": "banner.png",
             "settings": "settings.qml",
             "entryPoints": [{"type": "desktop-widget", "source": "Widget.qml"}]
@@ -277,6 +278,7 @@ void TestPlugins::manifestParsesMetadata() {
     QCOMPARE(manifest.displayName(), QStringLiteral("Widgets Deluxe"));
     QCOMPARE(manifest.version(), QStringLiteral("1.2.3"));
     QCOMPARE(manifest.tags(), (QStringList{ QStringLiteral("a"), QStringLiteral("b") }));
+    QCOMPARE(manifest.categories(), (QStringList{ QStringLiteral("bar"), QStringLiteral("desktop") }));
     QCOMPARE(manifest.banner(), QStringLiteral("banner.png"));
     QCOMPARE(manifest.entryPoints().size(), 1);
     QCOMPARE(manifest.entryPoints().first().type(), EntryPointType::DesktopWidget);

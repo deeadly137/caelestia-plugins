@@ -17,9 +17,93 @@ Singleton {
     property bool loading: false
     property string error
     property var plugins: []
-    // Named groups of index entries, e.g. every MiDnight port: [{id, name, description, icon,
-    // plugins: [listed ids]}]. A plugin still has its own index entry; a collection only groups it.
-    property var collections: []
+    // Listed ids the index highlights at the top of Browse (index.json `featured`)
+    property var featured: []
+    // Browse settings, kept for the session so reopening Nexus does not reset them
+    property string sortMode: "default"
+    property string installedFilter: "all"
+
+    // Browse categories. A manifest's `categories` (known ids only) decides; without it they come
+    // from where the plugin shows up (its entry point types).
+    readonly property var categories: [
+        {
+            id: "bar",
+            label: qsTr("Bar"),
+            icon: "toolbar"
+        },
+        {
+            id: "desktop",
+            label: qsTr("Desktop"),
+            icon: "desktop_windows"
+        },
+        {
+            id: "dashboard",
+            label: qsTr("Dashboard"),
+            icon: "dashboard"
+        },
+        {
+            id: "launcher",
+            label: qsTr("Launcher"),
+            icon: "apps"
+        },
+        {
+            id: "sidebar",
+            label: qsTr("Sidebar"),
+            icon: "view_sidebar"
+        },
+        {
+            id: "utilities",
+            label: qsTr("Quick settings"),
+            icon: "tune"
+        },
+        {
+            id: "appearance",
+            label: qsTr("Appearance"),
+            icon: "palette"
+        },
+        {
+            id: "media",
+            label: qsTr("Audio & media"),
+            icon: "music_note"
+        },
+        {
+            id: "productivity",
+            label: qsTr("Productivity"),
+            icon: "task_alt"
+        },
+        {
+            id: "gaming",
+            label: qsTr("Gaming"),
+            icon: "sports_esports"
+        },
+        {
+            id: "fun",
+            label: qsTr("Fun"),
+            icon: "mood"
+        },
+        {
+            id: "system",
+            label: qsTr("System"),
+            icon: "settings"
+        },
+        {
+            id: "other",
+            label: qsTr("Other"),
+            icon: "category"
+        }
+    ]
+    readonly property var categoryForType: ({
+            "bar-entry": "bar",
+            "bar-popout": "bar",
+            "status-icon": "bar",
+            "desktop-widget": "desktop",
+            "dashboard-tab": "dashboard",
+            "launcher-provider": "launcher",
+            "sidebar-page": "sidebar",
+            "quick-toggle": "utilities",
+            "utilities-card": "utilities",
+            "page-extension": "appearance"
+        })
     // The last complete list is kept on disk, shown at once on the next start and when offline.
     readonly property string cachePath: `${Paths.cache}/plugins/index.json`
     property bool fromCache: false
@@ -70,6 +154,29 @@ Singleton {
     }
 
     signal batchFinished(int installed, var failures)
+
+    // `explicit`: the manifest's `categories`; `types`: its entry point type names
+    function categoriesFor(explicit, types): var {
+        const known = root.categories.map(category => category.id);
+        const chosen = Array.from(explicit ?? []).map(id => String(id).trim().toLowerCase()).filter(id => known.includes(id));
+        if (chosen.length > 0)
+            return chosen.filter((id, i) => chosen.indexOf(id) === i);
+
+        const typeList = Array.from(types ?? []).map(type => String(type));
+        const derived = [];
+        for (const type of typeList) {
+            const id = root.categoryForType[type];
+            if (id && !derived.includes(id))
+                derived.push(id);
+        }
+        if (derived.length === 0)
+            derived.push(typeList.length > 0 ? "system" : "other");
+        return derived;
+    }
+
+    function categoryInfo(id: string): var {
+        return root.categories.find(category => category.id === id) ?? root.categories[root.categories.length - 1];
+    }
 
     // The index entry offering a newer version of an installed plugin, or null. Only managed
     // (Nexus-installed) plugins are updated: a linked or hand-copied plugin belongs to its owner.
@@ -139,7 +246,7 @@ Singleton {
             root.plugins = cached.plugins.map(entry => Object.assign({}, entry, {
                     metadataLoading: false
                 }));
-            root.collections = Array.isArray(cached.collections) ? cached.collections : [];
+            root.featured = Array.isArray(cached.featured) ? cached.featured : [];
             root.fetchedAt = Number(cached.savedAt) || 0;
             root.fromCache = true;
         } catch (e) {
@@ -153,7 +260,7 @@ Singleton {
             schema: 1,
             savedAt: root.fetchedAt,
             plugins: root.plugins,
-            collections: root.collections
+            featured: root.featured
         }));
     }
 
@@ -183,6 +290,7 @@ Singleton {
             const previous = root.plugins;
 
             let entries;
+            let featuredIds;
             try {
                 const payload = JSON.parse(xhr.responseText);
                 if (!payload || !Array.isArray(payload.plugins))
@@ -192,6 +300,9 @@ Singleton {
                     throw new Error(qsTr("The plugin index needs a newer shell (schema %1)").arg(payload.schema));
 
                 entries = payload.plugins.map(plugin => root.normaliseEntry(plugin)).filter(plugin => plugin !== null).map(plugin => fallbackEntry(plugin));
+                // Position in the index: later entries were added later ("Newest" sort)
+                entries.forEach((entry, i) => entry.order = i);
+                featuredIds = Array.isArray(payload.featured) ? payload.featured.map(id => String(id).trim().toLowerCase()) : [];
             } catch (e) {
                 loading = false;
                 error = e.message || qsTr("Invalid plugin index");
@@ -207,12 +318,13 @@ Singleton {
                         listedId: entry.listedId,
                         repo: entry.repo,
                         path: entry.path,
+                        order: entry.order,
                         metadataLoading: true
                     });
             }
 
             plugins = entries;
-            collections = parseCollections(JSON.parse(xhr.responseText).collections, entries);
+            featured = featuredIds.filter(id => entries.some(entry => entry.listedId === id));
             fromCache = false;
             fetchedAt = Date.now();
             _pending = entries.length;
@@ -243,20 +355,6 @@ Singleton {
 
         xhr.open("GET", indexUrl + "?t=" + Date.now());
         xhr.send();
-    }
-
-    function parseCollections(list, entries): var {
-        if (!Array.isArray(list))
-            return [];
-
-        const listed = new Set(entries.map(entry => entry.listedId));
-        return list.filter(c => c && typeof c.id === "string" && typeof c.name === "string" && Array.isArray(c.plugins)).map(c => ({
-                    id: c.id,
-                    name: c.name,
-                    description: typeof c.description === "string" ? c.description : "",
-                    icon: typeof c.icon === "string" && c.icon ? c.icon : "folder_special",
-                    plugins: c.plugins.map(id => String(id).trim().toLowerCase()).filter(id => listed.has(id))
-                })).filter(c => c.plugins.length > 0);
     }
 
     // Index entries are `{id, repo, path}`. Entries written in PR #1703's listing-manifest shape
@@ -296,6 +394,7 @@ Singleton {
             version: "",
             description: "",
             tags: [],
+            categories: [],
             icon: "extension",
             banner: "",
             logo: "",
@@ -425,6 +524,9 @@ Singleton {
         if (Array.isArray(manifest.tags)) {
             entry.tags = manifest.tags.map(tag => String(tag).trim()).filter(tag => tag.length > 0);
         }
+
+        const types = Array.isArray(manifest.entryPoints) ? manifest.entryPoints.map(entryPoint => String(entryPoint?.type ?? "")) : [];
+        entry.categories = root.categoriesFor(manifest.categories, types);
 
         entry.homepage = String(manifest.homepage || entry.homepage || "");
         entry.license = String(manifest.license || "");

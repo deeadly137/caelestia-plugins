@@ -67,7 +67,13 @@ will not be offered it.
 
 The index (`plugins/index.json`, schema 2) lists `{id, repo, path}` entries; entries in PR #1703's
 listing-manifest shape (`author`, `name`, `repository`, ...) are accepted too. An optional
-`collections` list groups entries in Nexus.
+`featured` list of ids is shown as a banner carousel at the top of Browse.
+
+Nexus → Plugins can be searched (name, author, description, tags) and filtered by category. A
+manifest may set `categories` to known ids: `bar`, `desktop`, `dashboard`, `launcher`, `sidebar`,
+`utilities` (quick settings), `appearance`, `media`, `productivity`, `gaming`, `fun`, `system`,
+`other`. Without it the categories follow the entry point types (a `bar-entry` → Bar, a
+`desktop-widget` → Desktop, a `page-extension` → Appearance, only `custom` → System, …).
 
 The plugin's QML files are registered as a module whose URI is the id with `/` replaced by `.`
 (`deeadly137/desktoppet` → `deeadly137.desktoppet`), one submodule per subdirectory that holds

@@ -157,6 +157,7 @@ void PluginManifest::parse() {
     QString author;
     QString requirement;
     QStringList tags;
+    QStringList categories;
     QString homepage;
     QString repository;
     QString license;
@@ -223,6 +224,12 @@ void PluginManifest::parse() {
             const auto tag = value.toString().trimmed();
             if (!tag.isEmpty() && !tags.contains(tag))
                 tags.append(tag);
+        }
+
+        for (const auto& value : obj.value(QStringLiteral("categories")).toArray()) {
+            const auto category = value.toString().trimmed().toLower();
+            if (!category.isEmpty() && !categories.contains(category))
+                categories.append(category);
         }
 
         // `image` was the original single-artwork field. Keep reading it as a banner so plugins
@@ -353,6 +360,7 @@ void PluginManifest::parse() {
     ASSIGN(m_author, author, authorChanged)
     ASSIGN(m_requires, requirement, requirementChanged)
     ASSIGN(m_tags, tags, tagsChanged)
+    ASSIGN(m_categories, categories, categoriesChanged)
     if (m_homepage != homepage || m_repository != repository || m_license != license || m_permissions != permissions) {
         m_homepage = homepage;
         m_repository = repository;
@@ -429,6 +437,10 @@ QString PluginManifest::requirement() const {
 
 QStringList PluginManifest::tags() const {
     return m_tags;
+}
+
+QStringList PluginManifest::categories() const {
+    return m_categories;
 }
 
 QString PluginManifest::homepage() const {

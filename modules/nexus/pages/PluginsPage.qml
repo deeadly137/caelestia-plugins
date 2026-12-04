@@ -16,19 +16,6 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
-    function openPlugin(plugin): void {
-        nState.selectedPluginDir = plugin.dir;
-        nState.openSubPage(1);
-    }
-
-    title: qsTr("Plugins")
-    maxWidth: Tokens.sizes.nexus.maxContentWidth * 2
-    horizontalPadding: Tokens.padding.extraLarge
-
-    // The list is fetched once per session; refresh it when it is older than 10 minutes so updates
-    // published meanwhile are offered.
-    Component.onCompleted: PluginList.refreshIfStale(10 * 60 * 1000)
-
     readonly property InstallDialog installDialog: InstallDialog {
         parent: root.Window.contentItem
     }
@@ -41,14 +28,133 @@ PageBase {
             installed: false
         }))
 
-    // Index collections (the MiDnight ports, for example) get their own section with an
-    // Install all button; everything not in a collection is listed after them.
-    readonly property var collectionSections: Array.from(PluginList.collections).map(collection => ({
-                collection: collection,
-                available: root.storePlugins.filter(plugin => collection.plugins.includes(plugin.listedId)),
-                installable: root.storePlugins.filter(plugin => collection.plugins.includes(plugin.listedId) && !plugin.compatibility && !plugin.metadataLoading)
-            }))
-    readonly property var otherStorePlugins: root.storePlugins.filter(plugin => !Array.from(PluginList.collections).some(collection => collection.plugins.includes(plugin.listedId)))
+    // Search and category apply to both sections; the installed filter only to Installed
+    property string query
+    property string category: "all"
+    readonly property var queryTerms: root.query.toLowerCase().split(/\s+/).filter(term => term.length > 0)
+    readonly property bool filtering: root.queryTerms.length > 0 || root.category !== "all"
+    readonly property var shownInstalled: root.sorted(root.installedPlugins.filter(entry => root.matches(entry) && root.installedFilterAccepts(entry)))
+    readonly property var shownStore: root.sorted(root.storePlugins.filter(entry => root.matches(entry)))
+
+    // Only categories something belongs to get a chip; the counts follow the search
+    readonly property var categoryChips: {
+        const all = root.installedPlugins.concat(root.storePlugins);
+        const found = all.filter(entry => root.matchesQuery(entry));
+        const chips = [
+            {
+                id: "all",
+                label: qsTr("All"),
+                icon: "grid_view",
+                count: found.length
+            }
+        ];
+        for (const category of PluginList.categories) {
+            if (all.some(entry => root.categoriesOf(entry).includes(category.id)))
+                chips.push(Object.assign({
+                    count: found.filter(entry => root.categoriesOf(entry).includes(category.id)).length
+                }, category));
+        }
+        return chips;
+    }
+
+    readonly property var installedFilterChips: [
+        {
+            id: "all",
+            label: qsTr("All"),
+            count: root.installedPlugins.length
+        },
+        {
+            id: "enabled",
+            label: qsTr("Enabled"),
+            count: root.installedPlugins.filter(entry => entry.enabled).length
+        },
+        {
+            id: "disabled",
+            label: qsTr("Disabled"),
+            count: root.installedPlugins.filter(entry => !entry.enabled).length
+        },
+        {
+            id: "updates",
+            label: qsTr("Updates"),
+            count: root.updates.length
+        }
+    ]
+
+    readonly property var featuredPlugins: Array.from(PluginList.featured).map(id => root.installedPlugins.find(entry => entry.id === id) ?? root.storePlugins.find(entry => entry.listedId === id)).filter(entry => !!entry)
+
+    function openPlugin(plugin): void {
+        nState.selectedPluginDir = plugin.dir;
+        nState.openSubPage(1);
+    }
+
+    function install(entry): void {
+        root.installDialog.ask(qsTr("Are you sure you want to install %1?").arg(entry.name), () => Plugins.installPlugin(entry.repo, entry.path ?? "", entry.id));
+    }
+
+    // Tapping a tag searches for it
+    function searchFor(text: string): void {
+        searchField.text = text;
+        root.category = "all";
+        root.flickable.contentY = -root.flickable.topMargin;
+    }
+
+    function clearFilters(): void {
+        searchField.text = "";
+        root.category = "all";
+        PluginList.installedFilter = "all";
+    }
+
+    function categoriesOf(entry): var {
+        const list = Array.from(entry?.categories ?? []);
+        return list.length > 0 ? list : ["other"];
+    }
+
+    function matches(entry): bool {
+        if (root.category !== "all" && !root.categoriesOf(entry).includes(root.category))
+            return false;
+        return root.matchesQuery(entry);
+    }
+
+    function matchesQuery(entry): bool {
+        if (root.queryTerms.length === 0)
+            return true;
+        const haystack = [entry.name, entry.id, entry.author, entry.description, ...Array.from(entry.tags ?? []), ...root.categoriesOf(entry).map(id => PluginList.categoryInfo(id).label)].join(" ").toLowerCase();
+        return root.queryTerms.every(term => haystack.includes(term));
+    }
+
+    function indexOrder(entry): int {
+        if (entry.order !== undefined)
+            return entry.order;
+        return Array.from(PluginList.plugins).find(listed => listed.listedId === entry.id)?.order ?? -1;
+    }
+
+    function sorted(list): var {
+        const out = list.slice();
+        const byName = (a, b) => String(a.name).localeCompare(String(b.name));
+        switch (PluginList.sortMode) {
+        case "name":
+            return out.sort(byName);
+        case "author":
+            return out.sort((a, b) => String(a.author).localeCompare(String(b.author)) || byName(a, b));
+        case "newest":
+            return out.sort((a, b) => root.indexOrder(b) - root.indexOrder(a));
+        default:
+            return out;
+        }
+    }
+
+    function installedFilterAccepts(entry): bool {
+        switch (PluginList.installedFilter) {
+        case "enabled":
+            return entry.enabled;
+        case "disabled":
+            return !entry.enabled;
+        case "updates":
+            return !!entry.update;
+        default:
+            return true;
+        }
+    }
 
     function installedCard(plugin) {
         const banner = plugin.bannerSource ?? "";
@@ -65,6 +171,8 @@ PageBase {
             icon: plugin.icon || "extension",
             version: plugin.version ?? "",
             tags: Array.from(plugin.tags ?? []),
+            categories: PluginList.categoriesFor(plugin.categories, Array.from(plugin.entryPoints ?? []).map(entryPoint => EntryPointType.toString(entryPoint.type))),
+            enabled: plugin.enabled,
             banner: banner,
             logo: logo,
             image: banner,
@@ -74,6 +182,14 @@ PageBase {
             installed: true
         };
     }
+
+    title: qsTr("Plugins")
+    maxWidth: Tokens.sizes.nexus.maxContentWidth * 2
+    horizontalPadding: Tokens.padding.extraLarge
+
+    // The list is fetched once per session; refresh it when it is older than 10 minutes so updates
+    // published meanwhile are offered.
+    Component.onCompleted: PluginList.refreshIfStale(10 * 60 * 1000)
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -93,10 +209,8 @@ PageBase {
         }
 
         Connections {
-            target: Plugins
-
             function onInstallFinished(pluginId, success, message, update): void {
-                // A collection install reports once, when the whole batch is done
+                // An Update all batch reports once, when it is done
                 if (PluginList.batchInstalling)
                     return;
 
@@ -119,6 +233,8 @@ PageBase {
                 if (plugin)
                     root.openPlugin(plugin);
             }
+
+            target: Plugins
         }
 
         // // Empty state
@@ -131,9 +247,77 @@ PageBase {
         //     font: Tokens.font.body.medium
         // }
 
+        // Search, sort and categories
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Tokens.spacing.small
+            spacing: Tokens.spacing.small
+
+            SearchBar {
+                id: searchField
+
+                Layout.fillWidth: true
+                placeholderText: qsTr("Search plugins, authors or tags")
+                onTextChanged: root.query = text
+            }
+
+            SplitButton {
+                id: sortButton
+
+                type: SplitButton.Tonal
+                menuItems: [
+                    MenuItem {
+                        text: qsTr("Index order")
+                        icon: "sort"
+                        value: "default"
+                    },
+                    MenuItem {
+                        text: qsTr("Name")
+                        icon: "sort_by_alpha"
+                        value: "name"
+                    },
+                    MenuItem {
+                        text: qsTr("Author")
+                        icon: "person"
+                        value: "author"
+                    },
+                    MenuItem {
+                        text: qsTr("Newest")
+                        icon: "schedule"
+                        value: "newest"
+                    }
+                ]
+                active: sortButton.menuItems.find(item => item.value === PluginList.sortMode) ?? null
+                stateLayer.onClicked: sortButton.expanded = !sortButton.expanded
+                menu.onItemSelected: item => PluginList.sortMode = item.value
+            }
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Tokens.spacing.small
+            spacing: Tokens.spacing.extraSmall
+
+            Repeater {
+                model: root.categoryChips
+
+                FilterChip {
+                    required property var modelData
+
+                    icon: modelData.icon
+                    text: modelData.label
+                    count: modelData.count
+                    dimmed: modelData.count === 0 && !selected
+                    selected: root.category === modelData.id
+                    onClicked: root.category = modelData.id
+                }
+            }
+        }
+
         // Installed
         RowLayout {
             Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.large
 
             SectionHeader {
                 Layout.fillWidth: true
@@ -152,17 +336,39 @@ PageBase {
             }
         }
 
+        Flow {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.small
+            Layout.bottomMargin: Tokens.spacing.small
+            visible: root.installedPlugins.length > 0
+            spacing: Tokens.spacing.extraSmall
+
+            Repeater {
+                model: root.installedFilterChips
+
+                FilterChip {
+                    required property var modelData
+
+                    visible: modelData.id !== "updates" || modelData.count > 0
+                    text: modelData.label
+                    count: modelData.count
+                    selected: PluginList.installedFilter === modelData.id
+                    onClicked: PluginList.installedFilter = modelData.id
+                }
+            }
+        }
+
         StyledText {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.small
-            visible: root.installedPlugins.length === 0
-            text: qsTr("No plugins installed.")
+            visible: root.installedPlugins.length === 0 || root.shownInstalled.length === 0
+            text: root.installedPlugins.length === 0 ? qsTr("No plugins installed.") : qsTr("No installed plugins match.")
             color: Colours.palette.m3outline
             font: Tokens.font.body.medium
         }
 
         PluginGrid {
-            plugins: root.installedPlugins
+            plugins: root.shownInstalled
         }
 
         // Store
@@ -194,7 +400,7 @@ PageBase {
         StyledText {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.small
-            visible: !PluginList.loading && PluginList.error.length === 0 && root.storePlugins.length === 0 && root.collectionSections.length === 0
+            visible: !PluginList.loading && PluginList.error.length === 0 && root.storePlugins.length === 0
             text: qsTr("No plugins available.")
             color: Colours.palette.m3outline
             font: Tokens.font.body.medium
@@ -210,81 +416,37 @@ PageBase {
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
 
-        Repeater {
-            model: root.collectionSections
+        FeaturedCarousel {
+            Layout.topMargin: Tokens.spacing.small
+            Layout.bottomMargin: Tokens.spacing.large
+            visible: !root.filtering && root.featuredPlugins.length > 0
+            entries: root.featuredPlugins
+        }
 
-            delegate: ColumnLayout {
-                id: section
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.small
+            visible: root.storePlugins.length > 0 && root.shownStore.length === 0
+            spacing: Tokens.spacing.medium
 
-                required property var modelData
-                // Model data arrives as list wrappers without the newer Array methods, so copy first
-                readonly property var installable: Array.from(section.modelData.installable ?? [])
-
+            StyledText {
                 Layout.fillWidth: true
-                Layout.topMargin: Tokens.spacing.large
-                spacing: Tokens.spacing.small
+                text: root.query.length > 0 ? qsTr("No plugins match “%1”.").arg(root.query) : qsTr("No plugins to install in this category.")
+                color: Colours.palette.m3outline
+                font: Tokens.font.body.medium
+                wrapMode: Text.WordWrap
+            }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.spacing.medium
-
-                    MaterialIcon {
-                        text: section.modelData.collection.icon
-                        color: Colours.palette.m3primary
-                        fontStyle: Tokens.font.icon.large
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: section.modelData.collection.name
-                            font: Tokens.font.title.small
-                            elide: Text.ElideRight
-                        }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            visible: text.length > 0
-                            text: section.modelData.collection.description
-                            color: Colours.palette.m3onSurfaceVariant
-                            font: Tokens.font.body.small
-                            wrapMode: Text.WordWrap
-                        }
-                    }
-
-                    TextButton {
-                        isRound: true
-                        text: {
-                            if (PluginList.batchInstalling)
-                                return qsTr("Installing %1/%2").arg(Math.min(PluginList.installDone + 1, PluginList.installTotal)).arg(PluginList.installTotal);
-                            if (section.modelData.available.length === 0)
-                                return qsTr("All installed");
-                            return qsTr("Install all (%1)").arg(section.modelData.installable.length);
-                        }
-                        disabled: Plugins.installing || PluginList.batchInstalling || section.modelData.installable.length === 0
-                        onClicked: {
-                            const plugins = section.installable;
-                            root.installDialog.ask(qsTr("Are you sure you want to install all %1 plugins in %2?").arg(plugins.length).arg(section.modelData.collection.name), () => PluginList.installAll(plugins));
-                        }
-                    }
-                }
-
-                PluginGrid {
-                    plugins: section.modelData.available
-                }
+            TextButton {
+                isRound: true
+                type: TextButton.Tonal
+                text: qsTr("Clear filters")
+                onClicked: root.clearFilters()
             }
         }
 
-        SectionHeader {
-            visible: root.collectionSections.length > 0 && root.otherStorePlugins.length > 0
-            text: qsTr("More plugins")
-        }
-
         PluginGrid {
-            plugins: root.otherStorePlugins
+            plugins: root.shownStore
         }
 
         // Repeater {
@@ -402,6 +564,260 @@ PageBase {
 
             a: root.flickable.contentItem
             b: grid
+        }
+    }
+
+    component FilterChip: StyledRect {
+        id: chip
+
+        property string icon
+        property string text
+        property int count: -1
+        property bool selected
+        // Nothing matches the search here
+        property bool dimmed
+
+        signal clicked
+
+        implicitWidth: chipRow.implicitWidth + Tokens.padding.medium * 2
+        implicitHeight: chipRow.implicitHeight + Tokens.padding.extraSmall * 2
+        radius: Tokens.rounding.full
+        color: chip.selected ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
+
+        StateLayer {
+            color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+            onClicked: chip.clicked()
+        }
+
+        RowLayout {
+            id: chipRow
+
+            anchors.centerIn: parent
+            spacing: Tokens.spacing.extraSmall
+            opacity: chip.dimmed ? 0.4 : 1
+
+            MaterialIcon {
+                visible: chip.icon.length > 0
+                text: chip.icon
+                color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                fontStyle: Tokens.font.icon.small
+                fill: chip.selected ? 1 : 0
+            }
+
+            StyledText {
+                text: chip.text
+                color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                font: Tokens.font.label.medium
+            }
+
+            StyledText {
+                visible: chip.count >= 0
+                text: chip.count
+                color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3outline
+                font: Tokens.font.label.small
+                opacity: 0.8
+            }
+        }
+
+        Behavior on color {
+            CAnim {}
+        }
+    }
+
+    // A few index picks (`featured` in index.json) as wide banners, one at a time
+    component FeaturedCarousel: ColumnLayout {
+        id: carousel
+
+        property var entries: []
+        property int current: 0
+
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.small
+
+        onEntriesChanged: carousel.current = Math.min(carousel.current, Math.max(0, carousel.entries.length - 1))
+
+        ClipRect {
+            id: frame
+
+            Layout.fillWidth: true
+            implicitHeight: Math.round(width * 0.36)
+            radius: Tokens.rounding.extraLarge
+            color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
+
+            ListView {
+                id: slides
+
+                anchors.fill: parent
+                orientation: ListView.Horizontal
+                interactive: false
+                model: carousel.entries
+                currentIndex: carousel.current
+                highlightRangeMode: ListView.StrictlyEnforceRange
+                preferredHighlightBegin: 0
+                preferredHighlightEnd: width
+                highlightMoveDuration: Tokens.anim.durations.large
+                highlightMoveVelocity: -1
+
+                delegate: Item {
+                    id: slide
+
+                    required property var modelData
+
+                    width: slides.width
+                    height: slides.height
+
+                    Image {
+                        anchors.fill: parent
+                        source: slide.modelData.banner ?? ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+
+                    // Keeps the text readable over any banner
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+
+                            GradientStop {
+                                position: 0
+                                color: Qt.alpha(Colours.palette.m3surface, 0.94)
+                            }
+                            GradientStop {
+                                position: 0.45
+                                color: Qt.alpha(Colours.palette.m3surface, 0.7)
+                            }
+                            GradientStop {
+                                position: 0.8
+                                color: Qt.alpha(Colours.palette.m3surface, 0)
+                            }
+                        }
+                    }
+
+                    ColumnLayout {
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: Tokens.padding.extraLarge * 1.5
+                        width: parent.width * 0.42
+                        spacing: Tokens.spacing.small
+
+                        StyledRect {
+                            implicitWidth: featuredRow.implicitWidth + Tokens.padding.medium * 2
+                            implicitHeight: featuredRow.implicitHeight + Tokens.padding.extraSmall * 2
+                            radius: Tokens.rounding.full
+                            color: Colours.palette.m3primaryContainer
+
+                            RowLayout {
+                                id: featuredRow
+
+                                anchors.centerIn: parent
+                                spacing: Tokens.spacing.extraSmall
+
+                                MaterialIcon {
+                                    text: "star"
+                                    fill: 1
+                                    color: Colours.palette.m3onPrimaryContainer
+                                    fontStyle: Tokens.font.icon.small
+                                }
+
+                                StyledText {
+                                    text: qsTr("Featured")
+                                    color: Colours.palette.m3onPrimaryContainer
+                                    font: Tokens.font.label.medium
+                                }
+                            }
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: slide.modelData.name
+                            font: Tokens.font.headline.small
+                            elide: Text.ElideRight
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: slide.modelData.description ?? ""
+                            color: Colours.palette.m3onSurfaceVariant
+                            font: Tokens.font.body.medium
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 3
+                            elide: Text.ElideRight
+                        }
+
+                        TextButton {
+                            readonly property bool installingThis: Plugins.installingPlugin === slide.modelData.id
+
+                            Layout.topMargin: Tokens.spacing.small
+                            isRound: true
+                            text: slide.modelData.installed ? qsTr("Open") : installingThis ? qsTr("Installing…") : qsTr("Install")
+                            disabled: !slide.modelData.installed && (Plugins.installing || (slide.modelData.compatibility ?? "").length > 0 || !(slide.modelData.repo ?? ""))
+                            onClicked: slide.modelData.installed ? root.openPlugin(slide.modelData) : root.install(slide.modelData)
+                        }
+                    }
+                }
+            }
+
+            HoverHandler {
+                id: carouselHover
+            }
+
+            IconButton {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: Tokens.padding.small
+                visible: carousel.entries.length > 1 && carouselHover.hovered
+                type: IconButton.Tonal
+                icon: "chevron_left"
+                onClicked: carousel.current = (carousel.current - 1 + carousel.entries.length) % carousel.entries.length
+            }
+
+            IconButton {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.rightMargin: Tokens.padding.small
+                visible: carousel.entries.length > 1 && carouselHover.hovered
+                type: IconButton.Tonal
+                icon: "chevron_right"
+                onClicked: carousel.current = (carousel.current + 1) % carousel.entries.length
+            }
+        }
+
+        Row {
+            Layout.alignment: Qt.AlignHCenter
+            visible: carousel.entries.length > 1
+            spacing: Tokens.spacing.small
+
+            Repeater {
+                model: carousel.entries.length
+
+                StyledRect {
+                    id: dot
+
+                    required property int index
+
+                    implicitWidth: dot.index === carousel.current ? 20 : 8
+                    implicitHeight: 8
+                    radius: Tokens.rounding.full
+                    color: dot.index === carousel.current ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
+
+                    StateLayer {
+                        onClicked: carousel.current = dot.index
+                    }
+
+                    Behavior on implicitWidth {
+                        Anim {}
+                    }
+                }
+            }
+        }
+
+        // Moves on by itself unless the pointer is over it
+        Timer {
+            interval: 7000
+            repeat: true
+            running: carousel.visible && !carouselHover.hovered && carousel.entries.length > 1
+            onTriggered: carousel.current = (carousel.current + 1) % carousel.entries.length
         }
     }
 
@@ -593,6 +1009,8 @@ PageBase {
                     model: plugin.modelData.tags
 
                     StyledRect {
+                        id: tag
+
                         required property string modelData
 
                         color: Colours.palette.m3tertiaryContainer
@@ -600,6 +1018,11 @@ PageBase {
 
                         implicitWidth: tagText.implicitWidth + Tokens.padding.medium * 2
                         implicitHeight: tagText.implicitHeight + Tokens.padding.extraSmall * 2
+
+                        StateLayer {
+                            color: Colours.palette.m3onTertiaryContainer
+                            onClicked: root.searchFor(tag.modelData)
+                        }
 
                         StyledText {
                             id: tagText
@@ -643,10 +1066,11 @@ PageBase {
                     spacing: Tokens.spacing.extraSmall
 
                     TextButton {
+                        readonly property bool installingThis: Plugins.installingPlugin === plugin.modelData.id
+
                         isRound: true
                         shapeMorph: true
                         fillWidth: true
-                        readonly property bool installingThis: Plugins.installingPlugin === plugin.modelData.id
                         text: installingThis ? qsTr("Cancel") : qsTr("Install")
                         disabled: (Plugins.installing && !installingThis) || !(plugin.modelData.repo ?? "") || (!installingThis && (plugin.modelData.compatibility ?? "").length > 0)
                         font: Tokens.font.body.builders.small.width(110).build()
@@ -656,8 +1080,7 @@ PageBase {
                                 return;
                             }
 
-                            const entry = plugin.modelData;
-                            root.installDialog.ask(qsTr("Are you sure you want to install %1?").arg(entry.name), () => Plugins.installPlugin(entry.repo, entry.path ?? "", entry.id));
+                            root.install(plugin.modelData);
                         }
                     }
 

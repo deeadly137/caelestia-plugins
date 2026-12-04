@@ -32,9 +32,10 @@ The browser reads display metadata from the plugin's own `manifest.json`, not fr
 ```json
 {
     "tags": ["desktop", "widget"],
+    "categories": ["desktop", "appearance"],
     "banner": "preview.png",
     "logo": "logo.png"
 }
 ```
 
-`banner` and `logo` may be relative to the manifest or absolute URLs. The banner is rendered in a 16:9 frame with aspect-preserving cropping; the logo is drawn as a small badge over it. `image` is accepted as a legacy alias for `banner`. The public index only stores `{ "id", "repo" }` entries.
+`banner` and `logo` may be relative to the manifest or absolute URLs. The banner is rendered in a 16:9 frame with aspect-preserving cropping; the logo is drawn as a small badge over it. `image` is accepted as a legacy alias for `banner`. The public index only stores `{ "id", "repo" }` entries. `categories` files the plugin under Nexus's category chips (see `plugin/README.md` for the known ids); without it they follow the entry point types.

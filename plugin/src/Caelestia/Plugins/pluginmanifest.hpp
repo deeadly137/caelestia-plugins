@@ -49,6 +49,9 @@ class PluginManifest : public QObject {
     Q_PROPERTY(QString author READ author NOTIFY authorChanged)
     Q_PROPERTY(QString requires READ requirement NOTIFY requirementChanged)
     Q_PROPERTY(QStringList tags READ tags NOTIFY tagsChanged)
+    // Browse categories the author picked (lowercase ids). Empty: the plugin browser works them out
+    // from the entry point types.
+    Q_PROPERTY(QStringList categories READ categories NOTIFY categoriesChanged)
     // Links and licence shown in Nexus. `homepage` is the PR #1703 field; `repository` is where
     // the source lives when it differs; `license` is an SPDX id such as GPL-3.0-only.
     Q_PROPERTY(QString homepage READ homepage NOTIFY linksChanged)
@@ -114,6 +117,7 @@ public:
     [[nodiscard]] QString author() const;
     [[nodiscard]] QString requirement() const;
     [[nodiscard]] QStringList tags() const;
+    [[nodiscard]] QStringList categories() const;
     [[nodiscard]] QString homepage() const;
     [[nodiscard]] QString repository() const;
     [[nodiscard]] QString license() const;
@@ -224,6 +228,7 @@ signals:
     void authorChanged();
     void requirementChanged();
     void tagsChanged();
+    void categoriesChanged();
     void linksChanged();
     void bannerChanged();
     void logoChanged();
@@ -271,6 +276,7 @@ private:
     QString m_author;
     QString m_requires;
     QStringList m_tags;
+    QStringList m_categories;
     QString m_homepage;
     QString m_repository;
     QString m_license;
