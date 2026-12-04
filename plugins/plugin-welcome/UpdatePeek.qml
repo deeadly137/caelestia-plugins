@@ -43,15 +43,23 @@ StyledWindow {
     readonly property real headX: (rightEdge ? 0.55 : 0.45) * figureWidth
     readonly property real headY: 0.22 * figureHeight
     // Where that head centre sits on screen
-    readonly property real headScreenX: rightEdge ? width - figureWidth * 0.5 - 8 : figureWidth * 0.5 + 8
-    readonly property real headScreenY: headY + 16
+    readonly property real headScreenX: rightEdge ? width - figureWidth * 0.5 : figureWidth * 0.5
+    readonly property real headScreenY: headY + 16 + dragOffset
     readonly property real slideOut: figureWidth * 1.6
     // 0 = in place, 1 = out of sight past the edge
     property real hidden: 1
+    // How far the avatar was dragged down its edge. It only moves up and down, and stays on screen.
+    property real dragY: 0
+    readonly property real peekHeight: headY + 16 + figureHeight * 0.5
+    readonly property real maxDragY: Math.max(0, height - peekHeight - 8)
+    // A saved position can be too low for a smaller screen
+    readonly property real dragOffset: Math.max(0, Math.min(dragY, maxDragY))
 
     signal updateRequested
     signal pluginsRequested
     signal dismissed
+    // The avatar was dragged to a new height (dragY)
+    signal moved
 
     function start(): void {
         window.popupOpen = false;
@@ -71,7 +79,16 @@ StyledWindow {
         window.normalShown = true;
     }
 
+    // Goes away without counting as "Later": after Update now
+    function leave(): void {
+        window.popupOpen = false;
+        window.whatsNew = false;
+        outro.notify = false;
+        outro.restart();
+    }
+
     function dismiss(): void {
+        outro.notify = true;
         window.popupOpen = false;
         window.whatsNew = false;
         outro.restart();
@@ -227,20 +244,47 @@ StyledWindow {
         }
     }
 
-    // Click target: the corner holding the figure and the mark
+    // Click target: the corner holding the figure and the mark. A click opens the popup; dragging
+    // moves the avatar up or down its edge (never sideways, never off screen).
     Item {
         id: hitArea
 
         x: window.rightEdge ? bang.x - 6 : 0
-        y: 0
+        y: window.dragOffset
         width: window.rightEdge ? window.width - x : bang.x + bang.width + 6
-        height: window.headScreenY + window.figureHeight * 0.5
+        height: window.peekHeight
         enabled: !window.popupOpen
 
         MouseArea {
+            id: dragArea
+
+            property real pressY
+            property real startDragY
+            property bool dragging
+
             anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: window.openPopup()
+            cursorShape: dragArea.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+
+            onPressed: event => {
+                // In window coordinates, since the area itself moves while dragging
+                dragArea.pressY = dragArea.mapToItem(null, event.x, event.y).y;
+                dragArea.startDragY = window.dragOffset;
+                dragArea.dragging = false;
+            }
+            onPositionChanged: event => {
+                const delta = dragArea.mapToItem(null, event.x, event.y).y - dragArea.pressY;
+                if (!dragArea.dragging && Math.abs(delta) > 6)
+                    dragArea.dragging = true;
+                if (dragArea.dragging)
+                    window.dragY = Math.max(0, Math.min(window.maxDragY, dragArea.startDragY + delta));
+            }
+            onReleased: {
+                if (dragArea.dragging)
+                    window.moved();
+                else
+                    window.openPopup();
+                dragArea.dragging = false;
+            }
         }
     }
 
@@ -270,6 +314,9 @@ StyledWindow {
     SequentialAnimation {
         id: outro
 
+        // false: leaving after Update now, which is not a dismissal
+        property bool notify: true
+
         NumberAnimation {
             target: bang
             property: "pop"
@@ -286,7 +333,8 @@ StyledWindow {
         ScriptAction {
             script: {
                 window.active = false;
-                window.dismissed();
+                if (outro.notify)
+                    window.dismissed();
             }
         }
     }
@@ -309,7 +357,7 @@ StyledWindow {
 
         focus: window.popupOpen
         anchors.top: parent.top
-        anchors.topMargin: Tokens.padding.large
+        anchors.topMargin: Tokens.padding.large + Math.max(0, Math.min(window.dragOffset, window.height - popup.implicitHeight - Tokens.padding.large * 2))
         anchors.right: window.rightEdge ? parent.right : undefined
         anchors.left: window.rightEdge ? undefined : parent.left
         anchors.rightMargin: window.rightEdge ? Tokens.padding.large : 0
@@ -454,7 +502,10 @@ StyledWindow {
                     icon: "system_update"
                     text: qsTr("Update now")
                     type: IconTextButton.Filled
-                    onClicked: window.updateRequested()
+                    onClicked: {
+                        window.updateRequested();
+                        window.leave();
+                    }
                 }
             }
         }
@@ -767,7 +818,10 @@ StyledWindow {
                 icon: "system_update"
                 text: qsTr("Update now")
                 type: IconTextButton.Filled
-                onClicked: window.updateRequested()
+                onClicked: {
+                    window.updateRequested();
+                    window.leave();
+                }
             }
         }
     }

@@ -73,6 +73,7 @@ Scope {
         }, root.shellInfo ?? {}, {
             pluginCount: root.pluginInfo?.count ?? 0
         });
+        peek.dragY = Number(root.state.peekY ?? 0) || 0;
         peek.start();
     }
 
@@ -268,6 +269,9 @@ Scope {
         onPluginsRequested: root.openPlugins()
         onDismissed: root.saveState({
             dismissedHead: peek.info.headSha ?? root.state.dismissedHead
+        })
+        onMoved: root.saveState({
+            peekY: Math.round(peek.dragY)
         })
     }
 
