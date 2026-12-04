@@ -273,6 +273,12 @@ void EntryPointLoader::create() {
     if (!properties.isEmpty())
         m_component->setInitialProperties(object, properties);
 
+    // Like Loader, put the item in its place before its bindings run, so anything resolved while it
+    // is created (the window, `QsWindow.window`) is already there. Completed detached, a Menu's
+    // `parent` binding found no window, and its popup stayed invisible.
+    if (auto* const item = qobject_cast<QQuickItem*>(object))
+        item->setParentItem(this);
+
     m_component->completeCreate();
 
     // Also covers required properties the entry point declares but nothing provides

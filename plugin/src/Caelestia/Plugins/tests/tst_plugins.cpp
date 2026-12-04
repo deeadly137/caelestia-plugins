@@ -138,6 +138,7 @@ private slots:
     void injectedPropertiesOnlyUseOwnProperties();
     void injectPropertiesOnlyWritesDeclaredProperties();
     void loaderSkipsReloadInDestroyedContext();
+    void loaderParentsItemBeforeCompletion();
 
     void settingsRoundTrip();
     void settingsChangedSignal();
@@ -1252,6 +1253,26 @@ void TestPlugins::loaderSkipsReloadInDestroyedContext() {
     loader.setSource(QUrl::fromLocalFile(file).toString());
 
     QVERIFY(loader.item() == nullptr);
+}
+
+void TestPlugins::loaderParentsItemBeforeCompletion() {
+    const auto file = m_root->path() + QStringLiteral("/Parented.qml");
+    QFile out(file);
+    QVERIFY(out.open(QIODevice::WriteOnly));
+    out.write("import QtQuick\nItem { property bool parentedOnCompletion: false\n"
+              "Component.onCompleted: parentedOnCompletion = parent !== null }\n");
+    out.close();
+
+    QQmlEngine engine;
+    EntryPointLoader loader;
+    QQmlEngine::setContextForObject(&loader, engine.rootContext());
+    loader.componentComplete();
+    loader.setSource(QUrl::fromLocalFile(file).toString());
+
+    // Like Loader: bindings that look up the window (a Menu lifting itself onto it) need the item
+    // in place while it is created; a plugin's dropdown menus stayed invisible otherwise.
+    QTRY_VERIFY(loader.item() != nullptr);
+    QCOMPARE(loader.item()->property("parentedOnCompletion").toBool(), true);
 }
 
 void TestPlugins::installRejectsIdMismatch() {
