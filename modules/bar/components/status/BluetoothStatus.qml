@@ -12,20 +12,36 @@ Item {
     id: root
 
     required property color colour
+    // On a top or bottom bar the connected devices follow the icon in a row
+    property bool horizontal
 
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
 
-    Behavior on implicitHeight {
+    Behavior on implicitWidth {
+        enabled: root.horizontal
+
         Anim {
             type: Anim.DefaultEffects
         }
     }
 
-    ColumnLayout {
+    Behavior on implicitHeight {
+        enabled: !root.horizontal
+
+        Anim {
+            type: Anim.DefaultEffects
+        }
+    }
+
+    GridLayout {
         id: layout
 
-        spacing: Tokens.spacing.medium / 2
+        flow: root.horizontal ? GridLayout.LeftToRight : GridLayout.TopToBottom
+        rows: root.horizontal ? 1 : -1
+        columns: root.horizontal ? -1 : 1
+        rowSpacing: Tokens.spacing.medium / 2
+        columnSpacing: Tokens.spacing.medium / 2
 
         // Bluetooth icon
         MaterialIcon {

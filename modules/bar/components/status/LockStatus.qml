@@ -3,17 +3,23 @@ import QtQuick.Layouts
 import qs.components
 import qs.services
 
-ColumnLayout {
+GridLayout {
     id: root
 
     required property color colour
     required property int parentSpacing
+    // On a top or bottom bar the two indicators sit side by side and grow in width
+    property bool horizontal
 
     property real gap: Hypr.capsLock && Hypr.numLock ? parentSpacing : 0
-    property real capsHeight: Hypr.capsLock ? capslockIcon.implicitHeight : 0
-    property real numHeight: Hypr.numLock ? numlockIcon.implicitHeight : 0
+    property real capsHeight: Hypr.capsLock ? (root.horizontal ? capslockIcon.implicitWidth : capslockIcon.implicitHeight) : 0
+    property real numHeight: Hypr.numLock ? (root.horizontal ? numlockIcon.implicitWidth : numlockIcon.implicitHeight) : 0
 
-    spacing: Math.round(gap)
+    flow: root.horizontal ? GridLayout.LeftToRight : GridLayout.TopToBottom
+    rows: root.horizontal ? 1 : -1
+    columns: root.horizontal ? -1 : 1
+    rowSpacing: Math.round(gap)
+    columnSpacing: Math.round(gap)
 
     Behavior on gap {
         Anim {
@@ -34,8 +40,8 @@ ColumnLayout {
     }
 
     Item {
-        implicitWidth: capslockIcon.implicitWidth
-        implicitHeight: Math.round(root.capsHeight)
+        implicitWidth: root.horizontal ? Math.round(root.capsHeight) : capslockIcon.implicitWidth
+        implicitHeight: root.horizontal ? capslockIcon.implicitHeight : Math.round(root.capsHeight)
 
         MaterialIcon {
             id: capslockIcon
@@ -63,8 +69,8 @@ ColumnLayout {
     }
 
     Item {
-        implicitWidth: numlockIcon.implicitWidth
-        implicitHeight: Math.round(root.numHeight)
+        implicitWidth: root.horizontal ? Math.round(root.numHeight) : numlockIcon.implicitWidth
+        implicitHeight: root.horizontal ? numlockIcon.implicitHeight : Math.round(root.numHeight)
 
         MaterialIcon {
             id: numlockIcon

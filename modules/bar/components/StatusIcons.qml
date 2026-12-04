@@ -102,6 +102,7 @@ StyledRect {
                         LockStatus {
                             colour: root.colour
                             parentSpacing: root.spacing
+                            horizontal: root.isHorizontal
                         }
                     }
                 }
@@ -160,6 +161,7 @@ StyledRect {
                     delegate: EntryWrapper {
                         BluetoothStatus {
                             colour: root.colour
+                            horizontal: root.isHorizontal
                         }
                     }
                 }
