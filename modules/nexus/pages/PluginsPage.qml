@@ -199,8 +199,13 @@ PageBase {
 
         Connections {
             function onBatchFinished(installed: int, failures: var): void {
+                // Automatic updates are announced by the PluginUpdates daemon
+                if (PluginList.batchAutomatic)
+                    return;
                 if (failures.length > 0)
-                    Toaster.toast(qsTr("Some plugins failed to install"), failures.join("\n"), "error");
+                    Toaster.toast(PluginList.batchUpdates ? qsTr("Some plugins failed to update") : qsTr("Some plugins failed to install"), failures.join("\n"), "error");
+                else if (PluginList.batchUpdates)
+                    Toaster.toast(qsTr("Plugins updated"), qsTr("%n plugin(s) updated", "", installed), "update");
                 else
                     Toaster.toast(qsTr("Plugins installed"), qsTr("%n plugin(s) installed - enable them in the list above", "", installed), "extension");
             }
@@ -325,6 +330,17 @@ PageBase {
                 text: qsTr("Installed plugins")
                 color: Colours.palette.m3onSurface
                 font: Tokens.font.title.medium
+            }
+
+            StyledText {
+                text: qsTr("Update automatically")
+                color: Colours.palette.m3onSurfaceVariant
+                font: Tokens.font.body.small
+            }
+
+            StyledSwitch {
+                checked: Plugins.autoUpdate
+                onToggled: Plugins.autoUpdate = checked
             }
 
             TextButton {

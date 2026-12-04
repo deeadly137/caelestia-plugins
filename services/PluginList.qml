@@ -132,6 +132,10 @@ Singleton {
     property int installDone: 0
     property var installFailures: []
     readonly property bool batchInstalling: installTotal > 0
+    // What the current (or last) batch was: updates rather than installs, and started by the
+    // PluginUpdates daemon rather than by the user
+    property bool batchUpdates: false
+    property bool batchAutomatic: false
 
     readonly property FileView cacheFile: FileView {
         path: root.cachePath
@@ -189,13 +193,13 @@ Singleton {
         return Plugins.compareVersions(entry.version, plugin.version ?? "") > 0 ? entry : null;
     }
 
-    function updateAll(entries): void {
+    function updateAll(entries, automatic = false): void {
         root.installAll(Array.from(entries).map(entry => Object.assign({}, entry, {
                 update: true
-            })));
+            })), automatic);
     }
 
-    function installAll(entries): void {
+    function installAll(entries, automatic = false): void {
         const queued = new Set(root.installQueue.map(entry => entry.id));
         const added = entries.filter(entry => !queued.has(entry.id) && Plugins.installingPlugin !== entry.id);
         if (added.length === 0)
@@ -204,6 +208,11 @@ Singleton {
         if (!root.batchInstalling) {
             root.installDone = 0;
             root.installFailures = [];
+            root.batchUpdates = added.every(entry => entry.update === true);
+            root.batchAutomatic = automatic;
+        } else {
+            root.batchUpdates = root.batchUpdates && added.every(entry => entry.update === true);
+            root.batchAutomatic = root.batchAutomatic && automatic;
         }
         root.installQueue = root.installQueue.concat(added);
         root.installTotal += added.length;

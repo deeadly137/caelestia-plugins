@@ -65,6 +65,13 @@ same way as an install, and only then swaps it in, restoring the installed copy 
 settings and the enabled state are kept. Bump `version` whenever you publish a change, or users
 will not be offered it.
 
+The shell refreshes the index in the background (at start and every 6 hours), so update notices do
+not wait for Nexus to be opened. With **Update automatically** on (Nexus → Plugins; `"autoUpdate":
+true` in `plugins.json`) updates install by themselves and a toast lists them. Clones ignore the
+user's and the system's git config, and a plugin in a subdirectory is fetched with a partial, sparse
+clone of just that directory, so updating one plugin from a large repository downloads only its
+files.
+
 The index (`plugins/index.json`, schema 2) lists `{id, repo, path}` entries; entries in PR #1703's
 listing-manifest shape (`author`, `name`, `repository`, ...) are accepted too. An optional
 `featured` list of ids is shown as a banner carousel at the top of Browse.

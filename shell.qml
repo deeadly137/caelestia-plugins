@@ -56,6 +56,7 @@ ShellRoot {
     Shortcuts {}
     BatteryMonitor {}
     GameMode {}
+    PluginUpdates {}
     IdleInhibit {}
     IdleMonitors {
         lock: lock
