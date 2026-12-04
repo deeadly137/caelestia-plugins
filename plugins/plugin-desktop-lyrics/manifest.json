@@ -10,7 +10,9 @@
     "permissions": [
         "network"
     ],
+    "categories": ["desktop", "media"],
     "tags": [
+        "midnight",
         "lyrics",
         "music",
         "media",

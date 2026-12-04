@@ -12,7 +12,9 @@
         "processes",
         "hyprland"
     ],
+    "categories": ["bar"],
     "tags": [
+        "midnight",
         "bar",
         "dock",
         "launcher"

@@ -1,6 +1,6 @@
 # Launcher+
 
-Part of the **MiDnight plugin collection**. Everything MiDnight Shell added to the launcher, as
+A MiDnight Shell port (tag `midnight`). Everything MiDnight Shell added to the launcher, as
 commands after the launcher's action prefix (`>` by default; type `>` to see them all):
 
 - **`>clipboard`**: clipboard history from `cliphist`. Enter copies the entry and closes the

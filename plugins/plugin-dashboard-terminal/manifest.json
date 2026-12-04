@@ -12,6 +12,7 @@
     "permissions": [
         "processes"
     ],
+    "categories": ["dashboard", "productivity"],
     "tags": [
         "midnight",
         "dashboard",

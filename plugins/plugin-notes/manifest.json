@@ -12,6 +12,7 @@
     "permissions": [
         "files"
     ],
+    "categories": ["dashboard", "productivity"],
     "tags": [
         "dashboard",
         "notes"

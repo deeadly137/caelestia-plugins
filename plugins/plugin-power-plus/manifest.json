@@ -12,6 +12,7 @@
     "permissions": [
         "processes"
     ],
+    "categories": ["bar", "utilities", "system"],
     "tags": [
         "bar",
         "battery",

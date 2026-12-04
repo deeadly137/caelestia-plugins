@@ -12,7 +12,9 @@
     "permissions": [
         "hyprland"
     ],
+    "categories": ["gaming", "system"],
     "tags": [
+        "midnight",
         "gaming",
         "hyprland"
     ],

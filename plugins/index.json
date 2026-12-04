@@ -1,26 +1,11 @@
 {
     "schema": 2,
-    "collections": [
-        {
-            "id": "midnight",
-            "name": "MiDnight plugin collection",
-            "icon": "dark_mode",
-            "description": "MiDnight Shell's features as separate plugins: install the whole set or only the parts you want.",
-            "plugins": [
-                "deeadly137/bettersidebar",
-                "deeadly137/taskbarplus",
-                "deeadly137/wallfinder",
-                "deeadly137/dashterminal",
-                "deeadly137/launcherplus",
-                "deeadly137/windowswitcher",
-                "deeadly137/dock",
-                "deeadly137/pipmanager",
-                "deeadly137/discordrpc",
-                "deeadly137/autogamemode",
-                "deeadly137/desktoplyrics",
-                "deeadly137/desktoppet"
-            ]
-        }
+    "featured": [
+        "deeadly137/nebulawidgets",
+        "deeadly137/bettersidebar",
+        "deeadly137/visualiser",
+        "deeadly137/focus",
+        "deeadly137/desktoplyrics"
     ],
     "plugins": [
         {

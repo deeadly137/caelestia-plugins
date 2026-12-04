@@ -1,6 +1,6 @@
 # Dashboard Terminal
 
-Part of the **MiDnight plugin collection**. A **Terminal** tab in the dashboard: run shell commands
+A MiDnight Shell port (tag `midnight`). A **Terminal** tab in the dashboard: run shell commands
 and read their output without opening a terminal window. The dashboard takes keyboard focus while it
 is open so the prompt can be typed into.
 

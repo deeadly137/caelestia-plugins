@@ -1,6 +1,6 @@
 # Taskbar+
 
-Part of the **MiDnight plugin collection**. Puts the bar on any screen edge (left, right, top or
+A MiDnight Shell port (tag `midnight`). Puts the bar on any screen edge (left, right, top or
 bottom), chosen from the **Position** row at the top of Nexus → Panels → Taskbar, and adds two
 status icons: notifications (opens the sidebar) and peripheral batteries (mice, keyboards,
 headsets).

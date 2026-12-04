@@ -10,6 +10,7 @@
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-bar-penguin",
     "permissions": [],
+    "categories": ["bar", "fun"],
     "tags": [
         "bar",
         "fun",

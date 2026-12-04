@@ -9,6 +9,7 @@
     "permissions": [
         "network"
     ],
+    "categories": ["desktop", "appearance"],
     "tags": [
         "desktop",
         "widget",

@@ -12,6 +12,7 @@
     "permissions": [
         "audio"
     ],
+    "categories": ["desktop", "media"],
     "tags": [
         "desktop",
         "audio",

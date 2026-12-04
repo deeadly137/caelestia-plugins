@@ -1,6 +1,6 @@
 # WallFinder
 
-Part of the **MiDnight plugin collection**. Everything about finding and playing wallpapers:
+A MiDnight Shell port (tag `midnight`). Everything about finding and playing wallpapers:
 
 - **Folder tabs** in the launcher's wallpaper picker: the wallpaper directory itself is *Main*,
   each first-level subdirectory is a tab, and Wallpaper Engine workshop items get their own tab.

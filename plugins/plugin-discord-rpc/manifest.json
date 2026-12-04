@@ -13,7 +13,9 @@
         "network",
         "processes"
     ],
+    "categories": ["gaming", "system"],
     "tags": [
+        "midnight",
         "discord",
         "presence",
         "steam"

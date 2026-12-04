@@ -11,7 +11,9 @@
     "permissions": [
         "hyprland"
     ],
+    "categories": ["launcher", "productivity"],
     "tags": [
+        "midnight",
         "launcher",
         "hyprland",
         "windows"

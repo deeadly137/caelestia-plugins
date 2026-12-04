@@ -1,6 +1,6 @@
 # Better Sidebar
 
-Part of the **MiDnight plugin collection**. Adds MiDnight Shell's sidebar tabs next to the shell's
+A MiDnight Shell port (tag `midnight`). Adds MiDnight Shell's sidebar tabs next to the shell's
 notifications: an **AI Assistant** (Ollama, OpenRouter or OpenClaw, with model pickers, chat history
 and optional web search) and an **Arch Linux news** feed. While it is enabled, the utilities panel
 no longer opens together with the sidebar (it can still be opened on its own) and the sidebar takes

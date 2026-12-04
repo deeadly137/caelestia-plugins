@@ -12,6 +12,7 @@
     "permissions": [
         "files"
     ],
+    "categories": ["appearance"],
     "tags": [
         "nexus",
         "appearance",

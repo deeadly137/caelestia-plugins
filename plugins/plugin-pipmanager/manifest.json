@@ -11,6 +11,7 @@
     "permissions": [
         "hyprland"
     ],
+    "categories": ["utilities", "media"],
     "tags": [
         "midnight",
         "pip",

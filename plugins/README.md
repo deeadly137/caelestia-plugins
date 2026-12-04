@@ -5,13 +5,13 @@ Each plugin can be installed separately from *Nexus → Plugins.*
 
 `index.json` is the index file that the shell uses to fetch plugins.
 It basically selects a subdirectory (which would be a plugin), so that the installer shallow-clones the repository moves it into `~/.local/share/caelestia/plugins/<id>`.
-Its `collections` list groups plugins in Nexus (with an *Install all* button); a plugin in a collection is still a normal, separate plugin.
+Its `featured` list picks the plugins shown in the banner carousel at the top of *Browse plugins*. Each manifest's `categories` decides where it is filed in Nexus.
 
 -# Organized as: Path → ID → Quick description
 
-## MiDnight plugin collection
+## MiDnight ports
 
-MiDnight Shell's features, one plugin per feature area. They replace the old `MiDnight Essentials`, `Wallhaven`, `livewall`, `Clipboard`, `Emoji` and `Keybinds` plugins; their settings are copied over on first start.
+MiDnight Shell's features, one plugin per feature area, tagged `midnight` in Nexus. They replace the old `MiDnight Essentials`, `Wallhaven`, `livewall`, `Clipboard`, `Emoji` and `Keybinds` plugins; their settings are copied over on first start.
 
 `plugin-better-sidebar` → `deeadly137/bettersidebar` → AI assistant and Arch news tabs in the sidebar
 

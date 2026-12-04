@@ -13,6 +13,7 @@
         "processes",
         "audio"
     ],
+    "categories": ["dashboard", "media"],
     "tags": [
         "dashboard",
         "audio",
