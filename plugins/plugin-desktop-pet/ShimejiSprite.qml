@@ -35,6 +35,10 @@ Item {
     readonly property real gravity: 2
 
     property bool onGround: false
+    // The window can still be 0×0 when the sprite is created; placing it then would park it above
+    // the screen (floorY < 0) and, being "on the ground", it would never fall into view. Placing is
+    // deferred so floorY/maxX have caught up with the new size when it runs.
+    property bool placed: false
     property bool dragging: false
     property int dragPose: 0
     property bool climbing: false
@@ -322,14 +326,10 @@ Item {
         }
     }
 
-    x: 0
-    y: floorY
-    width: root.size
-    height: root.size
-
-    Component.onCompleted: {
-        if (maskHost)
-            maskHost.registerSpriteMask(inputMask);
+    function place(): void {
+        if (placed || screenSize.width <= 0 || screenSize.height <= 0)
+            return;
+        placed = true;
 
         const margin = 50;
         x = Math.max(minX + margin, Math.min(maxX - margin, minX + Math.random() * Math.max(1, maxX - minX)));
@@ -338,6 +338,19 @@ Item {
         vx = 0;
         vy = 0;
         pickIdle();
+    }
+
+    x: 0
+    y: floorY
+    width: root.size
+    height: root.size
+
+    onScreenSizeChanged: Qt.callLater(place)
+
+    Component.onCompleted: {
+        if (maskHost)
+            maskHost.registerSpriteMask(inputMask);
+        Qt.callLater(place);
     }
 
     Component.onDestruction: {
@@ -435,7 +448,7 @@ Item {
     FrameAnimation {
         id: physicsLoop
 
-        running: true
+        running: root.placed
         onTriggered: root.tick(frameTime)
     }
 

@@ -1,7 +1,7 @@
 {
     "name": "desktoppet",
     "author": "deeadly137",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "description": "A Shimeji desktop pet that walks, climbs, and can be dragged around the screen.",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-desktop-pet",
