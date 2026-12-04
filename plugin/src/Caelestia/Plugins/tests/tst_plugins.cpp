@@ -149,6 +149,7 @@ private slots:
     void configKeepsStateOnNonObjectRoot();
     void configKeepsStateOnBrokenJson();
     void configSavesJsonObject();
+    void configPersistsAutoUpdate();
     void manifestParsesSettingsMigrations();
     void settingsMigrateOnceFromReplacedPlugins();
     void settingsMigrateIntoUnsavedKeysOnly();
@@ -723,6 +724,28 @@ void TestPlugins::configSavesJsonObject() {
     QCOMPARE(
         doc.object().value(QStringLiteral("enabled")).toArray().first().toString(), QStringLiteral("author/plugin"));
     QVERIFY(doc.object().value(QStringLiteral("settings")).isObject());
+}
+
+void TestPlugins::configPersistsAutoUpdate() {
+    {
+        Plugins plugins;
+        plugins.componentComplete();
+        QVERIFY(!plugins.autoUpdate());
+
+        QSignalSpy spy(&plugins, &Plugins::autoUpdateChanged);
+        plugins.setAutoUpdate(true);
+        QCOMPARE(spy.count(), 1);
+        QTRY_VERIFY_WITH_TIMEOUT(QJsonDocument::fromJson(readFile(configPath())).object().value(QStringLiteral("autoUpdate")).toBool(), 3000);
+    }
+
+    // Read back by a fresh instance, as after a restart
+    Plugins plugins;
+    plugins.componentComplete();
+    QVERIFY(plugins.autoUpdate());
+
+    // Off again: the key is dropped, so a config that never used it is unchanged
+    plugins.setAutoUpdate(false);
+    QTRY_VERIFY_WITH_TIMEOUT(!QJsonDocument::fromJson(readFile(configPath())).object().contains(QStringLiteral("autoUpdate")), 3000);
 }
 
 void TestPlugins::manifestParsesSettingsMigrations() {
@@ -1401,8 +1424,10 @@ void TestPlugins::installRejectsSymlinkedSubpath() {
 
     QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 20000);
     QVERIFY(!spy.first().at(1).toBool());
-    QVERIFY2(spy.first().at(2).toString().contains(QStringLiteral("symbolic link")),
-        qUtf8Printable(spy.first().at(2).toString()));
+    // Refused by our own symlink check, or already by git's sparse checkout of the subdirectory
+    const auto message = spy.first().at(2).toString();
+    QVERIFY2(message.contains(QStringLiteral("symbolic link")) || message.contains(QStringLiteral("not a directory")),
+        qUtf8Printable(message));
     QVERIFY(!QFileInfo::exists(dataDir() + QStringLiteral("/author-plugin")));
     QVERIFY(QFile::exists(victim + QStringLiteral("/secret.txt")));
 }

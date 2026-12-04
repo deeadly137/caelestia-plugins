@@ -222,6 +222,20 @@ Plugins::Plugins(QObject* parent)
             return;
         }
 
+        if (m_installCheckoutPending) {
+            m_installCheckoutPending = false;
+            m_installProcess->setArguments(gitArguments({
+                QStringLiteral("-C"),
+                m_installTemp,
+                QStringLiteral("sparse-checkout"),
+                QStringLiteral("set"),
+                QStringLiteral("--"),
+                m_installSubpath,
+            }));
+            m_installProcess->start();
+            return;
+        }
+
         const auto temp = m_installTemp;
         const auto target = m_installTarget;
         const auto fail = [this, &temp](const QString& message) {
@@ -346,6 +360,18 @@ QVariantList Plugins::conflictingPlugins() const {
 
 QStringList Plugins::enabled() const {
     return m_enabled;
+}
+
+bool Plugins::autoUpdate() const {
+    return m_autoUpdate;
+}
+
+void Plugins::setAutoUpdate(bool autoUpdate) {
+    if (m_autoUpdate == autoUpdate)
+        return;
+    m_autoUpdate = autoUpdate;
+    emit autoUpdateChanged();
+    saveConfig();
 }
 
 void Plugins::setEnabled(const QStringList& enabled) {
@@ -519,6 +545,12 @@ void Plugins::loadConfig() {
     m_extraPaths = std::move(extraPaths);
     m_settings = obj.value(QStringLiteral("settings")).toObject().toVariantMap();
 
+    const bool autoUpdate = obj.value(QStringLiteral("autoUpdate")).toBool(false);
+    if (m_autoUpdate != autoUpdate) {
+        m_autoUpdate = autoUpdate;
+        emit autoUpdateChanged();
+    }
+
     emit enabledChanged();
 }
 
@@ -567,6 +599,9 @@ void Plugins::saveConfig() {
     obj.insert(QStringLiteral("enabled"), QJsonArray::fromStringList(m_enabled));
     obj.insert(QStringLiteral("path"), QJsonArray::fromStringList(m_extraPaths));
     obj.insert(QStringLiteral("settings"), QJsonObject::fromVariantMap(m_settings));
+    // Only written once turned on, so existing configs stay byte-for-byte the same
+    if (m_autoUpdate)
+        obj.insert(QStringLiteral("autoUpdate"), true);
 
     const auto json = QJsonDocument(obj).toJson(QJsonDocument::Indented);
 
@@ -1070,23 +1105,31 @@ void Plugins::startInstall(const QString& repo, const QString& path, const QStri
 
     m_installTimeout->start();
 
+    // A plugin in a subdirectory of a bigger repository (a monorepo, or a shell fork) only needs
+    // that directory: clone without file contents and with only the top-level files checked out,
+    // then check out the plugin's directory, which downloads just its files.
+    QStringList clone{ QStringLiteral("clone"), QStringLiteral("--depth"), QStringLiteral("1") };
+    if (!subpath.isEmpty())
+        clone << QStringLiteral("--filter=blob:none") << QStringLiteral("--sparse");
+    clone << QStringLiteral("--") << repo << temp;
+    m_installCheckoutPending = !subpath.isEmpty();
+
     m_installProcess->setProgram(QStringLiteral("git"));
-    m_installProcess->setArguments({
-        // Defence in depth on top of the URL check: no exotic transports, even via redirects.
+    m_installProcess->setArguments(gitArguments(clone));
+    m_installProcess->start();
+}
+
+QStringList Plugins::gitArguments(const QStringList& command) {
+    // Defence in depth on top of the URL check: no exotic transports, even via redirects (the
+    // sparse checkout fetches the missing files from the same remote).
+    return QStringList{
         QStringLiteral("-c"),
         QStringLiteral("protocol.allow=never"),
         QStringLiteral("-c"),
         QStringLiteral("protocol.https.allow=always"),
         QStringLiteral("-c"),
         QStringLiteral("protocol.file.allow=always"),
-        QStringLiteral("clone"),
-        QStringLiteral("--depth"),
-        QStringLiteral("1"),
-        QStringLiteral("--"),
-        repo,
-        temp,
-    });
-    m_installProcess->start();
+    } + command;
 }
 
 bool Plugins::removePlugin(const QString& pluginId) {
@@ -1135,6 +1178,7 @@ void Plugins::cancelInstall() {
         return;
 
     m_installProcess->kill();
+    m_installCheckoutPending = false;
 
     if (!m_installTemp.isEmpty())
         QDir(m_installTemp).removeRecursively();
@@ -1147,6 +1191,7 @@ void Plugins::finishInstall(bool success, const QString& message) {
     const bool update = m_installIsUpdate;
 
     m_installTimeout->stop();
+    m_installCheckoutPending = false;
 
     if (!success) {
         m_installError = message;

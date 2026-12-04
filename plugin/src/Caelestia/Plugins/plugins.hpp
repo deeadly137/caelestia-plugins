@@ -39,6 +39,9 @@ class Plugins : public QObject, public QQmlParserStatus {
     Q_PROPERTY(QVariantList loadedPlugins READ loadedPlugins NOTIFY loadedPluginsChanged)
     Q_PROPERTY(QVariantList conflictingPlugins READ conflictingPlugins NOTIFY conflictingPluginsChanged)
     Q_PROPERTY(QStringList enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
+    // Install plugin updates without asking (`autoUpdate` in plugins.json). The shell's
+    // PluginUpdates daemon acts on it; off by default.
+    Q_PROPERTY(bool autoUpdate READ autoUpdate WRITE setAutoUpdate NOTIFY autoUpdateChanged)
 
     // Plugin installation/removal. Installs go into the managed data directory and are
     // asynchronous; removal is synchronous and only applies to plugins in a managed directory.
@@ -84,6 +87,8 @@ public:
 
     [[nodiscard]] QStringList enabled() const;
     void setEnabled(const QStringList& enabled);
+    [[nodiscard]] bool autoUpdate() const;
+    void setAutoUpdate(bool autoUpdate);
 
     [[nodiscard]] int entryPointsRevision() const;
 
@@ -134,6 +139,7 @@ signals:
     void loadedPluginsChanged();
     void conflictingPluginsChanged();
     void enabledChanged();
+    void autoUpdateChanged();
     void entryPointsRevisionChanged();
     void scanStatsChanged();
     void installingChanged();
@@ -195,6 +201,8 @@ private:
     [[nodiscard]] PluginManifest* manifestForId(const QString& pluginId) const;
     [[nodiscard]] bool isManagedDir(const QString& dir) const;
     void finishInstall(bool success, const QString& message);
+    // git arguments with the transport allow-list in front
+    [[nodiscard]] static QStringList gitArguments(const QStringList& command);
 
     // `force` reloads every plugin even if nothing about it changed, which is what an explicit
     // reload() asks for. `dirty` limits the pass to the plugins whose files the watcher reported
@@ -249,6 +257,7 @@ private:
     PluginUrlInterceptor* m_interceptor = nullptr;
 
     QStringList m_enabled;
+    bool m_autoUpdate = false;
     QStringList m_extraPaths;
     QVariantMap m_settings;
     QList<PluginManifest*> m_plugins;
@@ -293,6 +302,9 @@ private:
     QString m_installSubpath;
     QString m_installExpectedId;
     bool m_installIsUpdate = false;
+    // A plugin in a subdirectory is cloned without file contents first; this second step checks
+    // out (and so downloads) only that directory
+    bool m_installCheckoutPending = false;
     bool m_metadataNotifyQueued = false;
 
     // Shared by every plugin. All it has to do is keep climbing, since all it has to produce is a
