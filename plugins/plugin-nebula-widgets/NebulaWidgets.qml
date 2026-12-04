@@ -20,6 +20,8 @@ Item {
     readonly property string screenName: Config.screen
     readonly property var screen: Quickshell.screens.find(candidate => candidate.name === root.screenName) ?? null
     readonly property alias inputMask: canvas.inputMask
+    // A notes or to-do card is being typed into, or a card's quick-edit popover is open
+    readonly property bool wantsKeyboard: Widgets.textEditingCount > 0 || canvas.quickOpen
     readonly property bool cornerEnabled: root.settings?.corner ?? true
 
     // Every screen's entry writes the same plugin-wide values
@@ -28,6 +30,21 @@ Item {
         property: "scale"
         value: root.settings?.scale ?? 1
     }
+    Binding {
+        target: Widgets
+        property: "blur"
+        value: root.settings?.blur ?? true
+    }
+    Binding {
+        target: Widgets
+        property: "cardOpacity"
+        value: root.settings?.opacity ?? 0.7
+    }
+    Binding {
+        target: Widgets
+        property: "surfaceStyle"
+        value: root.settings?.surface ?? "glass"
+    }
 
     WidgetsWindow {
         id: canvas
@@ -35,6 +52,10 @@ Item {
         anchors.fill: parent
         screenName: root.screenName
         hideWithWindows: root.settings?.hideWithWindows ?? true
+        toggleBlur: () => {
+            if (root.settings)
+                root.settings.blur = !root.settings.blur;
+        }
     }
 
     WidgetMenu {

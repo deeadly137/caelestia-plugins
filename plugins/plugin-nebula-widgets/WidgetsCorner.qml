@@ -272,78 +272,89 @@ StyledWindow {
                 }
             }
 
-            Column {
+            // 21 widget types: scrolls like the list above
+            Flickable {
                 Layout.fillWidth: true
                 visible: window.adding
+                implicitHeight: Math.min(contentHeight, (window.rowHeight + Tokens.spacing.medium) * 7)
+                contentHeight: addList.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
 
-                Repeater {
-                    model: window.adding ? Widgets.available() : []
+                Column {
+                    id: addList
 
-                    Item {
-                        id: option
+                    width: parent.width
 
-                        required property var modelData
+                    Repeater {
+                        model: window.adding ? Widgets.available() : []
 
-                        width: parent.width
-                        height: window.rowHeight + Tokens.spacing.medium
+                        Item {
+                            id: option
 
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: Tokens.rounding.medium
-                            color: optionMouse.containsMouse ? Qt.alpha(Colours.palette.m3onSurface, 0.06) : "transparent"
-                        }
+                            required property var modelData
 
-                        MouseArea {
-                            id: optionMouse
+                            width: parent.width
+                            height: window.rowHeight + Tokens.spacing.medium
 
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: window.addType(option.modelData)
-                        }
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: Tokens.spacing.small
-                            anchors.rightMargin: Tokens.spacing.small
-                            spacing: Tokens.spacing.medium
-
-                            MaterialShape {
-                                Layout.preferredWidth: 40
-                                Layout.preferredHeight: 40
-                                shape: MaterialShape[option.modelData.shape] ?? MaterialShape.Circle
-                                color: Widgets.palette(option.modelData.color).fill
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: option.modelData.icon
-                                    font.family: Tokens.font.icon.medium.family
-                                    font.pixelSize: 20
-                                    color: Widgets.palette(option.modelData.color).text
-                                }
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: Tokens.rounding.medium
+                                color: optionMouse.containsMouse ? Qt.alpha(Colours.palette.m3onSurface, 0.06) : "transparent"
                             }
 
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 0
+                            MouseArea {
+                                id: optionMouse
 
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: option.modelData.title
-                                    elide: Text.ElideRight
-                                    color: Colours.palette.m3onSurface
-                                    font.family: window.family
-                                    font.pixelSize: 14
-                                    font.weight: Font.DemiBold
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: window.addType(option.modelData)
+                            }
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: Tokens.spacing.small
+                                anchors.rightMargin: Tokens.spacing.small
+                                spacing: Tokens.spacing.medium
+
+                                MaterialShape {
+                                    Layout.preferredWidth: 40
+                                    Layout.preferredHeight: 40
+                                    shape: MaterialShape[option.modelData.shape] ?? MaterialShape.Circle
+                                    color: Widgets.palette(option.modelData.color).fill
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: option.modelData.icon
+                                        font.family: Tokens.font.icon.medium.family
+                                        font.pixelSize: 20
+                                        color: Widgets.palette(option.modelData.color).text
+                                    }
                                 }
 
-                                Text {
+                                ColumnLayout {
                                     Layout.fillWidth: true
-                                    text: option.modelData.description
-                                    elide: Text.ElideRight
-                                    color: Colours.palette.m3onSurfaceVariant
-                                    font.family: window.family
-                                    font.pixelSize: 12
+                                    spacing: 0
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: option.modelData.title
+                                        elide: Text.ElideRight
+                                        color: Colours.palette.m3onSurface
+                                        font.family: window.family
+                                        font.pixelSize: 14
+                                        font.weight: Font.DemiBold
+                                    }
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: option.modelData.description
+                                        elide: Text.ElideRight
+                                        color: Colours.palette.m3onSurfaceVariant
+                                        font.family: window.family
+                                        font.pixelSize: 12
+                                    }
                                 }
                             }
                         }

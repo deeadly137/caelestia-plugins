@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import qs.utils
+import deeadly137.nebulawidgets
 
 // Shared widget store. Widgets are persisted separately from the plugin settings so the list can
 // grow without turning into one giant generated settings row.
@@ -22,7 +23,24 @@ Singleton {
         image: { title: "Image", description: "Any picture, in a shape", picker: true, icon: "image", shape: "Clover4Leaf", size: 200, minSize: 80, maxSize: 600, color: "secondary" },
         text: { title: "Text", description: "A note on your desktop", icon: "sticky_note_2", shape: "Sunny", size: 180, minSize: 80, maxSize: 600, color: "tertiary" },
         // A card rather than a shape: style, surface and scale live in its entry
-        deskclock: { title: "Desktop clock", description: "A digital clock in five styles", icon: "nest_clock_farsight_digital", shape: "", size: 0, minSize: 0, maxSize: 0, color: "default", card: true }
+        deskclock: { title: "Desktop clock", description: "A digital clock in five styles", icon: "nest_clock_farsight_digital", shape: "", size: 0, minSize: 0, maxSize: 0, color: "default", card: true },
+        // vacuited's widget cards (`vcard` is their type there): size modes on the widget grid,
+        // a surface style and per-card options, edited in the quick-edit popover
+        atAGlance: { title: "At a glance", description: "Time, weather, media and a reminder in one card", icon: "view_agenda", card: true, vcard: "atAGlance", single: true },
+        weather: { title: "Weather", description: "Conditions, hourly curve and the week ahead", icon: "partly_cloudy_day", card: true, vcard: "weather", single: true },
+        weatherPill: { title: "Weather pill", description: "A compact temperature and conditions pill", icon: "sunny", card: true, vcard: "weatherPill", single: true },
+        calendarCard: { title: "Calendar card", description: "A month calendar card", icon: "calendar_view_month", card: true, vcard: "calendar", single: true },
+        resources: { title: "Resources", description: "CPU, memory, GPU and temperatures", icon: "memory", card: true, vcard: "resources" },
+        batteryCard: { title: "Battery card", description: "Charge, time left and power draw", icon: "battery_charging_full", card: true, vcard: "battery", single: true },
+        usercard: { title: "User card", description: "Your picture, name, uptime and session buttons", icon: "person", card: true, vcard: "usercard", single: true },
+        media: { title: "Media", description: "Cover art, controls and the current lyric line", icon: "music_note", card: true, vcard: "media", single: true },
+        todo: { title: "To-do", description: "A checklist you can type into", icon: "checklist", card: true, vcard: "todo", single: true },
+        notes: { title: "Notes", description: "Your notes; the Notes plugin's when it is enabled", icon: "sticky_note_2", card: true, vcard: "notes", single: true },
+        countdown: { title: "Countdown", description: "Days left to a date, or to the Focus plugin's countdowns", icon: "hourglass_top", card: true, vcard: "countdown" },
+        timers: { title: "Focus timer", description: "The Focus plugin's Pomodoro and stopwatch", icon: "timer", card: true, vcard: "timers", single: true },
+        customImage: { title: "Image card", description: "Any picture, in a card", icon: "image", card: true, vcard: "customImage" },
+        sticker: { title: "Sticker", description: "A picture without a card behind it", icon: "sentiment_satisfied", card: true, vcard: "sticker" },
+        customText: { title: "Text card", description: "Your own text, in a card", icon: "title", card: true, vcard: "customText" }
     })
 
     readonly property var clockStyles: ["classic", "smooth", "stacked", "pixel", "cookie"]
@@ -32,6 +50,12 @@ Singleton {
     property bool editing: false
     // Global widget scale (plugin setting), read by WidgetMetrics
     property real scale: 1
+    // Plugin settings for the cards' surfaces
+    property bool blur: true
+    property real cardOpacity: 0.7
+    property string surfaceStyle: "glass"
+    // Cards with a text field in use; the desktop layer takes keyboard focus while above 0
+    property int textEditingCount: 0
     // Set when the widget file exists but cannot be read; nothing is saved then, so it is not lost.
     property string loadError: ""
     // The file was a 0.x list (a copy is kept as nebulawidgets.json.v1.bak)
@@ -179,7 +203,11 @@ Singleton {
         if (screenName === "")
             return "";
         const id = `${type}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-        const defaults = kind.card ? {
+        const defaults = kind.vcard ? {
+            sizeMode: WidgetMetrics.defaultSizeFor(kind.vcard),
+            style: "",
+            options: {}
+        } : kind.card ? {
             style: "classic",
             surface: "glass",
             background: true,
@@ -199,7 +227,7 @@ Singleton {
             color: kind.color,
             opacity: 1,
             screen: screenName
-        }, defaults, spawn(kind.size || 240, screenName), props ?? {})]));
+        }, defaults, spawn(kind.vcard ? WidgetMetrics.widthFor(defaults.sizeMode, root.scale) : kind.size || 240, screenName), props ?? {})]));
         return id;
     }
 

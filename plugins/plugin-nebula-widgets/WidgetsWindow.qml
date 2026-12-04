@@ -6,6 +6,7 @@ import M3Shapes
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.modules.nexus
 import deeadly137.nebulawidgets
 
 // The widget canvas for one screen. It fills the bottom-layer desktop-widget host and is the
@@ -35,6 +36,30 @@ Item {
     readonly property real safeBottom: Math.max(safeTop + 64, Math.round(height - (barPosition === "bottom" ? barZone : edgeInset) - safeGap))
     readonly property real workCenterX: Math.round((safeLeft + safeRight) / 2)
     readonly property real workCenterY: Math.round((safeTop + safeBottom) / 2)
+
+    // Toggles the plugin's blur setting (the quick-edit popover's glass blur switch)
+    property var toggleBlur: null
+    // vacuited's card type → its component (declared further down)
+    readonly property var cardComponents: ({
+            "atAGlance": v_atAGlance,
+            "weather": v_weather,
+            "weatherPill": v_weatherPill,
+            "calendar": v_calendar,
+            "resources": v_resources,
+            "battery": v_battery,
+            "usercard": v_usercard,
+            "media": v_media,
+            "todo": v_todo,
+            "notes": v_notes,
+            "countdown": v_countdown,
+            "timers": v_timers,
+            "customImage": v_customImage,
+            "sticker": v_sticker,
+            "customText": v_customText
+        })
+    // The card whose quick-edit popover is open (a vacuited card's slot), or null
+    property var quickCard: null
+    readonly property bool quickOpen: quickCard !== null && Widgets.editing
 
     property bool dragging: false
     property bool resizing: false
@@ -253,6 +278,242 @@ Item {
         }
     }
 
+    // vacuited's cards, each reading its slot (`host`) for size, scale, surface and options
+    Component {
+        id: v_atAGlance
+
+        AtAGlanceWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_weather
+
+        WeatherCard {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_weatherPill
+
+        WeatherPill {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_calendar
+
+        CalendarCardWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_resources
+
+        ResourcesWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_battery
+
+        BatteryCardWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_usercard
+
+        UserCardWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_media
+
+        MediaWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_todo
+
+        TodoWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_notes
+
+        NotesWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+            onOptionsUpdated: patch => host?.mergeOptions(patch)
+        }
+    }
+
+    Component {
+        id: v_countdown
+
+        CountdownWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_timers
+
+        TimersWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            widgetScale: host?.effectiveScale ?? 1
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+        }
+    }
+
+    Component {
+        id: v_customImage
+
+        CustomImageWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+            onOptionsUpdated: patch => host?.mergeOptions(patch)
+        }
+    }
+
+    Component {
+        id: v_sticker
+
+        StickerWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+            onOptionsUpdated: patch => host?.mergeOptions(patch)
+        }
+    }
+
+    Component {
+        id: v_customText
+
+        CustomTextWidget {
+            property var host: null
+
+            wallpaper: wallpaper
+            locked: host?.locked ?? true
+            sizeMode: host?.resolvedSizeMode ?? "1x1"
+            surfaceStyle: host?.resolvedSurface ?? "glass"
+            widgetOptions: host?.entryOptions ?? ({})
+            onOptionsUpdated: patch => host?.mergeOptions(patch)
+        }
+    }
+
+    Connections {
+        function onEditingChanged(): void {
+            if (!Widgets.editing)
+                window.quickCard = null;
+        }
+
+        target: Widgets
+    }
+
     Repeater {
         id: repeater
 
@@ -269,6 +530,49 @@ Item {
             readonly property var kind: Widgets.types[cfg.type] ?? null
             readonly property bool card: kind?.card === true
             readonly property var widgetMask: slotMask
+            readonly property var contentItem: content.item
+
+            // vacuited's cards: a size mode on the widget grid, a scale in the options (free-form
+            // cards keep their own size there instead), a surface style and per-card options
+            readonly property string vtype: kind?.vcard ?? ""
+            readonly property bool vcard: vtype !== ""
+            readonly property string resolvedSizeMode: vcard ? WidgetMetrics.fallbackSizeFor(vtype, cfg.sizeMode || WidgetMetrics.defaultSizeFor(vtype)) : "1x1"
+            readonly property string resolvedSurface: cfg.style || Widgets.surfaceStyle
+            readonly property var entryOptions: cfg.options ?? ({})
+            readonly property bool freeform: vcard && WidgetMetrics.isAspectResizable(vtype)
+            readonly property real itemScale: freeform ? 1 : WidgetMetrics.clampItemScale(Number(entryOptions.scale ?? 1))
+            readonly property real effectiveScale: Math.max(0.55, Math.min(2.2, Widgets.scale * itemScale))
+            readonly property real baseWidth: WidgetMetrics.widthFor(resolvedSizeMode, Widgets.scale)
+            readonly property real baseHeight: WidgetMetrics.heightFor(resolvedSizeMode, vtype, Widgets.scale)
+
+            function mergeOptions(patch: var): void {
+                Widgets.update(modelData, {
+                    options: Object.assign({}, slot.entryOptions, patch)
+                });
+            }
+
+            function commitSizeMode(mode: string): void {
+                const options = Object.assign({}, slot.entryOptions);
+                delete options.scale;
+                Widgets.update(modelData, {
+                    sizeMode: mode,
+                    options: options
+                });
+            }
+
+            function commitItemScale(raw: real): void {
+                if (slot.freeform)
+                    return;
+                const next = WidgetMetrics.clampItemScale(raw);
+                const options = Object.assign({}, slot.entryOptions);
+                if (Math.abs(next - 1) < 0.005)
+                    delete options.scale;
+                else
+                    options.scale = next;
+                Widgets.update(modelData, {
+                    options: options
+                });
+            }
 
             canvas: window
             visible: cfg.enabled === true && kind !== null && (!cfg.screen || cfg.screen === window.screenName)
@@ -279,15 +583,20 @@ Item {
             initialX: (cfg.x ?? -1) < 0 ? window.workCenterX - width / 2 : cfg.x
             initialY: (cfg.y ?? -1) < 0 ? window.workCenterY - height / 2 : cfg.y
             widgetType: cfg.type ?? ""
-            resizable: true
-            resizeMode: "diagonal"
-            minWidth: card ? 120 : (kind?.minSize ?? 80)
-            minHeight: card ? 60 : (kind?.minSize ?? 80)
-            maxWidth: card ? 0 : (kind?.maxSize ?? 600)
-            maxHeight: card ? 0 : (kind?.maxSize ?? 600)
-            outlineShape: card ? -1 : (MaterialShape[cfg.shape ?? "Circle"] ?? -1)
+            resizable: !vcard || freeform || WidgetMetrics.supportedSizesFor(vtype).length > 0
+            resizeMode: vtype === "customText" ? "horizontal" : "diagonal"
+            sizeMode: resolvedSizeMode
+            supportedSizes: vcard ? WidgetMetrics.supportedSizesFor(vtype) : []
+            widgetScale: Widgets.scale
+            minWidth: vcard ? (freeform ? Math.round(96 * Widgets.scale) : Math.round(baseWidth * WidgetMetrics.minWidgetScale)) : card ? 120 : (kind?.minSize ?? 80)
+            minHeight: vcard ? (freeform ? Math.round(48 * Widgets.scale) : Math.round(baseHeight * WidgetMetrics.minWidgetScale)) : card ? 60 : (kind?.minSize ?? 80)
+            maxWidth: vcard ? (freeform ? 0 : Math.round(baseWidth * WidgetMetrics.maxWidgetScale)) : card ? 0 : (kind?.maxSize ?? 600)
+            maxHeight: vcard ? (freeform ? 0 : Math.round(baseHeight * WidgetMetrics.maxWidgetScale)) : card ? 0 : (kind?.maxSize ?? 600)
+            snapTargetWidth: vcard && !freeform ? baseWidth : 0
+            customResizeBadge: vcard && !freeform ? WidgetMetrics.formatScaleLabel(WidgetMetrics.snapItemScale(ghostWidth / Math.max(1, baseWidth))) : ""
+            outlineShape: vcard ? WidgetMetrics.resolveShapeEnum(WidgetMetrics.effectiveShapeKey(vtype, resolvedSizeMode, entryOptions.outerShape ?? ""), "Rounded") : card ? -1 : (MaterialShape[cfg.shape ?? "Circle"] ?? -1)
             showSettingsHandle: true
-            settingsActive: Widgets.menuId === modelData
+            settingsActive: vcard ? window.quickCard === slot : Widgets.menuId === modelData
 
             onVisibleChanged: window.refreshMasks()
             onXChanged: window.refreshMasks()
@@ -299,9 +608,24 @@ Item {
                     x: newX,
                     y: newY
                 })
-            // A shape grows to the new width; a card scales its contents by the same ratio
+            // A shape grows to the new width; a card scales its contents by the same ratio; vacuited's
+            // cards snap to a scale step, free-form ones keep the new size in their options
             onResizeFinished: finalWidth => {
-                if (card)
+                if (vtype === "customImage")
+                    mergeOptions({
+                        size: Math.max(96, Math.round(finalWidth / Widgets.scale))
+                    });
+                else if (vtype === "sticker")
+                    mergeOptions({
+                        size: Math.max(88, Math.round(finalWidth / Widgets.scale))
+                    });
+                else if (vtype === "customText")
+                    mergeOptions({
+                        maxWidth: Math.max(140, Math.round(finalWidth / Widgets.scale))
+                    });
+                else if (vcard)
+                    commitItemScale(WidgetMetrics.snapItemScale(finalWidth / Math.max(1, baseWidth)));
+                else if (card)
                     Widgets.update(modelData, {
                         scale: Math.round(Math.max(0.5, Math.min(3, (cfg.scale ?? 1) * finalWidth / Math.max(1, width))) * 100) / 100
                     });
@@ -312,7 +636,21 @@ Item {
                         y: Math.round(y)
                     });
             }
-            onSettingsRequested: Widgets.openMenu(modelData, window.screenName, Qt.rect((window.screenObj?.x ?? 0) + x, (window.screenObj?.y ?? 0) + y, width, height))
+            onSizeModeCommitted: mode => commitSizeMode(mode)
+            onUnlockedTapped: {
+                if (vtype === "customImage" || vtype === "sticker")
+                    content.item?.openPicker?.();
+            }
+            onSettingsRequested: {
+                if (!vcard) {
+                    Widgets.openMenu(modelData, window.screenName, Qt.rect((window.screenObj?.x ?? 0) + x, (window.screenObj?.y ?? 0) + y, width, height));
+                    return;
+                }
+                // The quick-edit popover lives on the canvas, which only takes input while editing
+                Widgets.closeMenu();
+                Widgets.editing = true;
+                window.quickCard = window.quickCard === slot ? null : slot;
+            }
 
             Behavior on opacity {
                 Anim {
@@ -325,7 +663,7 @@ Item {
 
                 anchors.fill: parent
                 active: slot.visible
-                sourceComponent: slot.cfg.type === "image" ? imageWidget : slot.cfg.type === "text" ? textWidget : slot.cfg.type === "clock" ? clockWidget : slot.cfg.type === "calendar" ? calendarWidget : slot.cfg.type === "battery" ? batteryWidget : slot.cfg.type === "deskclock" ? deskClockWidget : null
+                sourceComponent: slot.vcard ? (window.cardComponents[slot.vtype] ?? null) : slot.cfg.type === "image" ? imageWidget : slot.cfg.type === "text" ? textWidget : slot.cfg.type === "clock" ? clockWidget : slot.cfg.type === "calendar" ? calendarWidget : slot.cfg.type === "battery" ? batteryWidget : slot.cfg.type === "deskclock" ? deskClockWidget : null
 
                 onLoaded: window.refreshMasks()
 
@@ -334,19 +672,25 @@ Item {
                     target: content.item
                     property: "cfg"
                     value: slot.cfg
-                    when: content.item !== null
+                    when: content.item !== null && !slot.vcard
+                }
+                Binding {
+                    target: content.item
+                    property: "host"
+                    value: slot
+                    when: content.item !== null && slot.vcard
                 }
                 Binding {
                     target: content.item
                     property: "slotX"
                     value: slot.x
-                    when: content.item !== null && slot.card
+                    when: content.item !== null && slot.card && !slot.vcard
                 }
                 Binding {
                     target: content.item
                     property: "slotY"
                     value: slot.y
-                    when: content.item !== null && slot.card
+                    when: content.item !== null && slot.card && !slot.vcard
                 }
             }
 
@@ -362,6 +706,74 @@ Item {
 
                 item: slot
             }
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        z: 80
+        active: window.quickOpen
+
+        sourceComponent: WidgetQuickPopover {
+            readonly property var card: window.quickCard
+
+            open: true
+            widgetId: card?.modelData ?? ""
+            widgetType: card?.vtype ?? ""
+            sizeMode: card?.resolvedSizeMode ?? "1x1"
+            itemScale: card?.itemScale ?? 1
+            supportedSizes: card ? WidgetMetrics.supportedSizesFor(card.vtype) : []
+            surfaceStyle: card?.cfg.style ?? ""
+            glassBlurEnabled: Widgets.blur
+            widgetOptions: card?.entryOptions ?? ({})
+            anchorX: card?.x ?? 0
+            anchorY: card?.y ?? 0
+            anchorWidth: card?.width ?? 164
+            anchorHeight: card?.height ?? 164
+            safeLeft: window.safeLeft
+            safeTop: window.safeTop
+            safeRight: window.safeRight
+            safeBottom: window.safeBottom
+
+            onClosed: window.quickCard = null
+            onSizeModeSelected: mode => card?.commitSizeMode(mode)
+            onItemScaleSelected: nextScale => card?.commitItemScale(nextScale)
+            onSurfaceStyleSelected: style => Widgets.update(card.modelData, {
+                    style: style
+                })
+            onToggleGlassBlur: window.toggleBlur?.()
+            onOptionPatched: patch => card?.mergeOptions(patch)
+            onActionTriggered: actionName => {
+                const target = card?.contentItem;
+                if (actionName === "pickFile")
+                    target?.openPicker?.();
+                else if (actionName === "jumpToday")
+                    target?.jumpToToday?.();
+                else if (actionName === "refreshWeather")
+                    target?.refresh?.();
+            }
+            onDuplicateRequested: {
+                if (!card || !WidgetMetrics.isMultiInstance(card.vtype))
+                    return;
+                const step = Math.round(24 * Widgets.scale);
+                Widgets.add(card.cfg.type, {
+                    screen: window.screenName,
+                    sizeMode: card.cfg.sizeMode ?? "",
+                    style: card.cfg.style ?? "",
+                    options: Object.assign({}, card.entryOptions),
+                    x: Math.round(Math.max(window.safeLeft, Math.min(window.safeRight - card.width, card.x + step))),
+                    y: Math.round(Math.max(window.safeTop, Math.min(window.safeBottom - card.height, card.y + step)))
+                });
+            }
+            onHideWidgetRequested: {
+                const id = card?.modelData ?? "";
+                window.quickCard = null;
+                if (id)
+                    Widgets.update(id, {
+                        enabled: false
+                    });
+            }
+            onOpenNexusRequested: WindowFactory.create(null, {}, "wallpaper")
         }
     }
 }
