@@ -91,13 +91,19 @@ QtObject {
                 continue;
 
             const id = parseInt(line.slice(0, tab), 10);
-            const preview = line.slice(tab + 1).trim();
+            const raw = line.slice(tab + 1);
+            // Some apps (browsers copying a link, WhatsApp) offer only UTF-16 text, which cliphist
+            // stores as is: every character is followed by a NUL. Show it without them and convert
+            // it when copying.
+            const utf16 = raw.indexOf("\u0000") >= 0;
+            const preview = (utf16 ? raw.replace(/\u0000/g, "") : raw).trim();
             if (!Number.isFinite(id) || preview.length === 0)
                 continue;
 
             result.push({
                 id: id,
                 preview: preview,
+                utf16: utf16,
                 isImage: preview.startsWith("[[ binary data ")
             });
         }

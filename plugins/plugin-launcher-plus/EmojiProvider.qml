@@ -40,8 +40,36 @@ QtObject {
         return matches.map(item => root.result(item, favourites.has(item.char)));
     }
 
+    // Each line of the data is the name followed by search keywords in alphabetical order,
+    // sometimes after an emoticon: ";) winking face face flirt heartbreaker …". The keywords are the
+    // longest strictly ascending run at the end; the name is what comes before it.
+    function split(item: var): var {
+        // An emoticon has punctuation and at most one letter in a row (";)", ";P", "<3")
+        const emoticon = word => /[^A-Za-z0-9\u00C0-\uFFFF'’-]/.test(word) && !/[A-Za-z\u00C0-\uFFFF]{2}/.test(word);
+        const words = String(item.name).split(" ").filter(word => word.length > 0);
+        while (words.length > 1 && emoticon(words[0]))
+            words.shift();
+
+        // Symbols without keywords ("rightwards paired arrows") have no run of two or more
+        let start = words.length - 1;
+        while (start > 1 && words[start - 1].toLowerCase() < words[start].toLowerCase())
+            start--;
+        const hasKeywords = words.length - start >= 2;
+        const name = (hasKeywords ? words.slice(0, start) : words).join(" ");
+        const keywords = hasKeywords ? words.slice(start) : [];
+        return {
+            // Nerd Font glyph names ("nf-fa-…") stay as they are
+            name: name.startsWith("nf-") ? name : name.charAt(0).toUpperCase() + name.slice(1),
+            keywords: keywords.join(" · ")
+        };
+    }
+
+    function title(item: var): string {
+        return root.split(item).name;
+    }
+
     function result(item: var, favourite: bool): var {
-        const label = `${item.char}  ${item.name}`;
+        const label = `${item.char}  ${root.title(item)}`;
 
         if (root.mode === "favourite") {
             return {
@@ -53,10 +81,12 @@ QtObject {
             };
         }
 
+        // The emoji is the row's icon and its search keywords sit under the name
+        const parts = root.split(item);
         return {
-            name: label,
-            description: "Copy emoji",
-            icon: "emoji_emotions",
+            name: parts.name,
+            description: parts.keywords,
+            icon: item.char,
             activate: () => root.copy(item)
         };
     }

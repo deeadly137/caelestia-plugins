@@ -61,10 +61,11 @@ QtObject {
             };
         }
 
+        const kind = root.kind(item);
         return {
             name: label,
-            description: root.describe(item),
-            icon: item.isImage ? "image" : "content_paste",
+            description: kind.description,
+            icon: kind.icon,
             activate: () => root.copy(item)
         };
     }
@@ -79,17 +80,55 @@ QtObject {
         return text.length > 80 ? text.slice(0, 79) + "…" : text;
     }
 
-    function describe(item: var): string {
+    // What a clip is, for the row's subtitle and icon: "PNG image · 2 MiB", "Link · example.com",
+    // "Text · 12 words", …
+    function kind(item: var): var {
+        const text = String(item.preview).trim();
+
         if (item.isImage) {
-            const meta = String(item.preview).replace(/^\[\[ binary data /, "").replace(/ \]\]$/, "");
-            return meta.length > 0 ? `Clipboard image (${meta})` : "Clipboard image";
+            // cliphist's placeholder: `[[ binary data 2 MiB png 1600x1200 ]]`
+            const meta = text.replace(/^\[\[ binary data /, "").replace(/ \]\]$/, "");
+            const m = meta.match(/^(.+?)\s+([a-z0-9+.-]+)\s+\d+x\d+$/i);
+            return {
+                icon: "image",
+                description: m ? `${m[2].toUpperCase()} image · ${m[1]}` : "Image"
+            };
         }
 
-        return "Clipboard entry";
+        const link = text.match(/^(?:blob:)?([a-z][a-z0-9+.-]*):\/\/([^\/\s?#]+)\S*$/i);
+        if (link)
+            return {
+                icon: "link",
+                description: `Link · ${link[2].replace(/^www\./, "")}`
+            };
+        if (/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(text))
+            return {
+                icon: "mail",
+                description: "Email address"
+            };
+        if (/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(text))
+            return {
+                icon: "palette",
+                description: "Colour"
+            };
+        if (/^(~|\.{0,2})\/\S+$/.test(text))
+            return {
+                icon: "folder",
+                description: "Path"
+            };
+
+        // cliphist cuts previews at 100 characters
+        const words = text.split(/\s+/).filter(word => word.length > 0).length;
+        return {
+            icon: "notes",
+            description: text.length >= 100 ? "Long text" : words === 1 ? "Text · 1 word" : `Text · ${words} words`
+        };
     }
 
     function copy(item: var): void {
-        Quickshell.execDetached(["sh", "-c", `cliphist decode ${Number(item.id)} | wl-copy`]);
+        // UTF-16 clips (see ClipboardStore.parse) are converted, or they paste as garbage
+        const decode = `cliphist decode ${Number(item.id)}` + (item.utf16 ? " | iconv -f UTF-16LE -t UTF-8" : "");
+        Quickshell.execDetached(["sh", "-c", `${decode} | wl-copy`]);
         Toaster.toast("Copied to clipboard", root.label(item), "content_paste");
     }
 
