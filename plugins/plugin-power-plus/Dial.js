@@ -2,17 +2,6 @@
 
 // From vacuited's shell (https://github.com/vacuited/shell, GPL-3.0), modules/session. buildActions() also accepts this shell's session icons/commands.
 
-// Scale of the hub's 1920x1200 reference layout on a screen of the given size. Large screens keep
-// vacuited's proportional scale; smaller ones (1366x768, 1280x720) are not shrunk below what still
-// fits, so the dial stays readable instead of shrinking with the screen.
-function hubUnit(width, height) {
-    if (!(width > 0) || !(height > 0))
-        return 1;
-    const proportional = Math.min(width / 1920, height / 1200);
-    const fitted = Math.min(0.9, width / 1520, height / 850);
-    return Math.max(0.25, proportional, fitted);
-}
-
 // Angles are measured counterclockwise from the primary horizontal axis of the dial.
 var BUILTIN_META = {
     lock: {

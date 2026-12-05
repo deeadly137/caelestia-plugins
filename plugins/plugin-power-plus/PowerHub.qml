@@ -119,7 +119,7 @@ Item {
     }
 
     function defaultPowerFallback(): rect {
-        const u = Dial.hubUnit(width, height);
+        const u = (view.item as PowerView)?.unit ?? 1;
         if (barPosition === "right")
             return Qt.rect(width - railWidth, height - 32 * u, railWidth, 24);
         if (barPosition === "top")
