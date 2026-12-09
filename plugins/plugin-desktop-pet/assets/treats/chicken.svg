@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Bone end -->
+  <g stroke="#4f3524" stroke-width="3.2" stroke-linejoin="round" fill="#ffffff">
+    <path d="M36 37 L47 48 L51 44 L40 33 Z"/>
+    <circle cx="51.5" cy="44" r="4.5"/>
+    <circle cx="46.5" cy="49.5" r="4.5"/>
+  </g>
+  <!-- Cover internal bone seam -->
+  <path d="M37 36 L49 48" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <!-- Golden fried drumstick meat -->
+  <path d="M16 14 C23 8 36 10 42 18 C46 24 46 33 41 38 C36 43 26 42 19 36 C11 29 10 19 16 14 Z" fill="#ebb276" stroke="#4f3524" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Crispy speckles matching Pusheen drumstick -->
+  <circle cx="23" cy="21" r="1.8" fill="#4f3524"/>
+  <circle cx="31" cy="19" r="1.7" fill="#4f3524"/>
+  <circle cx="28" cy="28" r="1.8" fill="#4f3524"/>
+  <circle cx="36" cy="27" r="1.6" fill="#4f3524"/>
+</svg>
