@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Golden cake dough base -->
+  <ellipse cx="32" cy="36" rx="24" ry="20" fill="#f6d99a" stroke="#4f3524" stroke-width="3.4"/>
+  <!-- Pastel pink frosting top -->
+  <path d="M9.5 34 C9.5 21 19 13 32 13 C45 13 54.5 21 54.5 34 C54.5 38 51 40 47.5 38.5 C44 37 42 42 38 41.5 C34 41 32 39 28 41.5 C24 43.5 20.5 37.5 17 39 C13 40.5 9.5 38 9.5 34 Z" fill="#f9a7c2" stroke="#4f3524" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Center donut hole -->
+  <ellipse cx="32" cy="31" rx="7.5" ry="5" fill="#4f3524"/>
+  <ellipse cx="32" cy="31" rx="4.5" ry="2.4" fill="#f6d99a"/>
+  <!-- Sprinkles -->
+  <circle cx="20" cy="24" r="2.2" fill="#8fd8f8"/>
+  <circle cx="43" cy="22" r="2.2" fill="#fff099"/>
+  <circle cx="47" cy="31" r="2.2" fill="#8fd8f8"/>
+  <circle cx="17" cy="32" r="2.2" fill="#fff099"/>
+  <circle cx="31" cy="19" r="2.2" fill="#ffffff"/>
+  <circle cx="39" cy="35" r="2.1" fill="#ffffff"/>
+</svg>

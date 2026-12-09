@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Creamy scoops peeking out -->
+  <circle cx="24" cy="19" r="7" fill="#f7e3b5" stroke="#4f3524" stroke-width="3.2" stroke-linejoin="round"/>
+  <circle cx="33" cy="17" r="7.5" fill="#f7e3b5" stroke="#4f3524" stroke-width="3.2" stroke-linejoin="round"/>
+  <circle cx="42" cy="19" r="6.5" fill="#f7e3b5" stroke="#4f3524" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Pink tub body -->
+  <path d="M14 23 L18 55 Q18.5 58 22 58 L42 58 Q45.5 58 46 55 L50 23 Z" fill="#f8b4cb" stroke="#4f3524" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- White center label band -->
+  <path d="M16 33 L48 33 L46.6 47 L17.4 47 Z" fill="#ffffff"/>
+  <!-- Label decorative lines matching Pusheen ice cream tub -->
+  <line x1="23" y1="38" x2="41" y2="38" stroke="#7dd3f5" stroke-width="3" stroke-linecap="round"/>
+  <line x1="21" y1="43" x2="43" y2="43" stroke="#7dd3f5" stroke-width="3" stroke-linecap="round"/>
+  <!-- Re-stroke tub sides cleanly over band -->
+  <path d="M14 23 L18 55 Q18.5 58 22 58 L42 58 Q45.5 58 46 55 L50 23" fill="none" stroke="#4f3524" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Sky-blue rim -->
+  <rect x="11" y="19" width="42" height="7" rx="3.5" fill="#8fd8f8" stroke="#4f3524" stroke-width="3.2" stroke-linejoin="round"/>
+</svg>
