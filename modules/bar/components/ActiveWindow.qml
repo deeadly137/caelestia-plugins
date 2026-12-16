@@ -31,10 +31,60 @@ Item {
 
     property bool animateTitleChange: true
     readonly property int maxSize: {
-        const otherModules = bar.children.filter(c => c.entryId && c.item !== this && c.entryId !== "spacer");
-        const otherSize = otherModules.reduce((acc, curr) => acc + (isHorizontal ? (curr.item.implicitWidth ?? curr.width) : (curr.item.nonAnimHeight ?? curr.height)), 0);
-        // Length - 2 cause repeater counts as a child
-        return (isHorizontal ? bar.width : bar.height) - otherSize - bar.spacing * (bar.children.length - 1) - bar.vPadding * 2;
+        const sections = bar.sections;
+        const barLen = isHorizontal ? bar.width : bar.height;
+        if (!sections || sections.length < 3) {
+            const otherModules = bar.children.filter(c => c.entryId && c.item !== this && c.entryId !== "spacer");
+            const otherSize = otherModules.reduce((acc, curr) => acc + (isHorizontal ? (curr.item.implicitWidth ?? curr.width) : (curr.item.nonAnimHeight ?? curr.height)), 0);
+            // Length - 2 cause repeater counts as a child
+            return Math.max(0, barLen - otherSize - bar.spacing * (bar.children.length - 1) - bar.vPadding * 2);
+        }
+
+        const mySection = parent?.parent;
+        const otherInSection = section => {
+            let size = 0;
+            let count = 0;
+            for (let i = 0; i < section.count; i++) {
+                const w = section.itemAt(i);
+                if (!w || !w.visible || w.entryId === "spacer" || w.item === this)
+                    continue;
+                size += isHorizontal ? (w.item?.implicitWidth ?? w.width) : (w.item?.nonAnimHeight ?? w.height);
+                count++;
+            }
+            return size + bar.spacing * count;
+        };
+
+        const sectionLen = section => {
+            if (!section || section.count === 0)
+                return 0;
+            return isHorizontal ? section.width : section.height;
+        };
+
+        const startSec = sections[0];
+        const centerSec = sections[1];
+        const endSec = sections[2];
+        const others = mySection ? otherInSection(mySection) : 0;
+
+        let available;
+        if (mySection === centerSec) {
+            // Center section is anchored to the bar midpoint, so it is bounded symmetrically by the taller end section.
+            const maxEdge = Math.max(sectionLen(startSec), sectionLen(endSec));
+            available = barLen - 2 * (maxEdge + bar.vPadding + bar.spacing) - others;
+        } else if (mySection === startSec) {
+            const centerLen = sectionLen(centerSec);
+            available = centerLen > 0
+                ? (barLen - centerLen) / 2 - bar.vPadding - bar.spacing - others
+                : barLen - sectionLen(endSec) - bar.vPadding * 2 - bar.spacing - others;
+        } else if (mySection === endSec) {
+            const centerLen = sectionLen(centerSec);
+            available = centerLen > 0
+                ? (barLen - centerLen) / 2 - bar.vPadding - bar.spacing - others
+                : barLen - sectionLen(startSec) - bar.vPadding * 2 - bar.spacing - others;
+        } else {
+            available = barLen - bar.vPadding * 2 - others;
+        }
+
+        return Math.max(0, Math.floor(available));
     }
     property Title current: text1
 
@@ -139,7 +189,7 @@ Item {
         text: root.windowTitle
         font: root.Tokens.font.body.builders.small.letterSpacing(1.4).build()
         elide: Qt.ElideRight
-        elideWidth: root.maxSize - icon.width
+        elideWidth: Math.max(0, root.maxSize - (root.isHorizontal ? icon.width : icon.height) - Tokens.spacing.small)
 
         onTextChanged: {
             root.animateTitleChange = root.levenshteinGreaterThan(root.current.text, elidedText, 2);
