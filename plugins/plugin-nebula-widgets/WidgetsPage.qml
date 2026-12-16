@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import M3Shapes
 import Caelestia.Config
 import qs.components
@@ -14,7 +15,18 @@ import deeadly137.nebulawidgets
 ColumnLayout {
     id: root
 
+    property string selectedScreen: Config.screen || (Quickshell.screens[0]?.name ?? "")
+
     spacing: Tokens.spacing.extraSmall / 2
+
+    Connections {
+        target: Quickshell
+
+        function onScreensChanged(): void {
+            if (!Quickshell.screens.some(s => s.name === root.selectedScreen))
+                root.selectedScreen = Config.screen || (Quickshell.screens[0]?.name ?? "");
+        }
+    }
 
     StyledRect {
         Layout.fillWidth: true
@@ -54,6 +66,37 @@ ColumnLayout {
         }
     }
 
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.bottomMargin: Tokens.spacing.small
+        visible: Quickshell.screens.length > 1
+        spacing: Tokens.spacing.small
+
+        StyledText {
+            text: "Monitor"
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.label.small
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.small
+
+            Repeater {
+                model: Quickshell.screens
+
+                IconTextButton {
+                    required property ShellScreen modelData
+
+                    icon: "monitor"
+                    text: modelData.name
+                    type: root.selectedScreen === modelData.name ? IconTextButton.Filled : IconTextButton.Tonal
+                    onClicked: root.selectedScreen = modelData.name
+                }
+            }
+        }
+    }
+
     StyledText {
         Layout.fillWidth: true
         visible: Widgets.loadError.length > 0
@@ -74,6 +117,7 @@ ColumnLayout {
             readonly property var cfg: Widgets.get(modelData) ?? ({})
 
             Layout.fillWidth: true
+            visible: Quickshell.screens.length <= 1 || !cfg.screen || cfg.screen === root.selectedScreen
             implicitHeight: rowLayout.implicitHeight + Tokens.padding.medium * 2
             color: Colours.tPalette.m3surfaceContainer
             radius: Tokens.rounding.medium
@@ -118,6 +162,15 @@ ColumnLayout {
                 IconButton {
                     implicitWidth: 36
                     implicitHeight: 36
+                    visible: Quickshell.screens.length > 1
+                    type: IconButton.Text
+                    icon: "move_down"
+                    onClicked: Widgets.moveToNextScreen(row.modelData)
+                }
+
+                IconButton {
+                    implicitWidth: 36
+                    implicitHeight: 36
                     type: IconButton.Text
                     icon: "delete"
                     onClicked: Widgets.remove(row.modelData)
@@ -133,7 +186,7 @@ ColumnLayout {
 
     StyledRect {
         Layout.fillWidth: true
-        visible: Widgets.idModel.count === 0
+        visible: !Widgets.list.some(w => Quickshell.screens.length <= 1 || !w.screen || w.screen === root.selectedScreen)
         implicitHeight: emptyText.implicitHeight + Tokens.padding.large * 2
         color: Colours.tPalette.m3surfaceContainer
         radius: Tokens.rounding.medium
@@ -163,7 +216,7 @@ ColumnLayout {
         spacing: Tokens.spacing.small
 
         Repeater {
-            model: Widgets.available()
+            model: Widgets.available(root.selectedScreen)
 
             IconTextButton {
                 required property var modelData
@@ -171,7 +224,7 @@ ColumnLayout {
                 icon: modelData.icon
                 text: modelData.title
                 type: IconTextButton.Tonal
-                onClicked: Widgets.add(modelData.key, Config.screen ? { screen: Config.screen } : {})
+                onClicked: Widgets.add(modelData.key, root.selectedScreen ? { screen: root.selectedScreen } : {})
             }
         }
     }

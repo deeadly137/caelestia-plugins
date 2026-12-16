@@ -139,9 +139,10 @@ Singleton {
         return Quickshell.screens.find(screen => screen.name === name) ?? Quickshell.screens[0] ?? null;
     }
 
-    function available(): var {
+    function available(screenName: string): var {
+        const target = screenName ?? "";
         return Object.keys(types)
-            .filter(key => !types[key].single || first(key) === null)
+            .filter(key => !types[key].single || first(key, target) === null)
             .map(key => Object.assign({ key: key }, types[key]));
     }
 
@@ -191,8 +192,9 @@ Singleton {
         return list.find(widget => widget.id === id) ?? null;
     }
 
-    function first(type: string): var {
-        return list.find(widget => widget.type === type) ?? null;
+    function first(type: string, screenName: string): var {
+        const target = screenName ?? "";
+        return list.find(widget => widget.type === type && (!target || widget.screen === target)) ?? null;
     }
 
     function add(type: string, props: var): string {
