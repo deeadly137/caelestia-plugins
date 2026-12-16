@@ -23,7 +23,7 @@ StyledWindow {
     name: "widget-corner"
     // Wide enough for the open panel (margin + width + flare); only the panel area is masked while
     // open, so keep the surface tight around it.
-    implicitWidth: 344
+    implicitWidth: margin + openWidth + flare
     implicitHeight: 480
     anchors.bottom: true
     anchors.left: true
@@ -59,10 +59,12 @@ StyledWindow {
 
     readonly property color fill: Qt.alpha(Colours.tPalette.m3surface, 0.85)
     readonly property int rowHeight: 44
-    readonly property int margin: 24
+    readonly property string barPosition: Hooks.barPosition(Config)
+    readonly property int barZone: (screen ? ShellState.componentsFor(screen)?.bar?.exclusiveZone : undefined) ?? (Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness))
+    readonly property int margin: barPosition === "left" ? barZone + Tokens.spacing.small : 24
     readonly property int hotWidth: 300
     readonly property int hotHeight: 10
-    readonly property int openWidth: 280
+    readonly property int openWidth: Math.max(320, Math.ceil(content.implicitWidth + Tokens.spacing.large * 2))
     readonly property int flare: 16
     readonly property string family: Tokens.font.body.small.family
 

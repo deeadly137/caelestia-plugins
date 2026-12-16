@@ -83,7 +83,8 @@ Item {
     Item {
         id: popoverContainer
 
-        readonly property int cardWidth: 320
+        readonly property int maxCardWidth: Math.max(320, Math.round(root.safeRight - root.safeLeft - 24))
+        readonly property int cardWidth: Math.min(maxCardWidth, Math.max(348, Math.ceil(contentCol.implicitWidth + Tokens.padding.large * 2 + 2)))
         readonly property int maxCardHeight: Math.max(240, Math.round(root.safeBottom - root.safeTop - 24))
         readonly property int cardHeight: Math.min(maxCardHeight, Math.round(contentCol.implicitHeight + Tokens.padding.large * 2 + 2))
 

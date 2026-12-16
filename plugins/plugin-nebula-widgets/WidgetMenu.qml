@@ -47,7 +47,7 @@ StyledWindow {
     readonly property bool card: kind.card === true
     readonly property bool open: Widgets.menuId !== "" && Widgets.menuScreen === screenName && cfg.id !== undefined
     readonly property real gap: Tokens.spacing.medium
-    readonly property real cardWidth: 352
+    readonly property real cardWidth: Math.max(360, Math.ceil(column.implicitWidth + Tokens.spacing.large * 2))
     readonly property string family: Tokens.font.body.small.family
 
     function set(props: var): void {
