@@ -289,7 +289,7 @@ StyledWindow {
                     width: parent.width
 
                     Repeater {
-                        model: window.adding ? Widgets.available() : []
+                        model: window.adding ? Widgets.available(window.screen?.name ?? "") : []
 
                         Item {
                             id: option

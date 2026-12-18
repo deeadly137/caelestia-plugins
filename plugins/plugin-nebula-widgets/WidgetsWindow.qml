@@ -765,6 +765,12 @@ Item {
                     y: Math.round(Math.max(window.safeTop, Math.min(window.safeBottom - card.height, card.y + step)))
                 });
             }
+            onMoveToNextScreenRequested: {
+                const id = card?.modelData ?? "";
+                window.quickCard = null;
+                if (id)
+                    Widgets.moveToNextScreen(id);
+            }
             onHideWidgetRequested: {
                 const id = card?.modelData ?? "";
                 window.quickCard = null;

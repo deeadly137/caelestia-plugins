@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 // Nebula Widgets (entry options, plugin settings and the plugin's own stores).
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import M3Shapes
 import Caelestia.Config
 import qs.components
@@ -47,6 +48,7 @@ Item {
     signal optionPatched(var patch)
     signal actionTriggered(string actionName)
     signal duplicateRequested
+    signal moveToNextScreenRequested
     signal hideWidgetRequested
     signal openNexusRequested
 
@@ -961,6 +963,28 @@ Item {
                                 onClicked: {
                                     root.closed();
                                     root.openNexusRequested();
+                                }
+                            }
+                        }
+
+                        StyledRect {
+                            visible: Quickshell.screens.length > 1
+                            Layout.preferredWidth: 36
+                            height: 34
+                            radius: 17
+                            color: Colours.palette.m3secondaryContainer
+
+                            MaterialIcon {
+                                anchors.centerIn: parent
+                                text: "move_down"
+                                fontStyle: Tokens.font.icon.small
+                                color: Colours.palette.m3onSecondaryContainer
+                            }
+
+                            StateLayer {
+                                onClicked: {
+                                    root.moveToNextScreenRequested();
+                                    root.closed();
                                 }
                             }
                         }
