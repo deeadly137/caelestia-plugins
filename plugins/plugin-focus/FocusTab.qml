@@ -1459,8 +1459,11 @@ Item {
 
                         StyledText {
                             anchors.centerIn: parent
+                            width: parent.width - Tokens.padding.large * 2
                             visible: countdownsCard.items.length === 0
                             text: Tr.tr("Add countdowns in Nexus → Plugins → Focus")
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.Wrap
                             font: Tokens.font.body.small
                             color: Colours.palette.m3onSurfaceVariant
                         }

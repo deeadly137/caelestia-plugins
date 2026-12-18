@@ -2,7 +2,7 @@
     "name": "focus",
     "displayName": "Focus",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "api": 1,
     "icon": "timer",
     "description": "A Focus tab in the dashboard: Pomodoro and stopwatch timer with subjects, daily goal, streaks, a study heatmap, countdowns and per-app screen time. Everything stays on this machine.",
