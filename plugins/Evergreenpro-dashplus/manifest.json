@@ -1,0 +1,31 @@
+{
+    "name": "dashplus",
+    "displayName": "Dashboard++",
+    "author": "evergreenpro",
+    "version": "1.0.2",
+    "api": 1,
+    "icon": "dashboard",
+    "banner": "Banner.webp",
+    "description": "MiDnight's Dashboard tab in place of the stock one: Pastafarian calendar, media shapes, Hyprland splash and a choice of profile picture shape.",
+    "license": "GPL-3.0-only",
+    "permissions": [
+        "network",
+        "processes"
+    ],
+    "categories": [
+        "dashboard",
+        "fun"
+    ],
+    "tags": [
+        "midnight",
+        "dashboard",
+        "calendar"
+    ],
+    "settings": "settings.qml",
+    "entryPoints": [
+        {
+            "type": "custom",
+            "source": "DashPlus.qml"
+        }
+    ]
+}
