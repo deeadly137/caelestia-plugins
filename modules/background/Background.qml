@@ -54,7 +54,9 @@ Variants {
                 active: Config.background.wallpaperEnabled
                 opacity: Wallpapers.externalActive ? 0 : 1
 
-                sourceComponent: Wallpaper {}
+                sourceComponent: Wallpaper {
+                    screen: win.screen
+                }
             }
 
             Visualiser {

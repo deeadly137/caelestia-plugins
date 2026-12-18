@@ -48,8 +48,10 @@ ShellRoot {
     PluginServices {}
     Drawers {}
     AreaPicker {}
-    Lock {
-        id: lock
+
+    Loader {
+        active: Config.lock.enabled
+        sourceComponent: Lock {}
     }
 
     // Daemons
@@ -58,7 +60,5 @@ ShellRoot {
     GameMode {}
     PluginUpdates {}
     IdleInhibit {}
-    IdleMonitors {
-        lock: lock
-    }
+    IdleMonitors {}
 }

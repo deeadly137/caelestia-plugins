@@ -29,7 +29,7 @@ Item {
     // the default keeps the stock caelestia pairing.
     readonly property bool openWithSidebar: Hooks.value("utilities.openWithSidebar", true)
     readonly property bool showUtils: screenState.utilities && Config.utilities.enabled && !(screenState.session && Config.session.enabled)
-    readonly property bool shouldBeActive: (root.openWithSidebar && screenState.sidebar) || showUtils
+    readonly property bool shouldBeActive: (root.openWithSidebar && sidebar.shouldBeActive) || showUtils
     readonly property real totalPadding: content.anchors.margins + CUtils.clamp(content.anchors.margins - Config.border.thickness, 0, content.anchors.margins)
     readonly property real nonAnimHeight: ((content.item as Content)?.nonAnimHeight ?? 0) + totalPadding
     property real offsetScale: shouldBeActive ? 0 : 1
@@ -50,7 +50,7 @@ Item {
 
     states: State {
         name: "attachedToSidebar"
-        when: root.screenState.sidebar
+        when: root.sidebar.shouldBeActive
 
         PropertyChanges {
             root.sidebarLerp: 1
