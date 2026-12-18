@@ -72,14 +72,10 @@ Item {
             available = barLen - 2 * (maxEdge + bar.vPadding + bar.spacing) - others;
         } else if (mySection === startSec) {
             const centerLen = sectionLen(centerSec);
-            available = centerLen > 0
-                ? (barLen - centerLen) / 2 - bar.vPadding - bar.spacing - others
-                : barLen - sectionLen(endSec) - bar.vPadding * 2 - bar.spacing - others;
+            available = centerLen > 0 ? (barLen - centerLen) / 2 - bar.vPadding - bar.spacing - others : barLen - sectionLen(endSec) - bar.vPadding * 2 - bar.spacing - others;
         } else if (mySection === endSec) {
             const centerLen = sectionLen(centerSec);
-            available = centerLen > 0
-                ? (barLen - centerLen) / 2 - bar.vPadding - bar.spacing - others
-                : barLen - sectionLen(startSec) - bar.vPadding * 2 - bar.spacing - others;
+            available = centerLen > 0 ? (barLen - centerLen) / 2 - bar.vPadding - bar.spacing - others : barLen - sectionLen(startSec) - bar.vPadding * 2 - bar.spacing - others;
         } else {
             available = barLen - bar.vPadding * 2 - others;
         }
@@ -189,7 +185,7 @@ Item {
         text: root.windowTitle
         font: root.Tokens.font.body.builders.small.letterSpacing(1.4).build()
         elide: Qt.ElideRight
-        elideWidth: Math.max(0, root.maxSize - (root.isHorizontal ? icon.width : icon.height) - Tokens.spacing.small)
+        elideWidth: Math.max(0, root.maxSize - (root.isHorizontal ? icon.width : icon.height) - root.Tokens.spacing.small)
 
         onTextChanged: {
             root.animateTitleChange = root.levenshteinGreaterThan(root.current.text, elidedText, 2);

@@ -1,7 +1,7 @@
 {
     "name": "NebulaWidgets",
     "author": "deeadly137",
-    "version": "2.5.0",
+    "version": "2.6.0",
     "icon": "widgets",
     "description": "Desktop widgets: Nebula-style shaped clock, calendar, battery, image and note, a desktop clock in five styles, and 15 cards (weather, at a glance, media, resources, to-do, notes, countdown, Focus timer, user card and more) with quick-edit options. Edit mode with snapping and resizing.",
     "license": "GPL-3.0-only",
