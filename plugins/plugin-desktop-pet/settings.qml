@@ -4,6 +4,8 @@ SettingsObject {
     property string path: "assets/pusheen"
     property int count: 1
     property real scale: 1
+    property bool sharedMonitors: true
+    property bool interactions: true
     property bool autoHide: false
 
     SettingMeta on path {
@@ -14,7 +16,7 @@ SettingsObject {
 
     SettingMeta on count {
         label: "Pets"
-        description: "How many pets to show on each screen."
+        description: "Number of pets to show (total across all screens when roaming is on, or per screen when off)."
         inputType: SettingMeta.SpinBox
         min: 1
         max: 8
@@ -30,10 +32,21 @@ SettingsObject {
         step: 0.05
     }
 
+    SettingMeta on sharedMonitors {
+        label: "Roam across monitors"
+        description: "Share pets across all screens so they walk, climb outer walls, and can be tossed between monitors. Turn off for separate pets on each screen."
+        inputType: SettingMeta.Switch
+    }
+
+    SettingMeta on interactions {
+        label: "Pet & social interactions"
+        description: "Allow clicking or rubbing to pet, right-click feeding and quick actions, and playful interactions between multiple pets."
+        inputType: SettingMeta.Switch
+    }
+
     SettingMeta on autoHide {
         label: "Hide when windows are open"
-        description: "Only show the pet while the active workspace has no tiled windows."
+        description: "Only show pets on a screen while its active workspace has no tiled windows."
         inputType: SettingMeta.Switch
     }
 }
-
