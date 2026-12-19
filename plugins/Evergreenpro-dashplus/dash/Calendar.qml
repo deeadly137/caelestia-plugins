@@ -24,7 +24,7 @@ CustomMouseArea {
     // Holidays by date, built once per list
     readonly property var holidayMap: {
         const map = {};
-        const list = root.plus?.events ?? [];
+        const list = root.plus?.holidays ?? [];
         for (let i = 0; i < list.length; i++)
             map[list[i].day] = list[i];
         return map;
