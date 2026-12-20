@@ -20,6 +20,10 @@
     "settings": "settings.qml",
     "entryPoints": [
         {
+            "type": "custom",
+            "source": "PetWorld.qml"
+        },
+        {
             "type": "desktop-widget",
             "source": "DesktopPet.qml",
             "properties": {

@@ -24,9 +24,9 @@ Install from **Nexus → System → Plugins** (recommended), or enable `deeadly1
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `path` | string | `assets/pusheen` | Directory or `.zip` containing the frame pack. Relative paths resolve against the plugin directory. |
-| `count` | int | `1` | Number of pets (`1–8`). Total across all monitors when roaming is on, or per screen when off. |
+| `count` | int | `1` | Number of pets (`1–8`). Per screen by default (`sharedMonitors = false`), or total shared across all monitors when `sharedMonitors = true`. |
 | `scale` | real | `1` | Size multiplier for the 128 px frame pack (`0.5–2`). |
-| `sharedMonitors` | bool | `true` | Share pets across all monitors so they walk and can be tossed between screens. |
+| `sharedMonitors` | bool | `false` | Share pets across all monitors so they walk and can be tossed between screens (changes `count` from per-screen to a shared total). |
 | `interactions` | bool | `true` | Enable click/rub petting, right-click feeding/actions menu, and multi-pet social interactions. |
 | `autoHide` | bool | `false` | Only show pets on a screen while its active workspace has no tiled windows. |
 
@@ -52,22 +52,23 @@ The pack must contain files named `shime1.png` through `shime46.png` in a single
 
 ## Behavior
 
-- Global simulation runs once in `PetWorld.qml` (`pragma Singleton`), while each monitor's `DesktopPet.qml` renders only the pets, treats, and particles overlapping that monitor.
+- Global simulation and IPC live in `PetWorld.qml` (a `custom` entry point published via `Hooks`), while each monitor's `DesktopPet.qml` renders only the pets, treats, and particles overlapping that monitor. Disabling or reloading the plugin tears down `PetWorld` and stops its `FrameAnimation` cleanly.
+- Treats and particles are backed by `ListModel`s so spawning or expiring an item never rebuilds sibling delegates across screens.
 - Each `DesktopPet.qml` exposes an `inputMask` built only from visible sprites on that screen, so clicks everywhere else pass straight through to windows and the desktop.
 - When `autoHide` hides a screen, its `inputMask` is emptied cleanly while pets continue roaming in the background.
-- The right-click `PetMenu.qml` uses an overlay window with `HyprlandFocusGrab`, so clicking anywhere outside dismisses it immediately.
+- The right-click `PetMenu.qml` overlay window is only instantiated on the active screen while open, with `HyprlandFocusGrab` and `Esc` dismissal.
 
 ## Plugin details
 
 - Manifest id: `deeadly137/desktoppet`
-- Entry point: `desktop-widget` with `properties.layer = "top"`
+- Entry points: `custom` (`PetWorld.qml`) and `desktop-widget` (`DesktopPet.qml`, `properties.layer = "top"`)
 - Architecture:
-  - `PetAgent.qml`, `PetTreat.qml`, `PetParticle.qml` — entity state models
+  - `PetAgent.qml` — per-pet state model
   - `PetCatalog.qml` — static Shimeji frame tables, treat definitions, and constants
   - `ScreenTopology.qml` — cached multi-monitor geometry, adjacency, and reachability queries
   - `PetPhysics.qml` — pure per-frame kinematics and collision stepper
-  - `PetWorld.qml` — world coordinator, AI/social behaviors, and action facade
-  - `DesktopPet.qml`, `ShimejiSprite.qml`, `PetMenu.qml` — per-screen viewport and M3 overlay menu
+  - `PetWorld.qml` — entry-point-owned world coordinator, `ListModel` stores, IPC handler, AI/social behaviors, and action facade
+  - `DesktopPet.qml`, `ShimejiSprite.qml`, `PetMenu.qml` — per-screen viewport and on-demand M3 overlay menu
   - `settings.qml` — Nexus settings schema
 
 ## License

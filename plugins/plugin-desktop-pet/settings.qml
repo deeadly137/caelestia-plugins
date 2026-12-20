@@ -4,7 +4,7 @@ SettingsObject {
     property string path: "assets/pusheen"
     property int count: 1
     property real scale: 1
-    property bool sharedMonitors: true
+    property bool sharedMonitors: false
     property bool interactions: true
     property bool autoHide: false
 

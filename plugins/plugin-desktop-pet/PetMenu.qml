@@ -13,20 +13,20 @@ import qs.services
 import deeadly137.desktoppet
 
 // Compact Material 3 quick-action menu opened by right-clicking a pet.
-// Mounted on the overlay layer with HyprlandFocusGrab so clicking anywhere outside dismisses it.
+// Instantiated on demand on the active screen with HyprlandFocusGrab and Esc dismissal.
 StyledWindow {
     id: window
 
-    readonly property string screenName: screen?.name ?? ""
-    readonly property PetAgent targetPet: PetWorld.petById(PetWorld.menuPetId)
-    readonly property bool open: PetWorld.menuPetId >= 0 && PetWorld.menuScreen === screenName && targetPet !== null
-    readonly property bool canMoveScreen: PetWorld.sharedMonitors && ScreenTopology.revision >= 0 && ScreenTopology.screens.length > 1
+    required property var world
+
+    readonly property PetAgent targetPet: world ? world.petById(world.menuPetId) : null
+    readonly property bool canMoveScreen: world !== null && world.sharedMonitors && world.topology.revision >= 0 && world.topology.screens.length > 1
 
     property Region cardMask: Region {
         item: card
     }
-    property Region emptyMask: Region {}
 
+    Config.screen: screen?.name ?? ""
     Tokens.screen: screen?.name ?? ""
 
     name: "desktop-pet-menu"
@@ -36,27 +36,27 @@ StyledWindow {
     anchors.right: true
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    mask: window.open ? cardMask : emptyMask
+    mask: cardMask
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: window.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
     HyprlandFocusGrab {
         windows: [window]
-        active: window.open
-        onCleared: PetWorld.closeMenu()
+        active: true
+        onCleared: window.world?.closeMenu()
     }
 
     StyledRect {
         id: card
 
         readonly property real margin: Tokens.padding.large
-        readonly property real desiredX: PetWorld.menuX - implicitWidth / 2
-        readonly property real desiredY: PetWorld.menuY - implicitHeight - Tokens.spacing.small
+        readonly property real desiredX: (window.world?.menuX ?? 0) - implicitWidth / 2
+        readonly property real desiredY: (window.world?.menuY ?? 0) - implicitHeight - Tokens.spacing.small
 
-        visible: window.open
+        focus: true
         x: Math.max(margin, Math.min(window.width - implicitWidth - margin, desiredX))
-        y: Math.max(margin, Math.min(window.height - implicitHeight - margin, desiredY < margin ? PetWorld.menuY + PetWorld.petSize + Tokens.spacing.small : desiredY))
+        y: Math.max(margin, Math.min(window.height - implicitHeight - margin, desiredY < margin ? (window.world?.menuY ?? 0) + (window.world?.petSize ?? 128) + Tokens.spacing.small : desiredY))
         implicitWidth: content.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: content.implicitHeight + Tokens.padding.medium * 2
 
@@ -64,6 +64,8 @@ StyledWindow {
         color: Colours.palette.m3surfaceContainerHigh
         border.width: 1
         border.color: Colours.palette.m3outlineVariant
+
+        Keys.onEscapePressed: window.world?.closeMenu()
 
         ColumnLayout {
             id: content
@@ -83,8 +85,8 @@ StyledWindow {
                     fillColor: Colours.palette.m3primaryContainer
                     contentColor: Colours.palette.m3onPrimaryContainer
                     onActivated: {
-                        PetWorld.petCat(window.targetPet, 4);
-                        PetWorld.closeMenu();
+                        window.world?.petCat(window.targetPet, 4);
+                        window.world?.closeMenu();
                     }
                 }
 
@@ -95,8 +97,8 @@ StyledWindow {
                     fillColor: Colours.palette.m3secondaryContainer
                     contentColor: Colours.palette.m3onSecondaryContainer
                     onActivated: {
-                        PetWorld.sendToNextScreen(window.targetPet);
-                        PetWorld.closeMenu();
+                        window.world?.sendToNextScreen(window.targetPet);
+                        window.world?.closeMenu();
                     }
                 }
             }
@@ -113,7 +115,7 @@ StyledWindow {
                 }
 
                 Repeater {
-                    model: PetCatalog.treatKinds
+                    model: window.world ? window.world.catalog.treatKinds : []
 
                     StyledRect {
                         id: treatBtn
@@ -128,8 +130,8 @@ StyledWindow {
                         StateLayer {
                             color: Colours.palette.m3onSurface
                             onClicked: {
-                                PetWorld.feedNearPet(window.targetPet, treatBtn.modelData);
-                                PetWorld.closeMenu();
+                                window.world?.feedNearPet(window.targetPet, treatBtn.modelData);
+                                window.world?.closeMenu();
                             }
                         }
 
@@ -137,7 +139,7 @@ StyledWindow {
                             anchors.centerIn: parent
                             width: 24
                             height: 24
-                            source: PetCatalog.treatUrl(treatBtn.modelData)
+                            source: window.world ? window.world.catalog.treatUrl(treatBtn.modelData) : ""
                             sourceSize: Qt.size(48, 48)
                             fillMode: Image.PreserveAspectFit
                         }
@@ -182,12 +184,12 @@ StyledWindow {
                         iconColor: Colours.palette.m3onSurfaceVariant
                         onActivated: {
                             if (actionBtn.modelData.id === "hop")
-                                PetWorld.hopPet(window.targetPet, NaN);
+                                window.world?.hopPet(window.targetPet, NaN);
                             else if (actionBtn.modelData.id === "climb")
-                                PetWorld.startClimb(window.targetPet);
+                                window.world?.startClimb(window.targetPet);
                             else if (actionBtn.modelData.id === "nap")
-                                PetWorld.sitPet(window.targetPet);
-                            PetWorld.closeMenu();
+                                window.world?.sitPet(window.targetPet);
+                            window.world?.closeMenu();
                         }
                     }
                 }

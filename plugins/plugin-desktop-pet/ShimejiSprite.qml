@@ -10,6 +10,7 @@ import deeadly137.desktoppet
 Item {
     id: root
 
+    required property var world
     required property PetAgent pet
     required property string screenName
     required property real screenX
@@ -21,9 +22,9 @@ Item {
     // Hosting DesktopPet item that aggregates sprite input regions.
     property var maskHost: null
 
-    readonly property real size: PetWorld.petSize
-    readonly property bool matchesScope: PetWorld.sharedMonitors || pet.homeScreen === screenName
-    readonly property bool overlapsScreen: matchesScope && pet.placed && (x + width > 0) && (x < screenWidth) && (y + height > 0) && (y < screenHeight)
+    readonly property real size: world?.petSize ?? 128
+    readonly property bool matchesScope: (world?.sharedMonitors ?? false) || pet.homeScreen === screenName
+    readonly property bool overlapsScreen: world !== null && matchesScope && pet.placed && (x + width > 0) && (x < screenWidth) && (y + height > 0) && (y < screenHeight)
 
     readonly property Region inputMask: Region {
         item: root.visible ? root : null
@@ -74,14 +75,17 @@ Item {
         id: grabArea
 
         anchors.fill: parent
-        hoverEnabled: PetWorld.interactionsEnabled
+        hoverEnabled: root.world?.interactionsEnabled ?? true
         cursorShape: root.pet.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
 
         onPressed: mouse => {
+            if (!root.world)
+                return;
+
             if (mouse.button === Qt.RightButton) {
-                if (PetWorld.interactionsEnabled)
-                    PetWorld.openMenu(root.pet, root.screenName, root.x + root.width / 2, root.y);
+                if (root.world.interactionsEnabled)
+                    root.world.openMenu(root.pet, root.screenName, root.x + root.width / 2, root.y);
                 return;
             }
 
@@ -96,12 +100,15 @@ Item {
         }
 
         onPositionChanged: mouse => {
+            if (!root.world)
+                return;
+
             if (root.pressed) {
                 const movedX = mouse.x - root.pressStart.x;
                 const movedY = mouse.y - root.pressStart.y;
                 if (!root.hasDragged && (movedX * movedX + movedY * movedY) >= 36) {
                     root.hasDragged = true;
-                    PetWorld.beginDrag(root.pet);
+                    root.world.beginDrag(root.pet);
                 }
 
                 if (!root.hasDragged)
@@ -113,13 +120,13 @@ Item {
                 root.dragVy = worldY - root.lastWorldY;
                 root.lastWorldX = worldX;
                 root.lastWorldY = worldY;
-                PetWorld.moveDrag(root.pet, worldX, worldY, root.dragVx, root.dragVy);
+                root.world.moveDrag(root.pet, worldX, worldY, root.dragVx, root.dragVy);
                 return;
             }
 
             // Gentle hover-rub detection: back-and-forth mouse wiggles across the pet give scratches
             // without triggering on ordinary straight pass-through cursor movement.
-            if (!PetWorld.interactionsEnabled || root.pet.dragging)
+            if (!root.world.interactionsEnabled || root.pet.dragging)
                 return;
 
             const now = Date.now();
@@ -150,7 +157,7 @@ Item {
                 if (root.rubFlips >= 3) {
                     root.rubFlips = 0;
                     root.rubCooldownUntil = now + 1400;
-                    PetWorld.petCat(root.pet, 2);
+                    root.world.petCat(root.pet, 2);
                 }
             }
             root.rubDir = dir;
@@ -168,9 +175,9 @@ Item {
             root.pressed = false;
             if (root.hasDragged) {
                 root.hasDragged = false;
-                PetWorld.endDrag(root.pet, root.dragVx, root.dragVy, false);
+                root.world?.endDrag(root.pet, root.dragVx, root.dragVy, false);
             } else {
-                PetWorld.endDrag(root.pet, 0, 0, true);
+                root.world?.endDrag(root.pet, 0, 0, true);
             }
         }
 
@@ -179,7 +186,7 @@ Item {
                 root.pressed = false;
                 if (root.hasDragged) {
                     root.hasDragged = false;
-                    PetWorld.endDrag(root.pet, 0, 0, false);
+                    root.world?.endDrag(root.pet, 0, 0, false);
                 }
             }
         }
@@ -190,7 +197,7 @@ Item {
 
         anchors.fill: parent
         source: {
-            const fn = PetCatalog.animFrame(root.pet.currentAnim, root.pet.frameIndex);
+            const fn = root.world ? root.world.catalog.animFrame(root.pet.currentAnim, root.pet.frameIndex) : "";
             return fn ? "file://" + root.imgPath + fn : "";
         }
         sourceSize.width: 128

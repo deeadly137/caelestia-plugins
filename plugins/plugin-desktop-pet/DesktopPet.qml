@@ -5,25 +5,21 @@ import Quickshell
 import Quickshell.Io
 import Caelestia.Config
 import Caelestia.Plugins
-import Caelestia.State
 import qs.components
 import qs.services
 import qs.utils
 import deeadly137.desktoppet
 
 // Per-screen viewport host for the desktop pet plugin. Registers this screen's logical bounds and
-// bar insets with ScreenTopology, binds plugin settings into PetWorld, and renders only the pets,
-// treats, and particles overlapping this screen while keeping the rest of the layer click-through.
+// bar insets with the shared PetWorld entry point, and renders only the pets, treats, and
+// particles overlapping this screen while keeping the rest of the layer click-through.
 Item {
     id: root
 
     required property SettingsObject settings
 
-    readonly property int spriteCount: Math.max(1, settings.count ?? 1)
-    readonly property real artScale: settings.scale ?? 1
+    readonly property var world: Hooks.value("desktoppet.world", null)
     readonly property bool autoHide: settings.autoHide ?? false
-    readonly property bool sharedMonitors: settings.sharedMonitors ?? true
-    readonly property bool interactionsEnabled: settings.interactions ?? true
 
     readonly property string screenName: Config.screen
     readonly property real borderThickness: Config.border.thickness
@@ -50,6 +46,7 @@ Item {
 
     property list<Region> spriteMasks: []
     property var extractedPaths: []
+    property var registeredWorld: null
 
     function resolvePackPath(): string {
         let path = String(settings.path ?? "").trim();
@@ -102,10 +99,24 @@ Item {
         return (lx + lw > 0) && (lx < root.width) && (ly + lh > 0) && (ly < root.height);
     }
 
+    function unregisterScreen(): void {
+        if (registeredWorld) {
+            registeredWorld.topology?.unregisterScreen(root.screenName);
+            registeredWorld = null;
+        }
+    }
+
     function syncScreen(): void {
-        if (!root.screenName || root.width <= 0 || root.height <= 0)
+        if (registeredWorld && registeredWorld !== root.world)
+            unregisterScreen();
+        if (!root.world || !root.screenName || root.width <= 0 || root.height <= 0)
             return;
-        ScreenTopology.registerScreen(root.screenName, root.screenX, root.screenY, root.width, root.height, root.borderThickness, root.floorOffset, root.ceilingOffset, root.leftOffset, root.rightOffset, root.shouldBeVisible);
+        registeredWorld = root.world;
+        root.world.topology.registerScreen(root.screenName, root.screenX, root.screenY, root.width, root.height, root.borderThickness, root.floorOffset, root.ceilingOffset, root.leftOffset, root.rightOffset, root.shouldBeVisible);
+    }
+
+    function onUnload(): void {
+        unregisterScreen();
     }
 
     function particleColor(role: string): color {
@@ -118,6 +129,7 @@ Item {
 
     visible: shouldBeVisible
 
+    onWorldChanged: syncScreen()
     onWidthChanged: syncScreen()
     onHeightChanged: syncScreen()
     onScreenXChanged: syncScreen()
@@ -130,34 +142,7 @@ Item {
     onShouldBeVisibleChanged: syncScreen()
 
     Component.onCompleted: Qt.callLater(syncScreen)
-
-    Component.onDestruction: {
-        ScreenTopology.unregisterScreen(root.screenName);
-    }
-
-    Binding {
-        target: PetWorld
-        property: "countSetting"
-        value: root.spriteCount
-    }
-
-    Binding {
-        target: PetWorld
-        property: "scaleSetting"
-        value: root.artScale
-    }
-
-    Binding {
-        target: PetWorld
-        property: "sharedMonitors"
-        value: root.sharedMonitors
-    }
-
-    Binding {
-        target: PetWorld
-        property: "interactionsEnabled"
-        value: root.interactionsEnabled
-    }
+    Component.onDestruction: unregisterScreen()
 
     Process {
         id: extractor
@@ -169,29 +154,33 @@ Item {
 
     // Dropped food treats (click-through Pusheen-style sprites that pets trot over to eat).
     Repeater {
-        model: PetWorld.treats
+        model: root.world ? root.world.treats : null
 
         Image {
-            required property PetTreat modelData
+            required property string kind
+            required property string homeScreen
+            required property real worldX
+            required property real worldY
 
-            x: (modelData?.x ?? 0) - root.screenX - width / 2
-            y: (modelData?.y ?? 0) - root.screenY - height / 2
-            width: 40 * PetWorld.artScale
-            height: 40 * PetWorld.artScale
-            source: modelData ? PetCatalog.treatUrl(modelData.kind) : ""
+            x: worldX - root.screenX - width / 2
+            y: worldY - root.screenY - height / 2
+            width: 40 * (root.world?.artScale ?? 1)
+            height: 40 * (root.world?.artScale ?? 1)
+            source: root.world ? root.world.catalog.treatUrl(kind) : ""
             sourceSize: Qt.size(64, 64)
             fillMode: Image.PreserveAspectFit
-            visible: modelData !== null && (PetWorld.sharedMonitors || modelData.homeScreen === root.screenName) && root.overlapsViewport(x, y, width, height)
+            visible: root.world !== null && (root.world.sharedMonitors || homeScreen === root.screenName) && root.overlapsViewport(x, y, width, height)
         }
     }
 
     // Shared pet sprites overlapping this monitor.
     Repeater {
-        model: PetWorld.pets
+        model: root.world ? root.world.pets : []
 
         ShimejiSprite {
             required property PetAgent modelData
 
+            world: root.world
             pet: modelData
             maskHost: root
             screenName: root.screenName
@@ -205,52 +194,35 @@ Item {
 
     // Floating hearts, sparkles, and sleep icons (always click-through).
     Repeater {
-        model: PetWorld.particles
+        model: root.world ? root.world.particles : null
 
         MaterialIcon {
-            required property PetParticle modelData
+            required property string icon
+            required property string colorRole
+            required property real worldX
+            required property real worldY
+            required property real itemOpacity
+            required property real itemScale
 
-            x: (modelData?.x ?? 0) - root.screenX - implicitWidth / 2
-            y: (modelData?.y ?? 0) - root.screenY - implicitHeight / 2
-            text: modelData?.icon ?? ""
+            x: worldX - root.screenX - implicitWidth / 2
+            y: worldY - root.screenY - implicitHeight / 2
+            text: icon
             fill: 1
-            color: root.particleColor(modelData?.colorRole ?? "primary")
+            color: root.particleColor(colorRole)
             fontStyle: Tokens.font.icon.medium
-            opacity: modelData?.opacity ?? 0
-            scale: modelData?.scale ?? 1
-            visible: modelData !== null && root.overlapsViewport(x, y, implicitWidth, implicitHeight)
+            opacity: itemOpacity
+            scale: itemScale
+            visible: root.overlapsViewport(x, y, implicitWidth, implicitHeight)
         }
     }
 
-    // Right-click quick-action menu overlay for this screen.
-    PetMenu {
-        screen: root.screen
-    }
-
-    // `qs -c caelestia ipc call desktoppet feed donut` and friends; registered once by the first screen.
+    // Right-click quick-action menu overlay; mounted only on this screen while open.
     Loader {
-        active: root.screen === Quickshell.screens[0]
+        active: root.screen !== null && root.world !== null && root.world.menuPetId >= 0 && root.world.menuScreen === root.screenName && root.world.petById(root.world.menuPetId) !== null
 
-        sourceComponent: IpcHandler {
-            function pet(): void {
-                for (let i = 0; i < PetWorld.pets.length; i++)
-                    PetWorld.petCat(PetWorld.pets[i], 3);
-            }
-
-            function feed(kind: string): void {
-                PetWorld.feedFocused(kind);
-            }
-
-            function summon(): void {
-                PetWorld.summonToFocused();
-            }
-
-            function hop(): void {
-                for (let i = 0; i < PetWorld.pets.length; i++)
-                    PetWorld.hopPet(PetWorld.pets[i], NaN);
-            }
-
-            target: "desktoppet"
+        sourceComponent: PetMenu {
+            screen: root.screen
+            world: root.world
         }
     }
 }

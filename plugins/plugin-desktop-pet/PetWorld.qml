@@ -1,29 +1,41 @@
-pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
+import Caelestia.Plugins
+import qs.services
 import deeadly137.desktoppet
 
-// World coordinator owning live pet, treat, and particle collections, AI/social orchestration,
-// user actions, and right-click menu state. Delegates static data to PetCatalog, monitor math
-// to ScreenTopology, and per-frame kinematics to PetPhysics.
-Singleton {
+// Entry-point-owned world coordinator holding live pet, treat, and particle state, AI/social
+// orchestration, IPC actions, and right-click menu state. Published through `Hooks` so disabling
+// or hot-reloading the plugin tears down the simulation and stops FrameAnimation cleanly.
+Scope {
     id: root
 
+    required property SettingsObject settings
+
+    readonly property string owner: "deeadly137/desktoppet"
+    readonly property int countSetting: Math.max(1, settings?.count ?? 1)
+    readonly property real scaleSetting: settings?.scale ?? 1
+    readonly property bool sharedMonitors: settings?.sharedMonitors ?? false
+    readonly property bool interactionsEnabled: settings?.interactions ?? true
+
     readonly property real artScale: Math.max(0.25, Math.min(4, scaleSetting))
-    readonly property real petSize: PetCatalog.baseSize * artScale
+    readonly property real petSize: catalog.baseSize * artScale
 
-    // Plugin-wide settings bound from DesktopPet instances.
-    property int countSetting: 1
-    property real scaleSetting: 1
-    property bool sharedMonitors: true
-    property bool interactionsEnabled: true
+    readonly property PetCatalog catalog: PetCatalog {}
+    readonly property ScreenTopology topology: ScreenTopology {}
+    readonly property PetPhysics physics: PetPhysics {
+        catalog: root.catalog
+        topology: root.topology
+    }
 
-    // Live simulation entities.
+    // Live simulation entities. Treats and particles live in ListModels so spawning/expiring
+    // never rebuilds sibling delegates across screens.
     property list<PetAgent> pets: []
-    property list<PetTreat> treats: []
-    property list<PetParticle> particles: []
+    readonly property alias treats: treatsModel
+    readonly property alias particles: particlesModel
 
     // Active right-click menu state (at most one open across all screens).
     property int menuPetId: -1
@@ -31,16 +43,17 @@ Singleton {
     property real menuX: 0
     property real menuY: 0
 
+    property bool unloaded: false
     property int _nextPetId: 1
     property int _nextTreatId: 1
     property int _nextParticleId: 1
 
     function scopeFor(pet: PetAgent): var {
-        return ScreenTopology.scopeFor(sharedMonitors, pet ? pet.homeScreen : "");
+        return topology.scopeFor(sharedMonitors, pet ? pet.homeScreen : "");
     }
 
     function screenOf(pet: PetAgent, scope: var): var {
-        return ScreenTopology.screenAt(pet.x + petSize / 2, pet.y + petSize / 2, scope);
+        return topology.screenAt(pet.x + petSize / 2, pet.y + petSize / 2, scope);
     }
 
     function reachableFor(pet: PetAgent): var {
@@ -48,7 +61,7 @@ Singleton {
         const cur = screenOf(pet, scope);
         if (!cur)
             return [];
-        return sharedMonitors ? ScreenTopology.horizontallyReachable(cur, scope) : [cur];
+        return sharedMonitors ? topology.horizontallyReachable(cur, scope) : [cur];
     }
 
     function petById(id: int): PetAgent {
@@ -59,10 +72,11 @@ Singleton {
         return null;
     }
 
-    function treatById(id: int): PetTreat {
-        for (let i = 0; i < treats.length; i++) {
-            if (treats[i].treatId === id)
-                return treats[i];
+    function treatById(id: int): var {
+        for (let i = 0; i < treatsModel.count; i++) {
+            const t = treatsModel.get(i);
+            if (t.treatId === id)
+                return t;
         }
         return null;
     }
@@ -72,10 +86,39 @@ Singleton {
             items[i].destroy();
     }
 
-    function syncPets(): void {
-        const screens = ScreenTopology.screens;
-        if (screens.length === 0)
+    function clearEntities(): void {
+        closeMenu();
+        const existing = [];
+        for (let i = 0; i < pets.length; i++)
+            existing.push(pets[i]);
+        pets = [];
+        destroyAll(existing);
+        treatsModel.clear();
+        particlesModel.clear();
+    }
+
+    function shutdown(): void {
+        if (unloaded)
             return;
+        unloaded = true;
+        clearEntities();
+        topology.clear();
+    }
+
+    function onUnload(): void {
+        shutdown();
+        Hooks.unregister("deeadly137/desktoppet");
+    }
+
+    function syncPets(): void {
+        if (unloaded)
+            return;
+
+        const screens = topology.screens;
+        if (screens.length === 0) {
+            clearEntities();
+            return;
+        }
 
         const targetPerScope = Math.max(1, Math.min(8, countSetting));
         const toDestroy = [];
@@ -156,16 +199,16 @@ Singleton {
         if (!pet || !scr || scr.width <= 0 || scr.height <= 0)
             return;
 
-        const lo = ScreenTopology.minX(scr) + 50;
-        const hi = ScreenTopology.maxX(scr, petSize) - 50;
+        const lo = topology.minX(scr) + 50;
+        const hi = topology.maxX(scr, petSize) - 50;
         pet.clearActivity();
-        pet.x = hi > lo ? lo + Math.random() * (hi - lo) : (ScreenTopology.minX(scr) + ScreenTopology.maxX(scr, petSize)) / 2;
-        pet.y = ScreenTopology.floorY(scr, petSize);
+        pet.x = hi > lo ? lo + Math.random() * (hi - lo) : (topology.minX(scr) + topology.maxX(scr, petSize)) / 2;
+        pet.y = topology.floorY(scr, petSize);
         pet.vx = 0;
         pet.vy = 0;
         pet.onGround = true;
         pet.placed = true;
-        pet.setAnim(PetCatalog.pickIdleAnim());
+        pet.setAnim(catalog.pickIdleAnim());
         pet.nextDecisionAt = Date.now() + 1800 + Math.random() * 2800;
     }
 
@@ -191,14 +234,14 @@ Singleton {
         }
 
         const margin = Math.min(100, Math.max(16, (dest.width - petSize) * 0.15));
-        const lo = ScreenTopology.minX(dest) + margin;
-        const hi = ScreenTopology.maxX(dest, petSize) - margin;
-        const targetX = hi > lo ? lo + Math.random() * (hi - lo) : (ScreenTopology.minX(dest) + ScreenTopology.maxX(dest, petSize)) / 2;
+        const lo = topology.minX(dest) + margin;
+        const hi = topology.maxX(dest, petSize) - margin;
+        const targetX = hi > lo ? lo + Math.random() * (hi - lo) : (topology.minX(dest) + topology.maxX(dest, petSize)) / 2;
         walkTo(pet, targetX);
     }
 
     function startClimb(pet: PetAgent): void {
-        const walls = ScreenTopology.outerWalls(reachableFor(pet), petSize);
+        const walls = topology.outerWalls(reachableFor(pet), petSize);
         if (walls.length === 0)
             return;
 
@@ -254,8 +297,8 @@ Singleton {
         } else {
             // Vertically stacked or gapped monitor: hop in with sparkles.
             spawnParticle("auto_awesome", "tertiary", pet.x + petSize * 0.5, pet.y + petSize * 0.3);
-            pet.x = Math.max(ScreenTopology.minX(dest), Math.min(ScreenTopology.maxX(dest, petSize), targetX));
-            pet.y = ScreenTopology.ceilingY(dest) + 24;
+            pet.x = Math.max(topology.minX(dest), Math.min(topology.maxX(dest, petSize), targetX));
+            pet.y = topology.ceilingY(dest) + 24;
             pet.vx = 0;
             pet.vy = 0;
             pet.onGround = false;
@@ -278,25 +321,24 @@ Singleton {
     }
 
     function spawnParticle(icon: string, colorRole: string, worldX: real, worldY: real): void {
-        if (particles.length >= 36) {
-            const oldest = particles[0];
-            particles = particles.slice(1);
-            oldest.destroy();
-        }
-        const p = petParticleComp.createObject(root, {
+        if (unloaded)
+            return;
+        if (particlesModel.count >= 36)
+            particlesModel.remove(0);
+
+        particlesModel.append({
             particleId: _nextParticleId++,
             icon,
             colorRole,
-            x: worldX + (Math.random() - 0.5) * 28,
-            y: worldY + (Math.random() - 0.5) * 10,
+            worldX: worldX + (Math.random() - 0.5) * 28,
+            worldY: worldY + (Math.random() - 0.5) * 10,
             vx: (Math.random() - 0.5) * 1.1,
             vy: -1.1 - Math.random() * 0.9,
-            opacity: 1,
-            scale: 0.85 + Math.random() * 0.35,
+            itemOpacity: 1,
+            itemScale: 0.85 + Math.random() * 0.35,
             age: 0,
             lifetime: 0.95 + Math.random() * 0.45
         });
-        particles = [...particles, p];
     }
 
     function petCat(pet: PetAgent, burstCount: int): void {
@@ -317,42 +359,42 @@ Singleton {
     }
 
     function dropTreat(worldX: real, worldY: real, kind: string, homeScreen: string): void {
-        const resolved = PetCatalog.resolveTreatKind(kind);
-        const meta = PetCatalog.treatCatalog[resolved];
+        if (unloaded)
+            return;
+        const resolved = catalog.resolveTreatKind(kind);
+        const meta = catalog.treatCatalog[resolved];
 
-        if (treats.length >= 6) {
-            const oldest = treats[0];
-            treats = treats.slice(1);
-            oldest.destroy();
-        }
+        if (treatsModel.count >= 6)
+            treatsModel.remove(0);
 
-        const t = petTreatComp.createObject(root, {
-            treatId: _nextTreatId++,
-            homeScreen: sharedMonitors ? "" : (homeScreen || ""),
+        const treatId = _nextTreatId++;
+        const resolvedHome = sharedMonitors ? "" : (homeScreen || "");
+        treatsModel.append({
+            treatId,
+            homeScreen: resolvedHome,
             kind: resolved,
             anim: meta.anim,
-            x: worldX,
-            y: worldY,
+            worldX,
+            worldY,
             vy: -3.5,
             onGround: false,
             remainingSec: 3.4,
             createdAt: Date.now()
         });
-        treats = [...treats, t];
         spawnParticle("auto_awesome", "tertiary", worldX, worldY - 12);
 
-        const treatScr = ScreenTopology.screenAt(worldX, worldY, ScreenTopology.screens);
-        const treatReachable = treatScr ? ScreenTopology.horizontallyReachable(treatScr, ScreenTopology.screens) : [];
+        const treatScr = topology.screenAt(worldX, worldY, topology.screens);
+        const treatReachable = treatScr ? topology.horizontallyReachable(treatScr, topology.screens) : [];
         for (let i = 0; i < pets.length; i++) {
             const p = pets[i];
             if (!p.isAvailable)
                 continue;
-            if (!sharedMonitors && t.homeScreen !== "" && p.homeScreen !== t.homeScreen)
+            if (!sharedMonitors && resolvedHome !== "" && p.homeScreen !== resolvedHome)
                 continue;
             const pScr = screenOf(p, scopeFor(p));
             if (pScr && treatReachable.length > 0 && !treatReachable.some(s => s.name === pScr.name))
                 continue;
-            p.targetTreatId = t.treatId;
+            p.targetTreatId = treatId;
             p.chaseTargetId = -1;
         }
     }
@@ -366,24 +408,24 @@ Singleton {
 
         const dir = pet.facingRight ? 1 : -1;
         let tx = pet.x + petSize * 0.5 + dir * petSize * 0.7;
-        const lo = ScreenTopology.minX(scr) + 32;
+        const lo = topology.minX(scr) + 32;
         const hi = scr.x + scr.width - scr.rightOffset - 32;
         if (tx < lo || tx > hi)
             tx = pet.x + petSize * 0.5 - dir * petSize * 0.7;
         tx = Math.max(lo, Math.min(hi, tx));
-        const ty = Math.min(ScreenTopology.floorY(scr, petSize) + petSize * 0.5, pet.y + petSize * 0.35);
+        const ty = Math.min(topology.floorY(scr, petSize) + petSize * 0.5, pet.y + petSize * 0.35);
         dropTreat(tx, ty, kind, pet.homeScreen);
     }
 
     function feedFocused(kind: string): void {
-        const scr = ScreenTopology.focusedScreen();
+        const scr = topology.focusedScreen();
         if (!scr)
             return;
         dropTreat(scr.x + scr.width * (0.35 + Math.random() * 0.3), scr.y + scr.height * 0.35, kind, scr.name);
     }
 
     function summonToFocused(): void {
-        const scr = ScreenTopology.focusedScreen();
+        const scr = topology.focusedScreen();
         if (!scr)
             return;
         for (let i = 0; i < pets.length; i++) {
@@ -391,7 +433,7 @@ Singleton {
             if (!sharedMonitors && p.homeScreen !== scr.name)
                 continue;
             const spread = pets.length > 1 ? ((i - (pets.length - 1) / 2) * petSize * 0.8) : 0;
-            const targetX = Math.max(ScreenTopology.minX(scr) + 24, Math.min(ScreenTopology.maxX(scr, petSize) - 24, scr.x + scr.width / 2 - petSize / 2 + spread));
+            const targetX = Math.max(topology.minX(scr) + 24, Math.min(topology.maxX(scr, petSize) - 24, scr.x + scr.width / 2 - petSize / 2 + spread));
             movePetToScreen(p, scr, targetX);
         }
     }
@@ -426,11 +468,11 @@ Singleton {
     function moveDrag(pet: PetAgent, worldX: real, worldY: real, dragVx: real, dragVy: real): void {
         if (!pet || !pet.dragging)
             return;
-        const clamped = PetPhysics.clampDragPosition(worldX, worldY, scopeFor(pet), petSize);
+        const clamped = physics.clampDragPosition(worldX, worldY, scopeFor(pet), petSize);
         pet.x = clamped.x;
         pet.y = clamped.y;
 
-        const pose = PetCatalog.dragPoseFor(dragVx, dragVy);
+        const pose = catalog.dragPoseFor(dragVx, dragVy);
         if (Math.abs(dragVx) > 2)
             pet.facingRight = dragVx > 0;
         if (pose !== pet.dragPose) {
@@ -446,8 +488,8 @@ Singleton {
 
         if (wasClick && interactionsEnabled) {
             const scr = screenOf(pet, scopeFor(pet));
-            if (scr && Math.abs(pet.y - ScreenTopology.floorY(scr, petSize)) < 6) {
-                pet.y = ScreenTopology.floorY(scr, petSize);
+            if (scr && Math.abs(pet.y - topology.floorY(scr, petSize)) < 6) {
+                pet.y = topology.floorY(scr, petSize);
                 pet.onGround = true;
                 pet.vx = 0;
                 pet.vy = 0;
@@ -485,19 +527,19 @@ Singleton {
         return list;
     }
 
-    function findBestTreat(pet: PetAgent): PetTreat {
+    function findBestTreat(pet: PetAgent): var {
         const reachable = reachableFor(pet);
         const scope = scopeFor(pet);
         let best = null;
         let bestDist = Infinity;
-        for (let i = 0; i < treats.length; i++) {
-            const t = treats[i];
+        for (let i = 0; i < treatsModel.count; i++) {
+            const t = treatsModel.get(i);
             if (!sharedMonitors && t.homeScreen !== "" && t.homeScreen !== pet.homeScreen)
                 continue;
-            const tScr = ScreenTopology.screenAt(t.x, t.y, scope);
+            const tScr = topology.screenAt(t.worldX, t.worldY, scope);
             if (tScr && !reachable.some(s => s.name === tScr.name))
                 continue;
-            const d = Math.abs((pet.x + petSize / 2) - t.x);
+            const d = Math.abs((pet.x + petSize / 2) - t.worldX);
             if (d < bestDist) {
                 bestDist = d;
                 best = t;
@@ -528,11 +570,11 @@ Singleton {
 
         const roll = Math.random();
         if (roll < 0.18)
-            pet.setAnim(PetCatalog.pickIdleAnim());
+            pet.setAnim(catalog.pickIdleAnim());
         else if (roll < 0.44)
             walkRandom(pet);
         else if (roll < 0.54)
-            pet.setAnim(PetCatalog.pickSnackAnim());
+            pet.setAnim(catalog.pickSnackAnim());
         else if (roll < 0.64)
             pet.setAnim("pizza");
         else if (roll < 0.80)
@@ -544,61 +586,52 @@ Singleton {
     }
 
     function tickTreats(dt: real, timeScale: real, now: double): void {
-        if (treats.length === 0 || ScreenTopology.screens.length === 0)
+        if (treatsModel.count === 0 || topology.screens.length === 0)
             return;
 
-        const survivors = [];
-        const expired = [];
-        for (let i = 0; i < treats.length; i++) {
-            const t = treats[i];
+        for (let i = treatsModel.count - 1; i >= 0; i--) {
+            const t = treatsModel.get(i);
+            const treatId = t.treatId;
             let eaters = 0;
             for (let j = 0; j < pets.length; j++) {
-                if (pets[j].eatingTreatId === t.treatId)
+                if (pets[j].eatingTreatId === treatId)
                     eaters++;
             }
 
-            const scope = ScreenTopology.scopeFor(sharedMonitors, t.homeScreen);
-            if (PetPhysics.stepTreat(t, dt, timeScale, scope, eaters, now)) {
-                survivors.push(t);
+            const scope = topology.scopeFor(sharedMonitors, t.homeScreen);
+            const next = physics.stepTreat(t, dt, timeScale, scope, eaters, now);
+            if (next) {
+                treatsModel.set(i, next);
             } else {
                 for (let j = 0; j < pets.length; j++) {
                     const p = pets[j];
-                    if (p.eatingTreatId === t.treatId) {
+                    if (p.eatingTreatId === treatId) {
                         p.eatingTreatId = -1;
                         p.targetTreatId = -1;
                         p.patCounter++;
                         p.setAnim("happy");
                         p.nextDecisionAt = now + 2600 + Math.random() * 2200;
                         spawnParticle("favorite", "primary", p.x + petSize * 0.5, p.y + petSize * 0.2);
-                    } else if (p.targetTreatId === t.treatId) {
+                    } else if (p.targetTreatId === treatId) {
                         p.targetTreatId = -1;
                     }
                 }
-                expired.push(t);
+                treatsModel.remove(i);
             }
-        }
-        if (expired.length > 0) {
-            treats = survivors;
-            destroyAll(expired);
         }
     }
 
     function tickParticles(dt: real, timeScale: real): void {
-        if (particles.length === 0)
+        if (particlesModel.count === 0)
             return;
 
-        const survivors = [];
-        const expired = [];
-        for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            if (PetPhysics.stepParticle(p, dt, timeScale))
-                survivors.push(p);
+        for (let i = particlesModel.count - 1; i >= 0; i--) {
+            const p = particlesModel.get(i);
+            const next = physics.stepParticle(p, dt, timeScale);
+            if (next)
+                particlesModel.set(i, next);
             else
-                expired.push(p);
-        }
-        if (expired.length > 0) {
-            particles = survivors;
-            destroyAll(expired);
+                particlesModel.remove(i);
         }
     }
 
@@ -674,7 +707,7 @@ Singleton {
 
         if (!pet.dragging) {
             pet.animElapsedMs += dt * 1000;
-            const step = PetCatalog.animInterval(pet.currentAnim);
+            const step = catalog.animInterval(pet.currentAnim);
             if (pet.animElapsedMs >= step) {
                 pet.animElapsedMs = pet.animElapsedMs % step;
                 pet.frameIndex++;
@@ -692,7 +725,7 @@ Singleton {
         if (pet.landUntil > 0 && now >= pet.landUntil) {
             pet.landUntil = 0;
             if (pet.isAvailable)
-                pet.setAnim(PetCatalog.pickIdleAnim());
+                pet.setAnim(catalog.pickIdleAnim());
         }
 
         if (now >= pet.nextDecisionAt)
@@ -711,7 +744,7 @@ Singleton {
                 pet.eatingTreatId = -1;
             } else {
                 pet.vx = 0;
-                pet.facingRight = t.x >= pet.x + petSize / 2;
+                pet.facingRight = t.worldX >= pet.x + petSize / 2;
                 pet.setAnim(t.anim);
                 if (now >= pet.treatParticleAt) {
                     pet.treatParticleAt = now + 900;
@@ -727,13 +760,13 @@ Singleton {
             if (!t) {
                 pet.targetTreatId = -1;
             } else {
-                const offset = (pet.x + petSize / 2 <= t.x ? -1 : 1) * petSize * 0.36;
-                const goalX = t.x + offset - petSize / 2;
+                const offset = (pet.x + petSize / 2 <= t.worldX ? -1 : 1) * petSize * 0.36;
+                const goalX = t.worldX + offset - petSize / 2;
                 if (Math.abs(goalX - pet.x) < 12 && t.onGround) {
                     pet.vx = 0;
                     pet.walkTargetActive = false;
                     pet.eatingTreatId = t.treatId;
-                    pet.facingRight = t.x >= pet.x + petSize / 2;
+                    pet.facingRight = t.worldX >= pet.x + petSize / 2;
                     pet.treatParticleAt = now + 400;
                     pet.setAnim(t.anim);
                     return;
@@ -756,22 +789,33 @@ Singleton {
         }
 
         if (pet.climbing && !pet.walkTargetActive) {
-            PetPhysics.stepWallClimb(pet, timeScale, scr, scope, artScale, petSize);
+            physics.stepWallClimb(pet, timeScale, scr, scope, artScale, petSize);
             return;
         }
 
         if (pet.ceilingWalk) {
-            PetPhysics.stepCeilingWalk(pet, timeScale, scr, scope, artScale, petSize);
+            physics.stepCeilingWalk(pet, timeScale, scr, scope, artScale, petSize);
             return;
         }
 
-        const justLanded = PetPhysics.stepMotion(pet, timeScale, scr, scope, petSize, now);
+        const justLanded = physics.stepMotion(pet, timeScale, scr, scope, petSize, now);
         if (justLanded && !pet.walkTargetActive && Math.random() < 0.15 * timeScale)
             walkRandom(pet);
     }
 
     onCountSettingChanged: syncPets()
     onSharedMonitorsChanged: syncPets()
+
+    Component.onCompleted: Hooks.setValue("desktoppet.world", root.owner, root)
+    Component.onDestruction: shutdown()
+
+    ListModel {
+        id: treatsModel
+    }
+
+    ListModel {
+        id: particlesModel
+    }
 
     Connections {
         function onRevisionChanged(): void {
@@ -783,11 +827,11 @@ Singleton {
                 root.closeMenu();
         }
 
-        target: ScreenTopology
+        target: root.topology
     }
 
     FrameAnimation {
-        running: root.pets.length > 0 || root.treats.length > 0 || root.particles.length > 0
+        running: !root.unloaded && root.topology.screens.length > 0 && (root.pets.length > 0 || treatsModel.count > 0 || particlesModel.count > 0)
         onTriggered: {
             const dt = Math.min(frameTime, 0.05);
             const timeScale = dt / 0.030;
@@ -800,21 +844,32 @@ Singleton {
         }
     }
 
+    // `qs -c caelestia ipc call desktoppet feed donut` and friends; owned by this single entry point.
+    IpcHandler {
+        function pet(): void {
+            for (let i = 0; i < root.pets.length; i++)
+                root.petCat(root.pets[i], 3);
+        }
+
+        function feed(kind: string): void {
+            root.feedFocused(kind);
+        }
+
+        function summon(): void {
+            root.summonToFocused();
+        }
+
+        function hop(): void {
+            for (let i = 0; i < root.pets.length; i++)
+                root.hopPet(root.pets[i], NaN);
+        }
+
+        target: "desktoppet"
+    }
+
     Component {
         id: petAgentComp
 
         PetAgent {}
-    }
-
-    Component {
-        id: petTreatComp
-
-        PetTreat {}
-    }
-
-    Component {
-        id: petParticleComp
-
-        PetParticle {}
     }
 }

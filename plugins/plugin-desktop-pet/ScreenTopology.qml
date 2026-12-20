@@ -1,14 +1,12 @@
-pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import qs.services
 
 // Multi-monitor spatial geometry registry and topology queries (adjacency, reachability, outer
 // walls, and bar-aware bounds). Rebuilds its sorted cache only when monitors register/change so
 // per-frame physics queries perform zero array allocations.
-Singleton {
+QtObject {
     id: root
 
     property var screenMap: ({})
@@ -59,6 +57,12 @@ Singleton {
         rebuildCache();
         revision++;
         screenRemoved(name);
+    }
+
+    function clear(): void {
+        screenMap = ({});
+        screens = [];
+        revision++;
     }
 
     function scopeFor(sharedMonitors: bool, homeScreen: string): var {

@@ -1,11 +1,9 @@
-pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 
 // Static constants, standard 46-frame Shimeji animation tables, treat metadata, and pure frame math.
-Singleton {
+QtObject {
     id: root
 
     readonly property real baseSize: 128
