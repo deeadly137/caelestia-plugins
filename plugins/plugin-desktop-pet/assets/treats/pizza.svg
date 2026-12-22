@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Golden crust -->
+  <path d="M10 16 Q32 8 54 16 Q56 20 52 24 Q32 17 12 24 Q8 20 10 16 Z" fill="#d9a165" stroke="#4f3524" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Cheesy yellow triangle -->
+  <path d="M13 22 Q32 17 51 22 L32 56 Z" fill="#fae278" stroke="#4f3524" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Pepperoni slices -->
+  <circle cx="26" cy="29" r="4.4" fill="#ea6a5b" stroke="#4f3524" stroke-width="2.6"/>
+  <circle cx="38" cy="30" r="4.4" fill="#ea6a5b" stroke="#4f3524" stroke-width="2.6"/>
+  <circle cx="32" cy="42" r="4.4" fill="#ea6a5b" stroke="#4f3524" stroke-width="2.6"/>
+</svg>
