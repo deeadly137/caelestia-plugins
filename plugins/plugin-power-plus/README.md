@@ -19,9 +19,9 @@ Three modes in the utilities drawer's keep-awake card and a quick toggle:
 - **No lock or sleep**: the shell's own idle inhibitor.
 
 ```sh
-caelestia shell keepawake getMode      # 0, 1 or 2
-caelestia shell keepawake setMode 1
-caelestia shell keepawake cycle
+caelestia shell ipc keepawake getMode      # 0, 1 or 2
+caelestia shell ipc keepawake setMode 1
+caelestia shell ipc keepawake cycle
 ```
 
 ## Power hub

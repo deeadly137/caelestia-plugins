@@ -26,13 +26,15 @@ Don't edit the files the package installs. If you want to change the shell, use 
 
 ### Manual install
 
-Dependencies are the same as upstream without `swappy` (the shell no longer uses it), plus `git` (Nexus
-uses it to download plugins):
+Dependencies (`git` is there because Nexus uses it to download plugins):
 
 caelestia-lib, caelestia-cli, quickshell-git, glibc, gcc-libs, ddcutil, brightnessctl, libcava, networkmanager,
 lm_sensors, aubio, libpipewire, libqalculate, power-profiles-daemon, ttf-material-symbols-variable,
 ttf-rubik-vf, ttf-cascadia-code-nerd, qt6-base, qt6-declarative, qt6-imageformats, qt6-multimedia,
-qt6-m3shapes-git, fish, bash, git
+qt6-m3shapes-git, bash, git
+
+Optional: fish (opening launcher calculations in a terminal, and updating from the Welcome plugin) and
+libnotify (profile picture change messages and Better Sidebar reminders).
 
 To build you also need cmake, ninja and qt6-shadertools.
 
@@ -56,11 +58,11 @@ To update a manual install, `git pull` in the checkout and run the three cmake c
 
 ## Running
 
-Start it with `caelestia shell -d` (or `qs -c caelestia -n -d`). With the Caelestia dotfiles it
+Start it with `caelestia shell start -d` (or `qs -c caelestia -n -d`). With the Caelestia dotfiles it
 already starts on login.
 
 Keybinds go through Hyprland global shortcuts, and every IPC command works through
-`caelestia shell ...`. `caelestia shell -s` lists them.
+`caelestia shell ipc ...`. `caelestia shell ipc` on its own lists them.
 
 ## Plugins
 
