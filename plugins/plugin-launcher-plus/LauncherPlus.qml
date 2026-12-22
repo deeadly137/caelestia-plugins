@@ -4,6 +4,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Hyprland
+import Caelestia.Config
 import Caelestia.Plugins
 import qs.services
 import deeadly137.launcherplus
@@ -28,6 +30,36 @@ QtObject {
         }
 
         target: root.settings
+    }
+
+    // Hyprland global shortcuts, for binds like `hl.dsp.global("caelestia-plugins:clipboard")`. They
+    // skip the CLI, and the app id is not the shell's own so upstream can't take the same name.
+    // qmllint disable unresolved-type
+    readonly property GlobalShortcut clipboardShortcut: GlobalShortcut {
+        // qmllint enable unresolved-type
+        appid: "caelestia-plugins"
+        name: "clipboard"
+        description: "Open the clipboard history in the launcher"
+        onPressed: root.openMode("clipboard")
+    }
+
+    // qmllint disable unresolved-type
+    readonly property GlobalShortcut emojiShortcut: GlobalShortcut {
+        // qmllint enable unresolved-type
+        appid: "caelestia-plugins"
+        name: "emoji"
+        description: "Open the emoji picker in the launcher"
+        onPressed: root.openMode("emoji")
+    }
+
+    // `mode` is one of the actions the clipboard and emoji stores publish
+    function openMode(mode: string): void {
+        const action = Hooks.value(`launcher.action.${mode}`, "");
+        const state = ShellState.forActive();
+        if (!action || !state || Hypr.hasFullscreenWindow(Hypr.focusedMonitor))
+            return;
+        ShellState.launcherInitialSearch = `${GlobalConfig.launcher.actionPrefix}${action} `;
+        state.launcher = true;
     }
 
     function onUnload(): void {

@@ -16,14 +16,19 @@ The favourites lists keep the launcher open so you can star several entries in a
 
 ## Opening from a shortcut
 
-The shell's `launcher` IPC target opens the launcher straight into these lists:
-`qs -c caelestia ipc call launcher openClipboard` (or `openEmoji`). The MiDnight CLI's
-`caelestia clipboard` and `caelestia emoji -p` make exactly that call; the stock `caelestia-cli`
-opens its own fuzzel picker instead.
+The plugin registers two Hyprland global shortcuts, `caelestia-plugins:clipboard` and
+`caelestia-plugins:emoji`. With the Caelestia dots, bind them in `~/.config/caelestia/hypr-user.lua`:
+
+```lua
+hl.bind("SUPER + H", hl.dsp.global("caelestia-plugins:clipboard"))
+```
+
+Scripts can use the shell's IPC instead: `qs -c caelestia ipc call launcher openClipboard` (or
+`openEmoji`). The stock `caelestia clipboard` command opens its own fuzzel picker, not this list.
 
 ## Requirements
 
-- A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r220** or newer.
+- A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r353** or newer.
 - [`cliphist`](https://github.com/sentriz/cliphist) with a running `wl-paste --watch cliphist store`
   (the shell does not start the watcher), and `wl-clipboard` for `wl-copy`.
 - The `caelestia` CLI for emoji data; without it the packaged `emojis.txt` is used.
