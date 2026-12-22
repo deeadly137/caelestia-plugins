@@ -105,8 +105,8 @@ Scope {
         topology.clear();
     }
 
+    // `root` is already gone when the loader calls this; `Component.onDestruction` did the cleanup
     function onUnload(): void {
-        shutdown();
         Hooks.unregister("deeadly137/desktoppet");
     }
 
@@ -345,6 +345,9 @@ Scope {
         if (!pet)
             return;
         pet.patCounter++;
+        // Still on the way to the wall: without a target it would be moved there and never climb
+        if (pet.climbing && pet.walkTargetActive)
+            pet.climbing = false;
         pet.walkTargetActive = false;
         pet.walkTarget = -1;
         pet.chaseTargetId = -1;
