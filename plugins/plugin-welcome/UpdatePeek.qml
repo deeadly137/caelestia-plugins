@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -31,8 +32,8 @@ StyledWindow {
 
     // Sketch style: light fill, black cartoon outline. The "fixed" tone stays light in light and
     // dark schemes alike.
-    readonly property color fill: Colours.palette.m3primaryFixedDim
-    readonly property color ink: Colours.palette.m3shadow
+    readonly property color fill: Colours.palette.primaryFixedDim
+    readonly property color ink: "black"
 
     // The peeking figure. The lean pivots on the head, which stays inside the corner while the
     // body swings down past the screen edge.
@@ -365,9 +366,9 @@ StyledWindow {
         implicitWidth: 410
         implicitHeight: window.whatsNew ? newsHeight : normalHeight
         radius: Tokens.rounding.extraLarge
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         border.width: 1
-        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.6)
+        border.color: Qt.alpha(Colours.palette.outlineVariant, 0.6)
         opacity: window.popupOpen ? 1 : 0
         scale: window.popupOpen ? 1 : 0.94
         transformOrigin: window.rightEdge ? Item.TopRight : Item.TopLeft
@@ -432,7 +433,7 @@ StyledWindow {
                 Layout.fillWidth: true
                 visible: (window.info.message ?? "").length > 0
                 text: window.info.message ?? ""
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
                 wrapMode: Text.WordWrap
             }
 
@@ -442,7 +443,7 @@ StyledWindow {
                 visible: (window.info.pluginCount ?? 0) > 0
                 implicitHeight: pluginRow.implicitHeight + Tokens.padding.small * 2
                 radius: Tokens.rounding.large
-                color: Colours.tPalette.m3surfaceContainerHigh
+                color: Colours.tPalette.surfaceContainerHigh
 
                 RowLayout {
                     id: pluginRow
@@ -454,13 +455,13 @@ StyledWindow {
 
                     MaterialIcon {
                         text: "extension"
-                        color: Colours.palette.m3primary
+                        color: Colours.palette.primary
                     }
 
                     StyledText {
                         Layout.fillWidth: true
                         text: (window.info.pluginCount ?? 0) === 1 ? qsTr("1 plugin update is ready") : qsTr("%1 plugin updates are ready").arg(window.info.pluginCount ?? 0)
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         wrapMode: Text.WordWrap
                     }
 
@@ -543,7 +544,7 @@ StyledWindow {
             width: popup.width - popup.pad * 2
             height: window.whatsNew ? popup.bubbleHeight : popup.bannerHeight
             radius: Tokens.rounding.large
-            color: Colours.tPalette.m3primaryContainer
+            color: Colours.tPalette.primaryContainer
 
             Behavior on height {
                 Anim {
@@ -571,7 +572,7 @@ StyledWindow {
                     Layout.fillWidth: true
                     text: window.info.title ?? qsTr("Update available")
                     font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
-                    color: Colours.palette.m3onPrimaryContainer
+                    color: Colours.palette.onPrimaryContainer
                     wrapMode: Text.WordWrap
                 }
 
@@ -579,7 +580,7 @@ StyledWindow {
                     Layout.fillWidth: true
                     visible: (window.info.versionLine ?? "").length > 0
                     text: window.info.versionLine ?? ""
-                    color: Qt.alpha(Colours.palette.m3onPrimaryContainer, 0.8)
+                    color: Qt.alpha(Colours.palette.onPrimaryContainer, 0.8)
                     font: Tokens.font.body.small
                     wrapMode: Text.WordWrap
                 }
@@ -607,7 +608,7 @@ StyledWindow {
                     Layout.fillWidth: true
                     text: qsTr("Here's what's new:")
                     font: Tokens.font.title.builders.small.weight(Font.DemiBold).build()
-                    color: Colours.palette.m3onPrimaryContainer
+                    color: Colours.palette.onPrimaryContainer
                 }
 
                 Repeater {
@@ -627,13 +628,13 @@ StyledWindow {
                             implicitWidth: 6
                             implicitHeight: 6
                             radius: 3
-                            color: Colours.palette.m3primary
+                            color: Colours.palette.primary
                         }
 
                         StyledText {
                             Layout.fillWidth: true
                             text: change.modelData
-                            color: Colours.palette.m3onPrimaryContainer
+                            color: Colours.palette.onPrimaryContainer
                             wrapMode: Text.WordWrap
                         }
                     }

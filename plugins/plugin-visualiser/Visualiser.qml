@@ -6,6 +6,7 @@ import Quickshell
 import Caelestia.Components
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
 import qs.services
@@ -52,7 +53,7 @@ Item {
     // The wallpaper behind the visualiser, blurred where it draws (the shell's visualiser does the
     // same). A widget cannot sample the shell's wallpaper item, so it draws the wallpaper image
     // itself; videos and live wallpapers are left alone.
-    readonly property bool blurActive: root.settings.blur === true && !Wallpapers.externalActive && Images.isValidImageByName(Wallpapers.current ?? "")
+    readonly property bool blurActive: root.settings.blur === true && !WallpaperHooks.externalActive && Images.isValidImageByName(Wallpapers.current ?? "")
 
     function styleOptions(): vector4d {
         const s = root.settings;
@@ -312,9 +313,9 @@ Item {
         readonly property vector4d params1: Qt.vector4d(["bottom", "top", "left", "right", "center"].indexOf(root.settings.position) < 0 ? 0 : ["bottom", "top", "left", "right", "center"].indexOf(root.settings.position), root.settings.layout === "full" ? 1 : 0, root.settings.mirrored ? 1 : 0, root.settings.layout === "symmetric" ? 0 : Math.max(0, Math.min(0.9, root.settings.centerGap)))
         readonly property vector4d params2: Qt.vector4d(Math.max(0, ["tritone", "vertical", "horizontal", "amplitude"].indexOf(root.settings.gradientMode)), Math.max(0, Math.min(1, root.settings.glow)), Math.max(0, Math.min(1, root.beatEnergy)), root.settings.idleMode === "ambient" ? root.idleFactor : 0)
         readonly property vector4d styleOpts: root.styleOptions()
-        readonly property vector4d primaryColor: root.colour(Colours.palette.m3primary)
-        readonly property vector4d secondaryColor: root.colour(Colours.palette.m3inversePrimary)
-        readonly property vector4d accentColor: root.colour(Colours.palette.m3tertiary)
+        readonly property vector4d primaryColor: root.colour(Colours.palette.primary)
+        readonly property vector4d secondaryColor: root.colour(Colours.palette.inversePrimary)
+        readonly property vector4d accentColor: root.colour(Colours.palette.tertiary)
         property vector4d bv0
         property vector4d bv1
         property vector4d bv2
@@ -416,8 +417,8 @@ Item {
 
                         anchors.fill: parent
                         values: Audio.cava.values
-                        primaryColor: Qt.alpha(Colours.palette.m3primary, root.settings.opacity)
-                        secondaryColor: Qt.alpha(Colours.palette.m3inversePrimary, root.settings.opacity)
+                        primaryColor: Qt.alpha(Colours.palette.primary, root.settings.opacity)
+                        secondaryColor: Qt.alpha(Colours.palette.inversePrimary, root.settings.opacity)
                         rounding: Tokens.rounding.medium * root.settings.rounding
                         spacing: Tokens.spacing.extraSmall * root.settings.spacing
                         centerGap: root.settings.layout === "split" ? Math.max(0, Math.min(0.9, root.settings.centerGap)) : 0

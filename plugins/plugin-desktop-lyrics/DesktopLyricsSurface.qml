@@ -7,6 +7,7 @@ import Quickshell
 import Caelestia
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import Caelestia.Services
 import Caelestia.State
 import qs.components
@@ -41,16 +42,16 @@ Item {
     property real lyricsScale: Math.max(0.5, Math.min(3, root.appearance?.scale ?? 1))
     property real lyricsWidth: Math.max(150, Math.min(800, root.appearance?.width ?? 350))
     readonly property bool bgEnabled: root.enabled && (root.background?.enabled ?? false)
-    readonly property bool bgBlur: root.bgEnabled && (root.background?.blur ?? true) && !root.overlay && !Wallpapers.externalActive && !RuntimeState.gameMode
+    readonly property bool bgBlur: root.bgEnabled && (root.background?.blur ?? true) && !root.overlay && !WallpaperHooks.externalActive && !RuntimeState.gameMode
     readonly property real bgOpacity: root.background?.opacity ?? 0.3
     readonly property bool shadowEnabled: root.shadow?.enabled ?? true
     readonly property real shadowOpacity: root.shadow?.opacity ?? 0.6
     readonly property real shadowBlur: root.shadow?.blur ?? 0.4
 
     readonly property bool invertColors: root.appearance?.invertColors ?? false
-    readonly property bool useLightSet: Colours.light ? !root.invertColors : root.invertColors
-    readonly property color safePrimary: root.useLightSet ? Colours.palette.m3primaryContainer : Colours.palette.m3primary
-    readonly property color safeSecondary: root.useLightSet ? Colours.palette.m3secondaryContainer : Colours.palette.m3secondary
+    readonly property bool useLightSet: (Colours.mode === ColoursImpl.Light) ? !root.invertColors : root.invertColors
+    readonly property color safePrimary: root.useLightSet ? Colours.palette.primaryContainer : Colours.palette.primary
+    readonly property color safeSecondary: root.useLightSet ? Colours.palette.secondaryContainer : Colours.palette.secondary
     readonly property string sansFont: GlobalConfig.appearance.font.body.family || "Sans Serif"
 
     // midnight-shell keeps a config-only alignment; its default (1) is centered.
@@ -309,7 +310,7 @@ Item {
             layer.enabled: root.shadowEnabled
             layer.effect: MultiEffect {
                 shadowEnabled: true
-                shadowColor: Colours.palette.m3shadow
+                shadowColor: "black"
                 shadowOpacity: root.shadowOpacity
                 shadowBlur: root.shadowBlur
             }
@@ -366,7 +367,7 @@ Item {
                 anchors.fill: parent
                 radius: Tokens.rounding.large * root.lyricsScale
                 opacity: root.bgOpacity
-                color: Colours.palette.m3surface
+                color: Colours.palette.surface
 
                 layer.enabled: root.bgBlur
             }
@@ -386,7 +387,7 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         implicitWidth: shape.implicitSize + Tokens.padding.medium * 2 * root.lyricsScale
                         implicitHeight: shape.implicitSize + Tokens.padding.medium * 2 * root.lyricsScale
-                        color: Colours.palette.m3primaryContainer
+                        color: Colours.palette.primaryContainer
                         radius: Tokens.rounding.full
 
                         LoadingIndicator {
@@ -395,7 +396,7 @@ Item {
                             anchors.centerIn: parent
                             implicitSize: Math.round(Tokens.sizes.dashboard.mediaSectionWidth / 5 * root.lyricsScale)
                             containsIcon: true
-                            color: Colours.palette.m3primary
+                            color: Colours.palette.primary
                         }
                     }
 
@@ -505,7 +506,7 @@ Item {
                         blur: 0.4
 
                         shadowEnabled: true
-                        shadowColor: Colours.palette.m3primary
+                        shadowColor: Colours.palette.primary
                         shadowOpacity: 0.5
                         shadowBlur: 0.6
                         shadowHorizontalOffset: 0
@@ -522,7 +523,7 @@ Item {
                         font.family: root.sansFont
                         font.pointSize: Tokens.font.title.medium.pointSize * 1.3 * root.lyricsScale
                         font.weight: Font.Bold
-                        color: Colours.palette.m3primary
+                        color: Colours.palette.primary
                         wrapMode: Text.WordWrap
                         horizontalAlignment: root.textAlignment
 

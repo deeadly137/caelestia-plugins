@@ -2,7 +2,7 @@
     "name": "shellassets",
     "displayName": "Shell Assets",
     "author": "deeadly137",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "api": 1,
     "icon": "image",
     "description": "Change the shell's pictures from the plugin's settings page: your profile picture, the logo, the session and media GIFs, and the images shown when there are no notifications.",

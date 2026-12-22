@@ -8,6 +8,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pipewire
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.effects
@@ -130,7 +131,7 @@ ColumnLayout {
         visible: root.shownStreams.length > 0
         implicitHeight: appLayout.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.medium
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         clip: true
 
         ColumnLayout {
@@ -160,7 +161,7 @@ ColumnLayout {
                         Layout.preferredWidth: 24
                         Layout.preferredHeight: 24
                         source: root.streamIcon(streamRow.modelData)
-                        colour: Colours.palette.m3secondary
+                        colour: Colours.palette.secondary
                         layer.enabled: Config.bar.tray.recolour
                         opacity: streamRow.muted ? 0.38 : 1
 
@@ -202,8 +203,8 @@ ColumnLayout {
 
     IconTextButton {
         Layout.fillWidth: true
-        inactiveColour: Colours.palette.m3primaryContainer
-        inactiveOnColour: Colours.palette.m3onPrimaryContainer
+        inactiveColour: Colours.palette.primaryContainer
+        inactiveOnColour: Colours.palette.onPrimaryContainer
         verticalPadding: Tokens.padding.small
         text: qsTr("Open settings")
         icon: "settings"
@@ -225,7 +226,7 @@ ColumnLayout {
         implicitWidth: listLayout.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: listLayout.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.medium
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         clip: true
 
         ColumnLayout {

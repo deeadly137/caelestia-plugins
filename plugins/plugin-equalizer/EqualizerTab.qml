@@ -8,6 +8,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -19,7 +20,7 @@ Item {
     implicitHeight: 520
 
     readonly property var equalizer: Hooks.value("equalizer.state", null)
-    property color surfaceColor: Colours.tPalette.m3surfaceContainer
+    property color surfaceColor: Colours.tPalette.surfaceContainer
     property bool controlsActive: visible
     property int dragging: 0
     property bool initialized: false
@@ -83,13 +84,13 @@ Item {
                         StyledText {
                             text: qsTr("Output equalizer")
                             font: Tokens.font.body.builders.large.weight(Font.DemiBold).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                         }
                         Item { Layout.fillWidth: true }
                         StyledText {
                             visible: root.equalizer.ready
                             text: root.equalizer.bypass ? qsTr("Off") : qsTr("On")
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                         }
                         StyledSwitch {
                             disabled: !root.equalizer.ready
@@ -105,7 +106,7 @@ Item {
                     StyledText {
                         visible: !root.equalizer.ready || root.equalizer.globalBypass
                         text: !root.equalizer.ready ? root.equalizer.status : qsTr("Turn off global bypass in EasyEffects to hear the equalizer.")
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -129,7 +130,7 @@ Item {
                         Layout.fillWidth: true
                         visible: hint.length > 0
                         text: hint
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         wrapMode: Text.WordWrap
                     }
 
@@ -165,8 +166,8 @@ Item {
                         Canvas {
                             id: curve
                             anchors.fill: parent
-                            property color lineColor: Colours.palette.m3primary
-                            property color gridColor: Qt.alpha(Colours.palette.m3onSurfaceVariant, 0.16)
+                            property color lineColor: Colours.palette.primary
+                            property color gridColor: Qt.alpha(Colours.palette.onSurfaceVariant, 0.16)
                             onLineColorChanged: requestPaint()
                             onGridColorChanged: requestPaint()
                             onWidthChanged: requestPaint()
@@ -252,7 +253,7 @@ Item {
                                     StyledText {
                                         Layout.alignment: Qt.AlignHCenter
                                         text: (bandColumn.visualGain >= 0.05 ? "+" : "") + (Math.abs(bandColumn.visualGain) < 0.05 ? "0.0" : bandColumn.visualGain.toFixed(1))
-                                        color: bandSlider.pressed || bandSlider.hovered ? Colours.palette.m3primary : Colours.palette.m3onSurface
+                                        color: bandSlider.pressed || bandSlider.hovered ? Colours.palette.primary : Colours.palette.onSurface
                                         font.bold: bandSlider.pressed
                                     }
                                     Controls.Slider {
@@ -295,19 +296,19 @@ Item {
                                             width: 6
                                             height: Math.max(0, bandSlider.availableHeight - bandSlider.handle.height)
                                             radius: 3
-                                            color: Colours.palette.m3surfaceContainerHighest
+                                            color: Colours.palette.surfaceContainerHighest
                                             Rectangle {
                                                 width: parent.width
                                                 y: Math.min(parent.height / 2, (1 - (bandColumn.visualGain + 12) / 24) * parent.height)
                                                 height: Math.abs(bandColumn.visualGain) / 24 * parent.height
                                                 radius: 3
-                                                color: Colours.palette.m3primary
+                                                color: Colours.palette.primary
                                                 opacity: root.equalizer.audible ? 0.8 : 0.35
                                             }
                                             Rectangle {
                                                 anchors.centerIn: parent
                                                 width: 14; height: 2; radius: 1
-                                                color: Colours.palette.m3outline
+                                                color: Colours.palette.outline
                                             }
                                             Item {
                                                 y: (1 - (bandColumn.visualGain + 12) / 24) * parent.height
@@ -347,13 +348,13 @@ Item {
                                             y: bandSlider.topPadding + (1 - (bandColumn.visualGain + 12) / 24) * (bandSlider.availableHeight - height)
                                             width: 28; height: 16; radius: 8
                                             scale: interactionScale * movementScale + bandColumn.strike * 0.4
-                                            color: Qt.lighter(Colours.palette.m3primary, bandSlider.pressed ? 1.30 : bandSlider.hovered ? 1.15 : 1)
+                                            color: Qt.lighter(Colours.palette.primary, bandSlider.pressed ? 1.30 : bandSlider.hovered ? 1.15 : 1)
                                             border.width: bandSlider.activeFocus ? 2 : 0
-                                            border.color: Colours.palette.m3onSurface
+                                            border.color: Colours.palette.onSurface
                                             Rectangle {
                                                 anchors.centerIn: parent
                                                 width: 10; height: 2; radius: 1
-                                                color: Colours.palette.m3onPrimary
+                                                color: Colours.palette.onPrimary
                                             }
                                             Rectangle {
                                                 anchors.fill: parent
@@ -398,7 +399,7 @@ Item {
                                     StyledText {
                                         Layout.alignment: Qt.AlignHCenter
                                         text: bandColumn.frequency >= 1000 ? (bandColumn.frequency / 1000).toFixed(bandColumn.frequency % 1000 ? 1 : 0) + "k" : String(Math.round(bandColumn.frequency))
-                                        color: Colours.palette.m3onSurfaceVariant
+                                        color: Colours.palette.onSurfaceVariant
                                     }
                                 }
                             }
@@ -422,8 +423,8 @@ Item {
                                 shadowVerticalOffset: 0
                             }
 
-                            readonly property color accent: Colours.palette.m3primary
-                            readonly property color core: Colours.palette.m3onSurface
+                            readonly property color accent: Colours.palette.primary
+                            readonly property color core: Colours.palette.onSurface
                             readonly property real sweepDuration: 650
                             readonly property real holdUntil: sweepDuration + 150
                             readonly property real duration: holdUntil + 800
@@ -562,18 +563,18 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        StyledText { text: qsTr("BASS"); color: Colours.palette.m3onSurfaceVariant; font.pointSize: 9 }
+                        StyledText { text: qsTr("BASS"); color: Colours.palette.onSurfaceVariant; font.pointSize: 9 }
                         Item { Layout.fillWidth: true }
-                        StyledText { text: qsTr("MID"); color: Colours.palette.m3onSurfaceVariant; font.pointSize: 9 }
+                        StyledText { text: qsTr("MID"); color: Colours.palette.onSurfaceVariant; font.pointSize: 9 }
                         Item { Layout.fillWidth: true }
-                        StyledText { text: qsTr("TREBLE  ·  ±12 dB"); color: Colours.palette.m3onSurfaceVariant; font.pointSize: 9 }
+                        StyledText { text: qsTr("TREBLE  ·  ±12 dB"); color: Colours.palette.onSurfaceVariant; font.pointSize: 9 }
                     }
 
                     RowLayout {
                         Layout.fillWidth: true
                         StyledText {
                             text: qsTr("Preset: %1").arg(root.equalizer.activePreset)
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                         }
                         Item { Layout.fillWidth: true }
                         TextButton {

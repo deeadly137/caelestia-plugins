@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 
 // Animated streak flame. Scales to any size (default 18x18); drawn on a 64x64 design grid.
 // Flame shapes and motion come from the supplied Lottie: the outer and inner flame morph in
@@ -21,8 +22,8 @@ Item {
     property real progress: restProgress // position in the loop
 
     // Colors: follows Caelestia theming (matches streak text & pill background)
-    property color outerColor: Colours.palette.m3onTertiaryContainer
-    property color innerColor: Colours.palette.m3tertiaryContainer
+    property color outerColor: Colours.palette.onTertiaryContainer
+    property color innerColor: Colours.palette.tertiaryContainer
 
     // Scale of inner flame core (0.75 = 25% smaller inner core, giving thicker flame body)
     property real innerScale: 0.75

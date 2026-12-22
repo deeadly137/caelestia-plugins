@@ -2,7 +2,7 @@
     "name": "barpenguin",
     "displayName": "Bar Penguin",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "api": 1,
     "icon": "pets",
     "description": "A little penguin in the bar that sleeps, walks or runs with your CPU load. Hover for the load, click to make it hop.",

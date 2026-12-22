@@ -5,9 +5,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Caelestia.Config
+import Caelestia.Scheme
+import Caelestia.State
 import qs.components
 import qs.services
-import Caelestia.State
 import deeadly137.nebulawidgets
 
 Item {
@@ -35,20 +36,20 @@ Item {
 
     readonly property color resolvedColor: {
         if (isEmpty && backdropMode === "none")
-            return Qt.alpha(Colours.palette.m3onSurfaceVariant, 0.72);
+            return Qt.alpha(Colours.palette.onSurfaceVariant, 0.72);
         switch (colorRole) {
         case "primary":
-            return Colours.palette.m3primary;
+            return Colours.palette.primary;
         case "secondary":
-            return Colours.palette.m3secondary;
+            return Colours.palette.secondary;
         case "tertiary":
-            return Colours.palette.m3tertiary;
+            return Colours.palette.tertiary;
         case "white":
             return "#ffffff";
         case "onSurfaceVariant":
-            return Colours.palette.m3onSurfaceVariant;
+            return Colours.palette.onSurfaceVariant;
         default:
-            return Colours.palette.m3onSurface;
+            return Colours.palette.onSurface;
         }
     }
 

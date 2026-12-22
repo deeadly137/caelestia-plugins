@@ -22,6 +22,7 @@ Item {
     required property ScreenState screenState
     required property Bar.BarWrapper bar
     required property real borderThickness
+    required property bool fullscreen
 
     readonly property alias osd: osd
     readonly property alias osdWrapper: osdWrapper
@@ -168,6 +169,7 @@ Item {
         property bool shouldPush: popoutsWrapper.offsetScale < 1 && !popoutsWrapper.content.isDockPopout && !sidebar.visible && popoutsWrapper.content.currentSection === "end"
 
         screenState: root.screenState
+        fullscreen: root.fullscreen
         sidebarPanel: sidebar
         osdPanel: osdWrapper
         sessionPanel: sessionWrapper
@@ -175,7 +177,7 @@ Item {
 
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: (Hooks.barPosition(Config) === "top" && shouldPush) ? (popoutsWrapper.implicitHeight + Tokens.spacing.medium) : 0
+        anchors.topMargin: (Hooks.barPosition(Config) === "top" && shouldPush) ? (popoutsWrapper.implicitHeight + Tokens.spacing.medium) : notifications.baseTopMargin
         anchors.bottomMargin: (Hooks.barPosition(Config) === "bottom" && shouldPush) ? (popoutsWrapper.implicitHeight + Tokens.spacing.medium) : 0
     }
 

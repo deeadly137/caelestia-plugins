@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Services.UPower
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.Services
 import Caelestia.I18n
 import qs.components
@@ -46,10 +47,10 @@ Item {
     readonly property string desktopMainValue: desktopGpuPower > 0 ? (Math.round(desktopGpuPower) + " W") : (Math.round(Gpu.percentage * 100) + "%")
     readonly property string desktopSubValue: desktopGpuPower > 0 ? (desktopGpuPower.toFixed(1) + " W") : (Gpu.temperature > 0 ? Units.formatSensorTemp(Gpu.temperature) : (Gpu.name || "--"))
 
-    readonly property color accentColor: isLow ? Colours.palette.m3error : (isCharging ? Colours.palette.m3tertiary : Colours.palette.m3primary)
-    readonly property color accentContainer: isLow ? Colours.palette.m3errorContainer : (isCharging ? Colours.palette.m3tertiaryContainer : Colours.palette.m3primaryContainer)
+    readonly property color accentColor: isLow ? Colours.palette.error : (isCharging ? Colours.palette.tertiary : Colours.palette.primary)
+    readonly property color accentContainer: isLow ? Colours.palette.errorContainer : (isCharging ? Colours.palette.tertiaryContainer : Colours.palette.primaryContainer)
     readonly property color accentContainerTint: shell.containerTone(accentContainer, false)
-    readonly property color onAccentContainer: isLow ? Colours.palette.m3onErrorContainer : (isCharging ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3onPrimaryContainer)
+    readonly property color onAccentContainer: isLow ? Colours.palette.onErrorContainer : (isCharging ? Colours.palette.onTertiaryContainer : Colours.palette.onPrimaryContainer)
 
     readonly property string stateIcon: !isLaptop ? "bolt" : (isFull ? "battery_full" : (isCharging ? "battery_charging_full" : (isLow ? "battery_alert" : "battery_5_bar")))
     readonly property string statusText: !isLaptop ? (desktopGpuPower > 0 ? Tr.tr("GPU Power") : (Gpu.name || Tr.tr("GPU"))) : (isFull ? Tr.tr("Fully charged") : (isCharging ? Tr.tr("Charging") : Tr.tr("On battery")))
@@ -170,7 +171,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: root.isLaptop ? (root.pctInt + "%") : root.desktopMainValue
                     font: Tokens.font.clock.size(Math.max(11, Math.round(17 * root.s))).weight(Font.Bold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -180,7 +181,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: root.isLaptop ? (root.seconds >= 60 ? root.formatDuration(root.seconds) : root.statusText) : root.statusText
                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).build()
-                    color: root.isCharging || root.isLow ? root.accentColor : Colours.palette.m3onSurfaceVariant
+                    color: root.isCharging || root.isLow ? root.accentColor : Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
             }
@@ -245,7 +246,7 @@ Item {
                         Layout.fillWidth: false
                         text: root.isLaptop ? (root.pctInt + "%") : root.desktopMainValue
                         font: Tokens.font.clock.size(Math.max(14, Math.round(27 * root.s))).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                     }
 
                     StyledRect {
@@ -302,7 +303,7 @@ Item {
                         visible: root.isLaptop && root.seconds >= 60
                         text: root.isCharging ? Tr.tr("Full in %1").arg(root.formatDuration(root.seconds)) : Tr.tr("%1 left").arg(root.formatDuration(root.seconds))
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.92)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         elide: Text.ElideRight
@@ -314,7 +315,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: root.desktopGpuPower > 0 ? Tr.tr("Dedicated GPU draw") : (Gpu.temperature > 0 ? (Units.formatSensorTemp(Gpu.temperature) + " · " + root.profileLabel) : Tr.tr("GPU utilization"))
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.92)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         elide: Text.ElideRight
                     }
                 }
@@ -390,7 +391,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: root.isLaptop ? (root.pctInt + "%") : root.desktopMainValue
                         font: Tokens.font.clock.size(Math.max(16, Math.round(35 * root.s))).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         elide: Text.ElideRight
                     }
 
@@ -409,7 +410,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: root.profileLabel
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         elide: Text.ElideRight
                     }
                 }
@@ -441,7 +442,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: root.isLaptop ? ((root.rateW > 0.1 && !root.isFull) ? ((root.isCharging ? "+" : "-") + root.rateW.toFixed(1) + " W") : "--") : root.desktopSubValue
                             font: Tokens.font.label.builders.large.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
 
@@ -451,7 +452,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: root.isLaptop ? Tr.tr("Rate") : (root.desktopGpuPower > 0 ? Tr.tr("Power") : (Gpu.temperature > 0 ? Tr.tr("Temp") : Tr.tr("GPU")))
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.9)).build()
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             elide: Text.ElideRight
                         }
                     }
@@ -478,7 +479,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: root.isLaptop ? root.formatDuration(root.seconds) : root.profileLabel
                             font: Tokens.font.label.builders.large.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
 
@@ -488,7 +489,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: root.isLaptop ? (root.isCharging ? Tr.tr("To full") : Tr.tr("Remaining")) : Tr.tr("Profile")
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.9)).build()
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             elide: Text.ElideRight
                         }
                     }

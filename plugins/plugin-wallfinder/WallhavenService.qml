@@ -1,7 +1,9 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.services
 import qs.utils
 
@@ -168,7 +170,7 @@ Item {
     }
 
     function refreshSaved(): void {
-        savedProc.command = ["sh", "-c", 'ls -1 "$1" 2>/dev/null | sed -n "s/^wallhaven-\\([a-z0-9]*\\)\\..*/\\1/p"', "sh", Paths.wallsdir];
+        savedProc.command = ["sh", "-c", 'ls -1 "$1" 2>/dev/null | sed -n "s/^wallhaven-\\([a-z0-9]*\\)\\..*/\\1/p"', "sh", LibConfig.wallpapersDir];
         savedProc.running = true;
     }
 
@@ -187,7 +189,7 @@ Item {
         root.downloadId = id;
         root.downloadError = "";
         root.applyAfter = apply !== false;
-        root.dstPath = `${Paths.wallsdir}/wallhaven-${id}.${root.fileExtension(wallpaper)}`;
+        root.dstPath = `${LibConfig.wallpapersDir}/wallhaven-${id}.${root.fileExtension(wallpaper)}`;
 
         // Exit 10: already saved. curl -f fails on HTTP errors, and an empty file is not kept.
         downloadProc.command = ["sh", "-c", 'mkdir -p "$(dirname "$2")" "$(dirname "$1")" || exit 2; [ -s "$2" ] && exit 10; curl -fLsS --connect-timeout 15 --max-time 300 -o "$1" "$3" && [ -s "$1" ] && mv -f "$1" "$2" || { rm -f "$1"; exit 1; }', "sh", `${Paths.cache}/wallhaven-${id}.part`, root.dstPath, String(wallpaper.path)];

@@ -28,8 +28,8 @@ Item {
     readonly property var currentAction: (selected >= 0 && selected < actions.length) ? actions[selected] : null
     readonly property bool isDanger: currentAction?.dangerous === true
     readonly property bool isArmed: currentAction !== null && armedActionId === currentAction.id
-    readonly property color accent: isDanger ? colours.m3error : colours.m3primary
-    readonly property color accentForeground: isDanger ? colours.m3onError : colours.m3onPrimary
+    readonly property color accent: isDanger ? colours.error : colours.primary
+    readonly property color accentForeground: isDanger ? colours.onError : colours.onPrimary
     readonly property int targetShape: currentAction ? resolveShape(currentAction.shape) : idleShape
     readonly property bool showAvatar: currentAction === null && facePath !== "" && faceImg.status === Image.Ready
 
@@ -101,8 +101,8 @@ Item {
                 color: root.isArmed
                     ? root.accent
                     : (root.isDanger
-                        ? root.colours.m3errorContainer
-                        : (root.currentAction ? root.colours.m3primaryContainer : root.colours.m3surfaceContainerHigh))
+                        ? root.colours.errorContainer
+                        : (root.currentAction ? root.colours.primaryContainer : root.colours.surfaceContainerHigh))
 
                 Behavior on rotation {
                     enabled: !root.immediate
@@ -168,8 +168,8 @@ Item {
                 color: root.isArmed
                     ? root.accentForeground
                     : (root.isDanger
-                        ? root.colours.m3onErrorContainer
-                        : (root.currentAction ? root.colours.m3onPrimaryContainer : root.colours.m3onSurfaceVariant))
+                        ? root.colours.onErrorContainer
+                        : (root.currentAction ? root.colours.onPrimaryContainer : root.colours.onSurfaceVariant))
                 font.family: root.iconFontFamily
                 font.pixelSize: 48
                 font.variableAxes: ({ "FILL": root.currentAction ? 1 : 0, "wght": 500, "GRAD": 0, "opsz": 48 })
@@ -203,7 +203,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: root.currentAction ? root.currentAction.title : Tr.tr("Session")
-            color: root.isDanger ? root.colours.m3error : root.colours.m3onSurface
+            color: root.isDanger ? root.colours.error : root.colours.onSurface
             font.family: root.fontFamily
             font.pixelSize: 38
             font.variableAxes: ({ "wght": 800, "ROND": 100 })
@@ -226,8 +226,8 @@ Item {
             color: root.isArmed
                 ? root.accent
                 : (root.isDanger
-                    ? root.colours.m3errorContainer
-                    : (root.currentAction ? root.colours.m3primaryContainer : root.colours.m3surfaceContainerHigh))
+                    ? root.colours.errorContainer
+                    : (root.currentAction ? root.colours.primaryContainer : root.colours.surfaceContainerHigh))
             transformOrigin: Item.Center
 
             Behavior on width {
@@ -261,8 +261,8 @@ Item {
                 color: root.isArmed
                     ? root.accentForeground
                     : (root.isDanger
-                        ? root.colours.m3onErrorContainer
-                        : (root.currentAction ? root.colours.m3onPrimaryContainer : root.colours.m3onSurfaceVariant))
+                        ? root.colours.onErrorContainer
+                        : (root.currentAction ? root.colours.onPrimaryContainer : root.colours.onSurfaceVariant))
                 font.family: root.fontFamily
                 font.pixelSize: 14
                 font.variableAxes: ({ "wght": 650, "ROND": 100 })
@@ -284,7 +284,7 @@ Item {
                 height: 26
                 width: primaryHintText.implicitWidth + 22
                 radius: 13
-                color: root.colours.m3surfaceContainerHigh
+                color: root.colours.surfaceContainerHigh
 
                 Text {
                     id: primaryHintText
@@ -294,7 +294,7 @@ Item {
                     text: root.isArmed
                         ? Tr.tr("Right-click or Esc to cancel")
                         : Tr.tr("Scroll / 1–%1").arg(Math.max(1, root.actions.length))
-                    color: root.colours.m3onSurfaceVariant
+                    color: root.colours.onSurfaceVariant
                     font.family: root.fontFamily
                     font.pixelSize: 12
                     font.variableAxes: ({ "wght": 550, "ROND": 100 })
@@ -306,7 +306,7 @@ Item {
                 height: 26
                 width: dismissHintText.implicitWidth + 22
                 radius: 13
-                color: root.colours.m3surfaceContainerHigh
+                color: root.colours.surfaceContainerHigh
 
                 Text {
                     id: dismissHintText
@@ -314,7 +314,7 @@ Item {
                     renderType: Text.CurveRendering
                     anchors.centerIn: parent
                     text: Tr.tr("Right-click · Esc")
-                    color: root.colours.m3onSurfaceVariant
+                    color: root.colours.onSurfaceVariant
                     font.family: root.fontFamily
                     font.pixelSize: 12
                     font.variableAxes: ({ "wght": 550, "ROND": 100 })

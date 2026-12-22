@@ -9,6 +9,7 @@ import Quickshell.Widgets
 import Quickshell.Services.Mpris
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -45,7 +46,7 @@ RowLayout {
         visible: !root.model || !root.model.toplevels || root.model.toplevels.length === 0
         Layout.alignment: Qt.AlignTop
         radius: Tokens.rounding.medium
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         clip: true
         implicitWidth: fallbackLayout.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: fallbackLayout.implicitHeight + Tokens.padding.medium * 2
@@ -98,7 +99,7 @@ RowLayout {
 
             Layout.alignment: Qt.AlignTop
             radius: Tokens.rounding.medium
-            color: Colours.tPalette.m3surfaceContainer
+            color: Colours.tPalette.surfaceContainer
             clip: true
             implicitWidth: cardLayout.implicitWidth + Tokens.padding.medium * 2
             implicitHeight: cardLayout.implicitHeight + Tokens.padding.medium * 2
@@ -126,7 +127,7 @@ RowLayout {
                         Layout.fillWidth: true
                         text: card.modelData.title || ""
                         font.pointSize: Tokens.font.body.small.pointSize
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         elide: Text.ElideRight
                     }
 
@@ -134,7 +135,7 @@ RowLayout {
                         implicitWidth: closeIcon.implicitHeight + Tokens.padding.small * 2
                         implicitHeight: closeIcon.implicitHeight + Tokens.padding.small * 2
                         radius: Tokens.rounding.small
-                        color: Colours.tPalette.m3surfaceVariant
+                        color: Colours.tPalette.surfaceVariant
 
                         StateLayer {
                             anchors.fill: parent

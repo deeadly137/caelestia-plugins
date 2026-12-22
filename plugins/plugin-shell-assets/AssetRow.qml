@@ -9,6 +9,8 @@ import QtQuick.Layouts
 import Quickshell.Io
 import Caelestia
 import Caelestia.Config
+import Caelestia.Models
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.filedialog
@@ -151,8 +153,8 @@ ConnectedRect {
         id: dialog
 
         title: qsTr("Choose an image")
-        filterLabel: qsTr("Image files")
-        filters: root.filters
+        filters: FileSystemModel.Files
+        nameFilters: root.filters.map(ext => "*." + ext)
         onAccepted: path => root.choose(path)
     }
 
@@ -169,7 +171,7 @@ ConnectedRect {
             implicitWidth: Tokens.padding.extraExtraLarge
             implicitHeight: Tokens.padding.extraExtraLarge
             radius: Tokens.rounding.large
-            color: Colours.tPalette.m3surfaceContainerHigh
+            color: Colours.tPalette.surfaceContainerHigh
 
             HoverHandler {
                 cursorShape: Qt.PointingHandCursor
@@ -213,7 +215,7 @@ ConnectedRect {
                 anchors.centerIn: parent
                 visible: root.previewFailed
                 text: root.fallbackIcon
-                color: Colours.palette.m3outline
+                color: Colours.palette.outline
                 fontStyle: Tokens.font.icon.medium
             }
         }
@@ -232,7 +234,7 @@ ConnectedRect {
             StyledText {
                 Layout.fillWidth: true
                 text: root.subtext
-                color: Colours.palette.m3outline
+                color: Colours.palette.outline
                 font: Tokens.font.label.small
                 elide: Text.ElideRight
             }
@@ -240,7 +242,7 @@ ConnectedRect {
             StyledText {
                 Layout.fillWidth: true
                 text: root.sourceLabel
-                color: Colours.palette.m3outline
+                color: Colours.palette.outline
                 font: Tokens.font.label.small
                 elide: Text.ElideMiddle
             }

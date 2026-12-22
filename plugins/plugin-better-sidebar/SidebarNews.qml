@@ -5,6 +5,7 @@ import Quickshell
 import Caelestia
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -23,11 +24,11 @@ Item {
     property string errorMessage: ""
     
     // Bind colors at the root to avoid delegate scope resolution issues
-    readonly property color cBgHigh: Colours.tPalette.m3surfaceContainerHigh
-    readonly property color cBgHighest: Colours.tPalette.m3surfaceContainerHighest
-    readonly property color cOnSurface: Colours.palette.m3onSurface
-    readonly property color cOnSurfaceVariant: Colours.palette.m3onSurfaceVariant
-    readonly property color cError: Colours.palette.m3error
+    readonly property color cBgHigh: Colours.tPalette.surfaceContainerHigh
+    readonly property color cBgHighest: Colours.tPalette.surfaceContainerHighest
+    readonly property color cOnSurface: Colours.palette.onSurface
+    readonly property color cOnSurfaceVariant: Colours.palette.onSurfaceVariant
+    readonly property color cError: Colours.palette.error
 
     Component.onCompleted: fetchNews()
 

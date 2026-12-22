@@ -4,8 +4,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Caelestia.Config
+import Caelestia.Services
 import qs.components
 import qs.components.containers
+import qs.components.widgets
 import qs.services
 
 Variants {
@@ -23,7 +25,7 @@ Variants {
         // With an external provider (e.g. Wallpaper Engine) the shell must not paint a background:
         // move the (transparent) window above the provider's background surface and keep the clock
         // and visualiser in front. Same pattern as disabling the wallpaper.
-        readonly property bool nativeWallpaper: contentItem.Config.background.wallpaperEnabled && !Wallpapers.externalActive
+        readonly property bool nativeWallpaper: contentItem.Config.background.wallpaperEnabled && !WallpaperHooks.externalActive
 
         WlrLayershell.layer: win.nativeWallpaper ? WlrLayer.Background : WlrLayer.Bottom
         color: win.nativeWallpaper ? "black" : "transparent"
@@ -52,10 +54,16 @@ Variants {
 
                 anchors.fill: parent
                 active: Config.background.wallpaperEnabled
-                opacity: Wallpapers.externalActive ? 0 : 1
+                opacity: WallpaperHooks.externalActive ? 0 : 1
 
-                sourceComponent: Wallpaper {
-                    screen: win.screen
+                sourceComponent: WallpaperImpl {
+                    playing: {
+                        if (SessionManager.locked)
+                            return false;
+
+                        const mon = Hypr.monitorFor(win.screen);
+                        return !Hypr.hasFullscreenWindowOnWs(mon?.activeWorkspace) && !Hypr.hasFullscreenWindowOnWs(Hypr.specialWorkspaceFor(mon));
+                    }
                 }
             }
 

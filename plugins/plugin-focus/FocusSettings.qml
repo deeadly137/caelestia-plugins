@@ -9,6 +9,7 @@ import Quickshell
 import Quickshell.Io
 import Caelestia
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.I18n
 import qs.components
 import qs.components.controls
@@ -234,7 +235,7 @@ ColumnLayout {
                 required property string modelData
                 required property int index
 
-                color: Colours.layer(Colours.palette.m3surfaceContainer, 2)
+                color: Colours.layer(Colours.palette.surfaceContainer, 2)
                 radius: Tokens.rounding.large
                 implicitWidth: chipLayout.implicitWidth + Tokens.padding.medium * 2
                 implicitHeight: chipLayout.implicitHeight + Tokens.padding.extraSmall * 2
@@ -459,7 +460,7 @@ ColumnLayout {
                     StyledText {
                         Layout.fillWidth: true
                         text: root.ledger.formatDateShort(cdRow.modelData?.date ?? "") + " (" + (cdRow.modelData?.date ?? "") + ")"
-                        color: Colours.palette.m3outline
+                        color: Colours.palette.outline
                         font: Tokens.font.label.small
                         elide: Text.ElideRight
                     }
@@ -469,7 +470,7 @@ ColumnLayout {
                     implicitWidth: cdBadgeTxt.implicitWidth + Tokens.padding.medium * 2
                     implicitHeight: 26
                     radius: Tokens.rounding.full
-                    color: cdRow.daysLeft >= 0 ? Colours.palette.m3primaryContainer : Colours.tPalette.m3surfaceContainerHighest
+                    color: cdRow.daysLeft >= 0 ? Colours.palette.primaryContainer : Colours.tPalette.surfaceContainerHighest
 
                     StyledText {
                         id: cdBadgeTxt
@@ -478,7 +479,7 @@ ColumnLayout {
                             ? Tr.tr("%1d left").arg(cdRow.daysLeft)
                             : (cdRow.daysLeft === 0 ? Tr.tr("Today!") : Tr.tr("%1d ago").arg(Math.abs(cdRow.daysLeft)))
                         font: Tokens.font.label.small
-                        color: cdRow.daysLeft >= 0 ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
+                        color: cdRow.daysLeft >= 0 ? Colours.palette.onPrimaryContainer : Colours.palette.onSurfaceVariant
                     }
                 }
 

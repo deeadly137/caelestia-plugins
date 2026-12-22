@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 // Nebula Widgets (entry options, plugin settings and the plugin's own stores).
 import QtQuick
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components.controls
 import qs.services
 import deeadly137.nebulawidgets
@@ -21,39 +22,39 @@ IconTextButton {
 
     label.elide: Text.ElideRight
 
-    activeColour: translucent ? Qt.alpha(type === IconTextButton.Filled ? Colours.palette.m3primary : Colours.palette.m3secondary, Colours.light ? 0.82 : 0.72) : (type === IconTextButton.Filled ? Colours.palette.m3primary : Colours.palette.m3secondary)
+    activeColour: translucent ? Qt.alpha(type === IconTextButton.Filled ? Colours.palette.primary : Colours.palette.secondary, (Colours.mode === ColoursImpl.Light) ? 0.82 : 0.72) : (type === IconTextButton.Filled ? Colours.palette.primary : Colours.palette.secondary)
 
     inactiveColour: {
         if (translucent) {
             if (!isToggle && type === IconTextButton.Filled)
-                return Qt.alpha(Colours.palette.m3primary, Colours.light ? 0.82 : 0.72);
+                return Qt.alpha(Colours.palette.primary, (Colours.mode === ColoursImpl.Light) ? 0.82 : 0.72);
             if (type === IconTextButton.Filled)
-                return Qt.alpha(Colours.palette.m3primaryContainer, Colours.light ? 0.70 : 0.50);
+                return Qt.alpha(Colours.palette.primaryContainer, (Colours.mode === ColoursImpl.Light) ? 0.70 : 0.50);
             if (type === IconTextButton.Tonal)
-                return Qt.alpha(Colours.palette.m3secondaryContainer, Colours.light ? 0.62 : 0.44);
+                return Qt.alpha(Colours.palette.secondaryContainer, (Colours.mode === ColoursImpl.Light) ? 0.62 : 0.44);
             return "transparent";
         }
         if (!isToggle && type === IconTextButton.Filled)
-            return Colours.palette.m3primary;
+            return Colours.palette.primary;
         if (type === IconTextButton.Filled)
-            return Colours.palette.m3primaryContainer;
-        return type === IconTextButton.Tonal ? Colours.palette.m3secondaryContainer : "transparent";
+            return Colours.palette.primaryContainer;
+        return type === IconTextButton.Tonal ? Colours.palette.secondaryContainer : "transparent";
     }
 
     activeOnColour: {
         if (type === IconTextButton.Text)
-            return Colours.palette.m3primary;
-        return type === IconTextButton.Filled ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondary;
+            return Colours.palette.primary;
+        return type === IconTextButton.Filled ? Colours.palette.onPrimary : Colours.palette.onSecondary;
     }
 
     inactiveOnColour: {
         if (!isToggle && type === IconTextButton.Filled)
-            return Colours.palette.m3onPrimary;
+            return Colours.palette.onPrimary;
         if (type === IconTextButton.Text)
-            return Colours.palette.m3primary;
-        return type === IconTextButton.Filled ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSecondaryContainer;
+            return Colours.palette.primary;
+        return type === IconTextButton.Filled ? Colours.palette.onPrimaryContainer : Colours.palette.onSecondaryContainer;
     }
 
-    disabledColour: translucent ? Qt.alpha(Colours.palette.m3surfaceContainerHigh, Colours.light ? 0.48 : 0.38) : Qt.alpha(Colours.palette.m3onSurface, 0.14)
-    disabledOnColour: Qt.alpha(Colours.palette.m3onSurface, 0.50)
+    disabledColour: translucent ? Qt.alpha(Colours.palette.surfaceContainerHigh, (Colours.mode === ColoursImpl.Light) ? 0.48 : 0.38) : Qt.alpha(Colours.palette.onSurface, 0.14)
+    disabledOnColour: Qt.alpha(Colours.palette.onSurface, 0.50)
 }

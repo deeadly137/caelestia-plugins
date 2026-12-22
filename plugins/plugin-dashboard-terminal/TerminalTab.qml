@@ -6,6 +6,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -361,7 +362,7 @@ Item {
         anchors.fill: parent
 
         radius: Tokens.rounding.large
-        color: Colours.tPalette.m3surfaceContainerHigh
+        color: Colours.tPalette.surfaceContainerHigh
 
         ColumnLayout {
             anchors.fill: parent
@@ -408,7 +409,7 @@ Item {
                 Layout.preferredHeight: 36
 
                 radius: Tokens.rounding.medium
-                color: Colours.palette.m3surfaceContainer
+                color: Colours.palette.surfaceContainer
                 border.width: 0
 
                 RowLayout {
@@ -446,7 +447,7 @@ Item {
                             text: {
                                 let typed = commandInput.text;
                                 let escapedTyped = typed.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-                                let suggestionColor = Qt.alpha(Colours.palette.m3onSurfaceVariant, 0.35).toString();
+                                let suggestionColor = Qt.alpha(Colours.palette.onSurfaceVariant, 0.35).toString();
 
                                 if (currentSuggestion !== "" && currentSuggestion.startsWith(typed)) {
                                     let suffix = currentSuggestion.substring(typed.length);
@@ -471,7 +472,7 @@ Item {
                             bottomPadding: 0
 
                             font: Tokens.font.mono.small
-                            selectedTextColor: Colours.palette.m3onSurface
+                            selectedTextColor: Colours.palette.onSurface
 
                             background: null
                             focus: true

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import Caelestia.State
 import qs.components
 import qs.services
@@ -20,11 +21,11 @@ MaterialIcon {
     text: {
         if (PersistentState.doNotDisturb)
             return "notifications_off";
-        if (Notifs.notClosed.length > 0)
+        if (Notifs.list.length > 0)
             return "notifications_unread";
         return "notifications";
     }
-    color: Colours.palette.m3secondary
+    color: Colours.palette.secondary
     fontStyle: Tokens.font.icon.medium
     fill: 1
 

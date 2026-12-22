@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Caelestia
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -179,7 +180,7 @@ Item {
                         return "No wallpapers found";
                     return `${service.results.length} wallpapers (page ${service.page} of ${service.lastPage})`;
                 }
-                color: service.error !== "" ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
+                color: service.error !== "" ? Colours.palette.error : Colours.palette.onSurfaceVariant
                 font: Tokens.font.body.small
                 elide: Text.ElideRight
             }
@@ -195,7 +196,7 @@ Item {
             Layout.fillWidth: true
             visible: service.wantsApiKey
             text: "Sketchy and NSFW results need an API key. Add one in the plugin settings."
-            color: Colours.palette.m3error
+            color: Colours.palette.error
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
         }
@@ -248,7 +249,7 @@ Item {
                         radius: Tokens.rounding.medium
                         color: "transparent"
                         border.width: root.selectedIndex === index ? 2 : 0
-                        border.color: Colours.palette.m3primary
+                        border.color: Colours.palette.primary
                     }
                 }
             }
@@ -258,7 +259,7 @@ Item {
             Layout.fillWidth: true
             visible: root.selected !== null
             implicitHeight: detail.implicitHeight + Tokens.padding.medium * 2
-            color: Colours.tPalette.m3surfaceContainer
+            color: Colours.tPalette.surfaceContainer
             radius: Tokens.rounding.large
 
             ColumnLayout {
@@ -290,7 +291,7 @@ Item {
                                 parts.push(`${Math.round(root.selected.file_size / 1024 / 1024 * 10) / 10} MiB`);
                             return parts.join(" · ");
                         }
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         font: Tokens.font.body.small
                     }
 
@@ -325,7 +326,7 @@ Item {
                     StyledText {
                         Layout.fillWidth: true
                         text: service.downloadError !== "" ? service.downloadError : `wallhaven.cc/w/${root.selectionId}`
-                        color: service.downloadError !== "" ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
+                        color: service.downloadError !== "" ? Colours.palette.error : Colours.palette.onSurfaceVariant
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }

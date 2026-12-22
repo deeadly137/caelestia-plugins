@@ -63,9 +63,9 @@ Item {
 
     onActiveChanged: {
         if (root.active)
-            Wallpapers.externalProvider = root.providerId;
-        else if (Wallpapers.externalProvider === root.providerId)
-            Wallpapers.externalProvider = "";
+            WallpaperHooks.externalProvider = root.providerId;
+        else if (WallpaperHooks.externalProvider === root.providerId)
+            WallpaperHooks.externalProvider = "";
     }
 
     onScenePathChanged: root.restart()
@@ -74,8 +74,8 @@ Item {
 
     function onUnload(): void {
         root.running = false;
-        if (Wallpapers.externalProvider === root.providerId)
-            Wallpapers.externalProvider = "";
+        if (WallpaperHooks.externalProvider === root.providerId)
+            WallpaperHooks.externalProvider = "";
     }
 
     Connections {

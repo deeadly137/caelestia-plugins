@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -145,7 +146,7 @@ ConnectedRect {
             Layout.alignment: Qt.AlignTop
             Layout.topMargin: Tokens.padding.extraSmall
             text: root.iconName
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             fontStyle: Tokens.font.icon.small
         }
 
@@ -168,7 +169,7 @@ ConnectedRect {
                     Layout.fillWidth: true
                     visible: text
                     text: root.description
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                     font: Tokens.font.label.small
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 }
@@ -312,7 +313,7 @@ ConnectedRect {
             StyledText {
                 Layout.preferredWidth: Tokens.padding.extraLarge * 2
                 text: slider.dragging ? root.formatValue(root.valueAt(slider.pos, slider.lower, slider.upper)) : root.formatValue(root.value)
-                color: Colours.palette.m3outline
+                color: Colours.palette.outline
                 font: Tokens.font.body.small
                 horizontalAlignment: Text.AlignRight
             }

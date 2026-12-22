@@ -28,7 +28,7 @@ Don't edit the files the package installs. If you want to change the shell, use 
 
 Dependencies are the same as upstream, plus `git` (Nexus uses it to download plugins):
 
-caelestia-cli, quickshell-git, glibc, gcc-libs, ddcutil, brightnessctl, libcava, networkmanager,
+caelestia-lib, caelestia-cli, quickshell-git, glibc, gcc-libs, ddcutil, brightnessctl, libcava, networkmanager,
 lm_sensors, aubio, libpipewire, libqalculate, power-profiles-daemon, ttf-material-symbols-variable,
 ttf-rubik-vf, ttf-cascadia-code-nerd, qt6-base, qt6-declarative, qt6-imageformats, qt6-multimedia,
 qt6-m3shapes-git, swappy, fish, bash, git
@@ -45,9 +45,11 @@ cmake --build build
 sudo cmake --install build
 ```
 
-The CMake flags `INSTALL_LIBDIR`, `INSTALL_QMLDIR` and `INSTALL_QSCONFDIR` change where the
-libraries, the QML module and the Quickshell config go. If you set `INSTALL_LIBDIR`, also set
-`CAELESTIA_LIB_DIR` to the same path in your environment.
+[caelestia-lib](https://github.com/caelestia-dots/lib) is Caelestia's shared C++ library. It is on the
+AUR as `caelestia-lib`; anywhere else, build and install it first (its README has the commands).
+
+The CMake flags `INSTALL_QMLDIR` and `INSTALL_QSCONFDIR` change where the QML module and the
+Quickshell config go.
 
 To update a manual install, `git pull` in the checkout and run the three cmake commands again.
 
@@ -94,7 +96,9 @@ To get a plugin into the index, open a pull request that adds it to `plugins/ind
 ## Configuring
 
 The config is the same as upstream: `~/.config/caelestia/shell.json`, with per-monitor overrides in
-`~/.config/caelestia/monitors/<monitor>/shell.json`. Most options can be changed in Nexus. For the
+`~/.config/caelestia/monitors/<monitor>/shell.json`. Settings shared with the CLI, like the wallpaper
+folder (`paths.wallpapersDir`) and smart scheme, are in `~/.config/caelestia/config.json`. Most
+options can be changed in Nexus. For the
 full list of options see the
 [upstream README](https://github.com/caelestia-dots/shell#configuring).
 

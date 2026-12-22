@@ -6,6 +6,7 @@ import QtQuick
 import Quickshell
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.I18n
 import qs.components
 import qs.services
@@ -65,13 +66,13 @@ Item {
     }
     readonly property string dateStyle: (options?.showDate === false) ? "hide" : String(options?.dateStyle ?? "bubble")
 
-    readonly property color colBackground: Qt.alpha(Colours.palette.m3primaryContainer, 0.95)
-    readonly property color colOnBackground: isMaterial ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
-    readonly property color colHourHand: Colours.palette.m3primary
-    readonly property color colMinuteHand: Colours.palette.m3tertiary
-    readonly property color colSecondHand: Colours.palette.m3secondary
-    readonly property color colDateContainer: isMaterial ? Colours.palette.m3secondaryContainer : (isTranslucentBlur ? Qt.alpha("#ffffff", 0.20) : Colours.palette.m3surfaceContainerHigh)
-    readonly property color colOnDateContainer: isMaterial ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+    readonly property color colBackground: Qt.alpha(Colours.palette.primaryContainer, 0.95)
+    readonly property color colOnBackground: isMaterial ? Colours.palette.onPrimaryContainer : Colours.palette.onSurface
+    readonly property color colHourHand: Colours.palette.primary
+    readonly property color colMinuteHand: Colours.palette.tertiary
+    readonly property color colSecondHand: Colours.palette.secondary
+    readonly property color colDateContainer: isMaterial ? Colours.palette.secondaryContainer : (isTranslucentBlur ? Qt.alpha("#ffffff", 0.20) : Colours.palette.surfaceContainerHigh)
+    readonly property color colOnDateContainer: isMaterial ? Colours.palette.onSecondaryContainer : Colours.palette.onSurface
 
     readonly property int clockHour: Time.hours % 12
     readonly property int displayHour: Units.twelveHourClock ? ((Time.hours % 12) || 12) : Time.hours
@@ -313,7 +314,7 @@ Item {
     component MinuteMarks: Item {
         id: marksRoot
 
-        property color color: Colours.palette.m3onPrimaryContainer
+        property color color: Colours.palette.onPrimaryContainer
         property string ticksMode: "full"
         property bool showNumbers: false
 
@@ -433,7 +434,7 @@ Item {
 
         property int hour: 0
         property int minute: 0
-        property color color: Colours.palette.m3onPrimaryContainer
+        property color color: Colours.palette.onPrimaryContainer
 
         spacing: -15
 
@@ -464,7 +465,7 @@ Item {
         required property int clockHour
         required property int clockMinute
         property string style: "fill"
-        property color color: Colours.palette.m3primary
+        property color color: Colours.palette.primary
         readonly property real handLength: 74
         readonly property real handWidth: style === "classic" ? 10 : 20
         property real fillColorAlpha: style === "hollow" ? 0 : 1
@@ -508,7 +509,7 @@ Item {
 
         required property int clockMinute
         property string style: "medium"
-        property color color: Colours.palette.m3tertiary
+        property color color: Colours.palette.tertiary
         readonly property real handLength: 95
         readonly property real handWidth: style === "bold" ? 20 : (style === "medium" ? 14 : (style === "classic" ? 5 : 6))
 
@@ -545,7 +546,7 @@ Item {
 
         required property int clockSecond
         property string style: "dot"
-        property color color: Colours.palette.m3secondary
+        property color color: Colours.palette.secondary
         readonly property real dotSize: 18
 
         rotation: -90 + (360 / 60) * clockSecond
@@ -592,8 +593,8 @@ Item {
         id: dateRoot
 
         property string style: "bubble"
-        property color color: Colours.palette.m3secondaryContainer
-        property color textColor: Colours.palette.m3onSecondaryContainer
+        property color color: Colours.palette.secondaryContainer
+        property color textColor: Colours.palette.onSecondaryContainer
 
         FadeGroup {
             anchors.fill: parent
@@ -610,13 +611,13 @@ Item {
                     anchors.fill: parent
                     implicitSize: 52
                     shape: MaterialShape.Pentagon
-                    color: root.isMaterial ? Colours.palette.m3tertiaryContainer : (root.isTranslucentBlur ? Qt.alpha("#ffffff", 0.22) : Qt.alpha(Colours.palette.m3primaryContainer, 0.85))
+                    color: root.isMaterial ? Colours.palette.tertiaryContainer : (root.isTranslucentBlur ? Qt.alpha("#ffffff", 0.22) : Qt.alpha(Colours.palette.primaryContainer, 0.85))
                 }
 
                 Text {
                     anchors.centerIn: parent
                     text: root.dayStr
-                    color: root.isMaterial ? Colours.palette.m3onTertiaryContainer : (root.isTranslucentBlur ? Colours.palette.m3onSurface : Colours.palette.m3onPrimaryContainer)
+                    color: root.isMaterial ? Colours.palette.onTertiaryContainer : (root.isTranslucentBlur ? Colours.palette.onSurface : Colours.palette.onPrimaryContainer)
                     font.family: root.displayFont
                     font.pixelSize: 22
                     font.bold: true
@@ -636,13 +637,13 @@ Item {
                     anchors.fill: parent
                     implicitSize: 52
                     shape: MaterialShape.Pill
-                    color: root.isMaterial ? Colours.palette.m3secondaryContainer : (root.isTranslucentBlur ? Qt.alpha("#ffffff", 0.16) : Qt.alpha(Colours.palette.m3secondaryContainer, 0.85))
+                    color: root.isMaterial ? Colours.palette.secondaryContainer : (root.isTranslucentBlur ? Qt.alpha("#ffffff", 0.16) : Qt.alpha(Colours.palette.secondaryContainer, 0.85))
                 }
 
                 Text {
                     anchors.centerIn: parent
                     text: root.monthStr
-                    color: root.isTranslucentBlur ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
+                    color: root.isTranslucentBlur ? Colours.palette.onSurface : Colours.palette.onSecondaryContainer
                     font.family: root.displayFont
                     font.pixelSize: 20
                     font.bold: true

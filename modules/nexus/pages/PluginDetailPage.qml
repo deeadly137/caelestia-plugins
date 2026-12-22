@@ -6,6 +6,7 @@ import Caelestia
 import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -181,12 +182,12 @@ PageBase {
                 implicitWidth: Math.round(Tokens.font.icon.large.pointSize * 3.2)
                 implicitHeight: implicitWidth
                 radius: Tokens.rounding.extraLarge
-                color: Colours.tPalette.m3surfaceContainerHigh
+                color: Colours.tPalette.surfaceContainerHigh
 
                 MaterialIcon {
                     anchors.centerIn: parent
                     text: root.plugin?.icon || "extension" // `??` would keep an empty icon, which a missing manifest icon produces
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                     fontStyle: Tokens.font.icon.large
                 }
             }
@@ -210,7 +211,7 @@ PageBase {
                         const author = root.plugin.author ?? Tr.tr("Unknown");
                         return root.plugin.version ? Tr.tr("By %1 · v%2").arg(author).arg(root.plugin.version) : Tr.tr("By %1").arg(author);
                     }
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                     font: Tokens.font.body.small
                     wrapMode: Text.WordWrap
                 }
@@ -219,7 +220,7 @@ PageBase {
                     Layout.fillWidth: true
                     visible: text
                     text: root.plugin?.description ?? ""
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.small
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 }
@@ -262,7 +263,7 @@ PageBase {
             Layout.bottomMargin: Tokens.spacing.small
             visible: root.hasCustomPage && !root.customPage
             text: Tr.tr("This plugin has its own settings page. Enable the plugin to use it.")
-            color: Colours.palette.m3outline
+            color: Colours.palette.outline
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
         }
@@ -290,7 +291,7 @@ PageBase {
             // Not when the quick toggles below are all there is to configure
             visible: root.generatedRows && root.rows.length === 0 && root.quickToggles.length === 0
             text: Tr.tr("This plugin has no configurable settings.")
-            color: Colours.palette.m3outline
+            color: Colours.palette.outline
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
         }
@@ -376,7 +377,7 @@ PageBase {
                 Layout.leftMargin: Tokens.padding.small
                 Layout.topMargin: Tokens.spacing.small
                 text: modelData
-                color: Colours.palette.m3error
+                color: Colours.palette.error
                 font: Tokens.font.body.small
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             }
@@ -461,7 +462,7 @@ PageBase {
                 StyledText {
                     anchors.fill: parent
                     text: Tr.tr("This deletes the plugin directory. Its saved settings are kept.")
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.medium
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     verticalAlignment: Text.AlignTop

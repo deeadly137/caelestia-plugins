@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Services.UPower
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import qs.utils
@@ -61,7 +62,7 @@ Item {
                         return "battery_full";
                     return Icons.getBatteryIcon(modelData.percentage, false);
                 }
-                color: modelData.percentage > 0.2 ? Colours.palette.m3secondary : Colours.palette.m3error
+                color: modelData.percentage > 0.2 ? Colours.palette.secondary : Colours.palette.error
                 fill: 1
             }
         }

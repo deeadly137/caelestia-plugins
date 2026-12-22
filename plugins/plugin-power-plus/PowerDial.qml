@@ -27,11 +27,11 @@ Item {
         NumberAnimation { duration: 85; easing.type: Easing.OutCubic }
     }
 
-    property color accent: colours.m3primary
-    property color accentForeground: colours.m3onPrimary
-    property color optionColour: colours.m3surfaceContainerHigh
-    readonly property color primaryColour: colours.m3primary
-    readonly property color outlineVariantColour: colours.m3outlineVariant
+    property color accent: colours.primary
+    property color accentForeground: colours.onPrimary
+    property color optionColour: colours.surfaceContainerHigh
+    readonly property color primaryColour: colours.primary
+    readonly property color outlineVariantColour: colours.outlineVariant
     property string fontFamily: "GoogleSansFlex"
     property string iconFontFamily: "Material Symbols Rounded"
     property string dialStyle: "rim"
@@ -105,7 +105,7 @@ Item {
             fillColor: "transparent"
             strokeWidth: 6
             capStyle: ShapePath.RoundCap
-            strokeColor: Qt.alpha(root.colours.m3secondaryContainer, 0.55)
+            strokeColor: Qt.alpha(root.colours.secondaryContainer, 0.55)
             PathSvg { path: root.arcSvg(root.centerX, root.centerY, root.trackRadius, root.remainingTrackStart, root.maxTrackAngle) }
         }
     }
@@ -273,7 +273,7 @@ Item {
                         x: (parent.width - iconMetrics.tightBoundingRect.width) / 2 - iconMetrics.tightBoundingRect.x
                         y: (parent.height - iconMetrics.tightBoundingRect.height) / 2 - iconMetrics.tightBoundingRect.y - baselineOffset
                         text: option.modelData.icon
-                        color: option.current ? root.accentForeground : root.colours.m3onSurfaceVariant
+                        color: option.current ? root.accentForeground : root.colours.onSurfaceVariant
                         font.family: root.iconFontFamily
                         font.pixelSize: 24
                         font.variableAxes: ({ "FILL": option.current ? 1 : 0, "wght": 500, "GRAD": 0, "opsz": 24 })

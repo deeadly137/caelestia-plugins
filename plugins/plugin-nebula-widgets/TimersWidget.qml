@@ -8,10 +8,11 @@ import M3Shapes
 import Caelestia.Components
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
+import Caelestia.State
 import qs.components
 import qs.components.controls
 import qs.services
-import Caelestia.State
 import deeadly137.nebulawidgets
 
 Item {
@@ -35,7 +36,7 @@ Item {
     readonly property bool stopwatchActive: NebulaFocus.timer.isStopwatch
     readonly property bool isTabRunning: selectedTab === "stopwatch" ? (stopwatchActive && NebulaFocus.timer.running) : (focusActive && NebulaFocus.timer.running)
     readonly property real ringProgress: selectedTab === "stopwatch" ? (stopwatchActive ? ((NebulaFocus.timer.elapsed % 60) / 60) : 0) : (focusActive ? NebulaFocus.timer.progress : 0)
-    readonly property color accentColor: selectedTab === "stopwatch" ? Colours.palette.m3secondary : (NebulaFocus.timer.phase === "focus" ? Colours.palette.m3primary : Colours.palette.m3tertiary)
+    readonly property color accentColor: selectedTab === "stopwatch" ? Colours.palette.secondary : (NebulaFocus.timer.phase === "focus" ? Colours.palette.primary : Colours.palette.tertiary)
     readonly property string mainDisplay: selectedTab === "stopwatch" ? (stopwatchActive ? NebulaFocus.timer.display : "00:00") : (focusActive ? NebulaFocus.timer.display : `${String(NebulaFocus.timer.focusMins).padStart(2, "0")}:00`)
     readonly property int focusDurationMins: Math.round((NebulaFocus.timer.sessionActive ? NebulaFocus.timer.phaseTotal : NebulaFocus.timer.durationSecs) / 60)
     readonly property string stateLabel: selectedTab === "stopwatch" ? ((stopwatchActive && NebulaFocus.timer.running) ? Tr.tr("Running") : Tr.tr("Stopwatch")) : (focusActive ? (NebulaFocus.timer.running ? (NebulaFocus.timer.phase === "focus" ? Tr.tr("Focusing") : Tr.tr("Break")) : (NebulaFocus.timer.sessionActive ? Tr.tr("Paused") : Tr.tr("Focus"))) : Tr.tr("Focus"))
@@ -112,7 +113,7 @@ Item {
             MaterialIcon {
                 Layout.alignment: Qt.AlignHCenter
                 text: "timer_off"
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 font.pointSize: Math.round(22 * root.s)
             }
 
@@ -120,7 +121,7 @@ Item {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 text: Tr.tr("Timers need the Focus plugin")
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 font.pointSize: Math.round(10 * root.s)
                 wrapMode: Text.WordWrap
             }
@@ -182,7 +183,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: root.mainDisplay
                         font: Tokens.font.clock.size(Math.max(11, Math.round((shell.isShaped ? 17 : 21) * root.s))).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         elide: Text.ElideRight
                     }
 
@@ -201,7 +202,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: root.compactStateLabel
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.84)).weight(Font.Medium).build()
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             elide: Text.ElideRight
                         }
                     }
@@ -257,7 +258,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: root.mainDisplay
                         font: Tokens.font.clock.size(Math.max(12, Math.round(19 * root.s))).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         elide: Text.ElideRight
                     }
 
@@ -325,7 +326,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: `${root.focusDurationMins} min` + (NebulaFocus.timer.completedSessions > 0 ? ` · #${NebulaFocus.timer.completedSessions + 1}` : "")
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.92)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         elide: Text.ElideRight
                     }
 
@@ -459,14 +460,14 @@ Item {
                         MaterialIcon {
                             text: "local_fire_department"
                             fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.85)).build()
-                            color: Colours.palette.m3onPrimaryContainer
+                            color: Colours.palette.onPrimaryContainer
                         }
 
                         StyledText {
                             Layout.minimumWidth: 0
                             text: NebulaFocus.ledger.fmt(NebulaFocus.ledger.todaySecs)
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).weight(Font.Bold).build()
-                            color: Colours.palette.m3onPrimaryContainer
+                            color: Colours.palette.onPrimaryContainer
                             elide: Text.ElideRight
                         }
                     }
@@ -511,7 +512,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: root.mainDisplay
                             font: Tokens.font.clock.size(Math.max(14, Math.round(27 * root.s))).weight(Font.Bold).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
 
@@ -532,7 +533,7 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: root.compactStateLabel + (root.selectedTab === "focus" && NebulaFocus.timer.completedSessions > 0 ? (" · #" + (NebulaFocus.timer.completedSessions + 1)) : "")
                                 font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).weight(Font.Medium).build()
-                                color: Colours.palette.m3onSecondaryContainer
+                                color: Colours.palette.onSecondaryContainer
                                 elide: Text.ElideRight
                             }
                         }
@@ -581,7 +582,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: "remove"
                                 fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                                color: Colours.palette.m3onSurface
+                                color: Colours.palette.onSurface
                             }
 
                             StateLayer {
@@ -597,7 +598,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: Tr.tr("%1m").arg(root.focusDurationMins)
                             font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.DemiBold).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
 
@@ -613,7 +614,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: "add"
                                 fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                                color: Colours.palette.m3onSurface
+                                color: Colours.palette.onSurface
                             }
 
                             StateLayer {
@@ -641,13 +642,13 @@ Item {
                         radius: Math.round(15 * root.s)
                         color: active ? shell.primaryContainerTint : shell.innerSurfaceStrong
                         border.width: active ? 1 : 0
-                        border.color: Colours.palette.m3primary
+                        border.color: Colours.palette.primary
 
                         StyledText {
                             anchors.centerIn: parent
                             text: presetChip.modelData + "m"
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).weight(presetChip.active ? Font.Bold : Font.Medium).build()
-                            color: presetChip.active ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
+                            color: presetChip.active ? Colours.palette.onPrimaryContainer : Colours.palette.onSurface
                         }
 
                         StateLayer {

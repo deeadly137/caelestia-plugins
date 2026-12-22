@@ -7,6 +7,8 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Models
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -95,8 +97,8 @@ StyledWindow {
         id: imageDialog
 
         title: "Select an image"
-        filterLabel: "Image files"
-        filters: Images.validImageExtensions.concat(["gif", "apng"])
+        filters: FileSystemModel.Files
+        nameFilters: Images.validImageExtensions.concat(["gif", "apng"]).map(ext => "*." + ext)
 
         onAccepted: path => {
             if (window.imageTarget !== "")
@@ -118,9 +120,9 @@ StyledWindow {
         x: rightX + width + window.gap <= window.screenWidth ? rightX : Math.max(window.gap, targetX - width - window.gap)
         y: Math.max(window.gap, Math.min(targetY, window.screenHeight - height - window.gap))
         radius: Tokens.rounding.extraLarge
-        color: Qt.alpha(Colours.tPalette.m3surfaceContainer, 0.97)
+        color: Qt.alpha(Colours.tPalette.surfaceContainer, 0.97)
         border.width: 1
-        border.color: Colours.palette.m3outlineVariant
+        border.color: Colours.palette.outlineVariant
         opacity: window.open ? 1 : 0
         scale: window.open ? 1 : 0.92
         transformOrigin: Item.Left
@@ -167,7 +169,7 @@ StyledWindow {
                     Layout.fillWidth: true
                     text: Widgets.label(window.cfg)
                     elide: Text.ElideRight
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     font.family: window.family
                     font.pixelSize: 16
                     font.weight: Font.DemiBold
@@ -258,7 +260,7 @@ StyledWindow {
                     text: "aspect_ratio"
                     font.family: Tokens.font.icon.medium.family
                     font.pixelSize: 22
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                 }
 
                 StyledSlider {
@@ -273,7 +275,7 @@ StyledWindow {
                     text: Math.round((window.cfg.scale ?? 1) * 100) + "%"
                     font.family: window.family
                     font.pixelSize: 12
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                 }
             }
 
@@ -312,7 +314,7 @@ StyledWindow {
                             width: 40
                             height: 40
                             radius: active ? height / 2 : Tokens.rounding.medium
-                            color: active ? Colours.tPalette.m3secondaryContainer : chipMouse.containsMouse ? Qt.alpha(Colours.palette.m3onSurface, 0.08) : "transparent"
+                            color: active ? Colours.tPalette.secondaryContainer : chipMouse.containsMouse ? Qt.alpha(Colours.palette.onSurface, 0.08) : "transparent"
 
                             Behavior on radius {
                                 NumberAnimation {
@@ -326,7 +328,7 @@ StyledWindow {
                                 width: 22
                                 height: width
                                 shape: MaterialShape[chip.modelData] ?? MaterialShape.Circle
-                                color: chip.active ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3primary
+                                color: chip.active ? Colours.palette.onSecondaryContainer : Colours.palette.primary
                             }
 
                             MouseArea {
@@ -351,7 +353,7 @@ StyledWindow {
                     text: "aspect_ratio"
                     font.family: Tokens.font.icon.medium.family
                     font.pixelSize: 22
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                 }
 
                 StyledSlider {
@@ -366,7 +368,7 @@ StyledWindow {
                     text: Math.round(window.cfg.size ?? window.kind.size)
                     font.family: window.family
                     font.pixelSize: 12
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                 }
             }
 
@@ -378,7 +380,7 @@ StyledWindow {
                     text: "opacity"
                     font.family: Tokens.font.icon.medium.family
                     font.pixelSize: 22
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                 }
 
                 StyledSlider {
@@ -393,7 +395,7 @@ StyledWindow {
                     text: Math.round((window.cfg.opacity ?? 1) * 100) + "%"
                     font.family: window.family
                     font.pixelSize: 12
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                 }
             }
 
@@ -415,7 +417,7 @@ StyledWindow {
                         radius: width / 2
                         color: Widgets.palette(modelData).fill
                         border.width: active ? 3 : 1
-                        border.color: active ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
+                        border.color: active ? Colours.palette.primary : Colours.palette.outlineVariant
 
                         MouseArea {
                             anchors.fill: parent
@@ -490,7 +492,7 @@ StyledWindow {
 
         Text {
             text: choiceRow.label
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             font.family: window.family
             font.pixelSize: 12
         }
@@ -528,7 +530,7 @@ StyledWindow {
         Text {
             Layout.fillWidth: true
             text: switchRow.label
-            color: Colours.palette.m3onSurface
+            color: Colours.palette.onSurface
             font.family: window.family
             font.pixelSize: 14
         }

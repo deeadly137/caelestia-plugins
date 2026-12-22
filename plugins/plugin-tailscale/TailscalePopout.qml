@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -79,7 +80,7 @@ ColumnLayout {
             StyledText {
                 Layout.fillWidth: true
                 text: root.ts?.tailnet ? `${root.ts.stateLabel} · ${root.ts.tailnet}` : (root.ts?.stateLabel ?? "")
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 font: Tokens.font.body.small
                 elide: Text.ElideRight
             }
@@ -105,7 +106,7 @@ ColumnLayout {
         Layout.rightMargin: Tokens.padding.extraSmall
         visible: (root.ts?.error ?? "").length > 0
         text: root.ts?.error ?? ""
-        color: Colours.palette.m3error
+        color: Colours.palette.error
         font: Tokens.font.body.small
         wrapMode: Text.WordWrap
     }
@@ -113,8 +114,8 @@ ColumnLayout {
     IconTextButton {
         Layout.fillWidth: true
         visible: root.ts?.needsOperator ?? false
-        inactiveColour: Colours.palette.m3primaryContainer
-        inactiveOnColour: Colours.palette.m3onPrimaryContainer
+        inactiveColour: Colours.palette.primaryContainer
+        inactiveOnColour: Colours.palette.onPrimaryContainer
         verticalPadding: Tokens.padding.extraSmall
         icon: "admin_panel_settings"
         text: qsTr("Allow control (asks for your password)")
@@ -125,8 +126,8 @@ ColumnLayout {
     IconTextButton {
         Layout.fillWidth: true
         visible: root.ts?.needsLogin ?? false
-        inactiveColour: Colours.palette.m3primaryContainer
-        inactiveOnColour: Colours.palette.m3onPrimaryContainer
+        inactiveColour: Colours.palette.primaryContainer
+        inactiveOnColour: Colours.palette.onPrimaryContainer
         verticalPadding: Tokens.padding.extraSmall
         icon: "login"
         text: qsTr("Log in")
@@ -154,7 +155,7 @@ ColumnLayout {
 
             MaterialIcon {
                 text: root.osIcon(root.ts?.thisDevice?.os ?? "")
-                color: Colours.palette.m3primary
+                color: Colours.palette.primary
             }
 
             StyledText {
@@ -165,13 +166,13 @@ ColumnLayout {
 
             StyledText {
                 text: root.ts?.thisDevice?.ip ?? ""
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 font: Tokens.font.body.small
             }
 
             MaterialIcon {
                 text: "content_copy"
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 fontStyle: Tokens.font.icon.small
             }
         }
@@ -203,7 +204,7 @@ ColumnLayout {
 
             MaterialIcon {
                 text: root.ts?.exitNode ? "public" : "public_off"
-                color: root.ts?.exitNode ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                color: root.ts?.exitNode ? Colours.palette.primary : Colours.palette.onSurfaceVariant
             }
 
             StyledText {
@@ -215,7 +216,7 @@ ColumnLayout {
             MaterialIcon {
                 visible: (root.ts?.exitNodeOptions.length ?? 0) > 0
                 text: root.exitPicker ? "expand_less" : "expand_more"
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
             }
         }
     }
@@ -252,7 +253,7 @@ ColumnLayout {
 
                 MaterialIcon {
                     text: option.current ? "radio_button_checked" : "radio_button_unchecked"
-                    color: option.current ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                    color: option.current ? Colours.palette.primary : Colours.palette.onSurfaceVariant
                 }
 
                 StyledText {
@@ -264,7 +265,7 @@ ColumnLayout {
                 StyledText {
                     visible: !!option.modelData && !option.modelData.online
                     text: qsTr("offline")
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.small
                 }
             }
@@ -319,7 +320,7 @@ ColumnLayout {
 
                 MaterialIcon {
                     text: root.osIcon(peer.modelData.os)
-                    color: peer.modelData.online ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
+                    color: peer.modelData.online ? Colours.palette.onSurface : Colours.palette.onSurfaceVariant
                 }
 
                 ColumnLayout {
@@ -342,7 +343,7 @@ ColumnLayout {
                                 parts.push(`↓${root.ts.formatBytes(peer.modelData.rx)} ↑${root.ts.formatBytes(peer.modelData.tx)}`);
                             return parts.join(" · ");
                         }
-                        color: peer.modelData.keyExpired ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
+                        color: peer.modelData.keyExpired ? Colours.palette.error : Colours.palette.onSurfaceVariant
                         font: Tokens.font.body.small
                         elide: Text.ElideRight
                     }
@@ -350,7 +351,7 @@ ColumnLayout {
 
                 MaterialIcon {
                     text: "content_copy"
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     fontStyle: Tokens.font.icon.small
                 }
             }
@@ -361,7 +362,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: (root.ts?.running ?? false) && root.shownPeers.length === 0
         text: root.settings.showOffline ? qsTr("No other devices in this tailnet") : qsTr("No other devices are online")
-        color: Colours.palette.m3onSurfaceVariant
+        color: Colours.palette.onSurfaceVariant
         font: Tokens.font.body.small
     }
 
@@ -369,7 +370,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: (root.ts?.running ?? false) && root.shownPeers.length > 8
         text: qsTr("and %1 more").arg(root.shownPeers.length - 8)
-        color: Colours.palette.m3onSurfaceVariant
+        color: Colours.palette.onSurfaceVariant
         font: Tokens.font.body.small
     }
 
@@ -443,7 +444,7 @@ ColumnLayout {
 
                 MaterialIcon {
                     text: account.modelData.current ? "radio_button_checked" : "radio_button_unchecked"
-                    color: account.modelData.current ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                    color: account.modelData.current ? Colours.palette.primary : Colours.palette.onSurfaceVariant
                 }
 
                 StyledText {
@@ -458,8 +459,8 @@ ColumnLayout {
     IconTextButton {
         Layout.fillWidth: true
         Layout.topMargin: Tokens.spacing.medium
-        inactiveColour: Colours.palette.m3primaryContainer
-        inactiveOnColour: Colours.palette.m3onPrimaryContainer
+        inactiveColour: Colours.palette.primaryContainer
+        inactiveOnColour: Colours.palette.onPrimaryContainer
         verticalPadding: Tokens.padding.extraSmall
         icon: "open_in_new"
         text: qsTr("Admin console")
@@ -469,7 +470,7 @@ ColumnLayout {
     component SectionLabel: StyledText {
         Layout.topMargin: Tokens.spacing.small
         Layout.fillWidth: true
-        color: Colours.palette.m3onSurfaceVariant
+        color: Colours.palette.onSurfaceVariant
         font: Tokens.font.body.builders.small.weight(Font.Medium).build()
     }
 

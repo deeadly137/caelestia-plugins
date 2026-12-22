@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
 import qs.services
@@ -44,7 +45,7 @@ RowLayout {
 
         StyledText {
             text: Cpu.temperature > 0 ? qsTr("CPU %1% · %2°C").arg((Cpu.percentage * 100).toFixed(0)).arg(Math.round(Cpu.temperature)) : qsTr("CPU %1%").arg((Cpu.percentage * 100).toFixed(0))
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             font: Tokens.font.body.small
         }
     }

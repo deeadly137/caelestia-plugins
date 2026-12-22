@@ -7,6 +7,7 @@ import Caelestia
 import Caelestia.Components
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.effects
@@ -248,7 +249,7 @@ PageBase {
         //     Layout.alignment: Qt.AlignHCenter
         //     visible: root.allPlugins.length === 0
         //     text: qsTr("No plugins found in %1").arg("~/.config/caelestia/plugins")
-        //     color: Colours.palette.m3outline
+        //     color: Colours.palette.outline
         //     font: Tokens.font.body.medium
         // }
 
@@ -328,13 +329,13 @@ PageBase {
                 Layout.fillWidth: true
                 first: true
                 text: qsTr("Installed plugins")
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
                 font: Tokens.font.title.medium
             }
 
             StyledText {
                 text: qsTr("Update automatically")
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 font: Tokens.font.body.small
             }
 
@@ -379,7 +380,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.small
             visible: root.installedPlugins.length === 0 || root.shownInstalled.length === 0
             text: root.installedPlugins.length === 0 ? qsTr("No plugins installed.") : qsTr("No installed plugins match.")
-            color: Colours.palette.m3outline
+            color: Colours.palette.outline
             font: Tokens.font.body.medium
         }
 
@@ -390,7 +391,7 @@ PageBase {
         // Store
         SectionHeader {
             text: qsTr("Browse plugins")
-            color: Colours.palette.m3onSurface
+            color: Colours.palette.onSurface
             font: Tokens.font.title.medium
         }
 
@@ -399,7 +400,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.small
             visible: PluginList.loading
             text: qsTr("Loading plugins...")
-            color: Colours.palette.m3outline
+            color: Colours.palette.outline
             font: Tokens.font.body.medium
         }
 
@@ -408,7 +409,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.small
             visible: PluginList.error.length > 0
             text: PluginList.fromCache ? qsTr("Offline (%1) - showing the list from %2").arg(PluginList.error).arg(new Date(PluginList.fetchedAt).toLocaleString(Qt.locale(), Locale.ShortFormat)) : qsTr("Could not load plugin list: %1").arg(PluginList.error)
-            color: Colours.palette.m3error
+            color: Colours.palette.error
             font: Tokens.font.body.medium
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
@@ -418,7 +419,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.small
             visible: !PluginList.loading && PluginList.error.length === 0 && root.storePlugins.length === 0
             text: qsTr("No plugins available.")
-            color: Colours.palette.m3outline
+            color: Colours.palette.outline
             font: Tokens.font.body.medium
         }
 
@@ -427,7 +428,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.small
             visible: Plugins.installError.length > 0
             text: qsTr("Installation failed: %1").arg(Plugins.installError)
-            color: Colours.palette.m3error
+            color: Colours.palette.error
             font: Tokens.font.body.medium
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
@@ -448,7 +449,7 @@ PageBase {
             StyledText {
                 Layout.fillWidth: true
                 text: root.query.length > 0 ? qsTr("No plugins match “%1”.").arg(root.query) : qsTr("No plugins to install in this category.")
-                color: Colours.palette.m3outline
+                color: Colours.palette.outline
                 font: Tokens.font.body.medium
                 wrapMode: Text.WordWrap
             }
@@ -519,7 +520,7 @@ PageBase {
         //         first: index === 0
         //         last: index === root.issueList.length - 1
         //         icon: "error"
-        //         iconColour: Colours.palette.m3error
+        //         iconColour: Colours.palette.error
         //         label: modelData.name || modelData.dir
         //         subtext: modelData.error
         //     }
@@ -532,12 +533,13 @@ PageBase {
         property alias plugins: model.values
 
         Layout.fillWidth: true
-        implicitHeight: animatedContentHeight
+        implicitHeight: contentHeight
 
         cellWidth: 300 // Minimum cell width, elements stretch to fill complete view width
+        fillWidth: true
         rowSpacing: Tokens.spacing.large
         columnSpacing: Tokens.spacing.large
-        estimatedRowHeight: 426 // Height per plugin card with default tokens and 2 line description, at nexus initial size
+        estimatedItemHeight: 426 // Height per plugin card with default tokens and 2 line description, at nexus initial size
 
         asynchronous: true
         cacheBuffer: 400
@@ -547,9 +549,7 @@ PageBase {
         stiffness: 380
         damping: 0.8
 
-        enterDuration: Tokens.anim.durations.expressiveDefaultEffects
         removeDuration: Tokens.anim.durations.expressiveDefaultEffects
-        easing: Tokens.anim.expressiveDefaultEffects
 
         useCustomViewport: true
         viewport: {
@@ -598,10 +598,10 @@ PageBase {
         implicitWidth: chipRow.implicitWidth + Tokens.padding.medium * 2
         implicitHeight: chipRow.implicitHeight + Tokens.padding.extraSmall * 2
         radius: Tokens.rounding.full
-        color: chip.selected ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
+        color: chip.selected ? Colours.palette.secondaryContainer : Colours.tPalette.surfaceContainer
 
         StateLayer {
-            color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+            color: chip.selected ? Colours.palette.onSecondaryContainer : Colours.palette.onSurface
             onClicked: chip.clicked()
         }
 
@@ -615,21 +615,21 @@ PageBase {
             MaterialIcon {
                 visible: chip.icon.length > 0
                 text: chip.icon
-                color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                color: chip.selected ? Colours.palette.onSecondaryContainer : Colours.palette.onSurfaceVariant
                 fontStyle: Tokens.font.icon.small
                 fill: chip.selected ? 1 : 0
             }
 
             StyledText {
                 text: chip.text
-                color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                color: chip.selected ? Colours.palette.onSecondaryContainer : Colours.palette.onSurface
                 font: Tokens.font.label.medium
             }
 
             StyledText {
                 visible: chip.count >= 0
                 text: chip.count
-                color: chip.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3outline
+                color: chip.selected ? Colours.palette.onSecondaryContainer : Colours.palette.outline
                 font: Tokens.font.label.small
                 opacity: 0.8
             }
@@ -658,7 +658,7 @@ PageBase {
             Layout.fillWidth: true
             implicitHeight: Math.round(width * 0.36)
             radius: Tokens.rounding.extraLarge
-            color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
+            color: Colours.layer(Colours.palette.surfaceContainerHighest, 2)
 
             ListView {
                 id: slides
@@ -697,15 +697,15 @@ PageBase {
 
                             GradientStop {
                                 position: 0
-                                color: Qt.alpha(Colours.palette.m3surface, 0.94)
+                                color: Qt.alpha(Colours.palette.surface, 0.94)
                             }
                             GradientStop {
                                 position: 0.45
-                                color: Qt.alpha(Colours.palette.m3surface, 0.7)
+                                color: Qt.alpha(Colours.palette.surface, 0.7)
                             }
                             GradientStop {
                                 position: 0.8
-                                color: Qt.alpha(Colours.palette.m3surface, 0)
+                                color: Qt.alpha(Colours.palette.surface, 0)
                             }
                         }
                     }
@@ -721,7 +721,7 @@ PageBase {
                             implicitWidth: featuredRow.implicitWidth + Tokens.padding.medium * 2
                             implicitHeight: featuredRow.implicitHeight + Tokens.padding.extraSmall * 2
                             radius: Tokens.rounding.full
-                            color: Colours.palette.m3primaryContainer
+                            color: Colours.palette.primaryContainer
 
                             RowLayout {
                                 id: featuredRow
@@ -732,13 +732,13 @@ PageBase {
                                 MaterialIcon {
                                     text: "star"
                                     fill: 1
-                                    color: Colours.palette.m3onPrimaryContainer
+                                    color: Colours.palette.onPrimaryContainer
                                     fontStyle: Tokens.font.icon.small
                                 }
 
                                 StyledText {
                                     text: qsTr("Featured")
-                                    color: Colours.palette.m3onPrimaryContainer
+                                    color: Colours.palette.onPrimaryContainer
                                     font: Tokens.font.label.medium
                                 }
                             }
@@ -754,7 +754,7 @@ PageBase {
                         StyledText {
                             Layout.fillWidth: true
                             text: slide.modelData.description ?? ""
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             font: Tokens.font.body.medium
                             wrapMode: Text.WordWrap
                             maximumLineCount: 3
@@ -815,7 +815,7 @@ PageBase {
                     implicitWidth: dot.index === carousel.current ? 20 : 8
                     implicitHeight: 8
                     radius: Tokens.rounding.full
-                    color: dot.index === carousel.current ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
+                    color: dot.index === carousel.current ? Colours.palette.primary : Colours.palette.outlineVariant
 
                     StateLayer {
                         onClicked: carousel.current = dot.index
@@ -846,10 +846,26 @@ PageBase {
         // TODO: it won't have the installed property, it would be more like checking instanceof PluginManifest vs another type
         readonly property bool isInstalled: modelData.installed ?? false
 
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         radius: Tokens.rounding.extraLarge
 
         implicitHeight: heroWrapper.implicitHeight + detailLayout.implicitHeight + detailLayout.anchors.topMargin + detailLayout.anchors.margins
+
+        // New cards grow in and removed ones shrink out; the grid only flags the state
+        opacity: LazyGridView.adding || LazyGridView.removing ? 0 : 1
+        scale: LazyGridView.adding || LazyGridView.removing ? 0.8 : 1
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        Behavior on scale {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
 
         ClipRect {
             id: heroWrapper
@@ -858,13 +874,13 @@ PageBase {
             anchors.right: parent.right
             implicitHeight: width * 9 / 16
 
-            color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
+            color: Colours.layer(Colours.palette.surfaceContainerHighest, 2)
             radius: Tokens.rounding.extraLarge
 
             MaterialIcon {
                 anchors.centerIn: parent
                 text: "image"
-                color: Colours.palette.m3outline
+                color: Colours.palette.outline
                 fontStyle: Tokens.font.icon.extraLarge
                 opacity: 1 - heroImage.opacity
             }
@@ -897,7 +913,7 @@ PageBase {
                 implicitWidth: badgeSize
                 implicitHeight: badgeSize
                 radius: Tokens.rounding.large
-                color: Colours.tPalette.m3surfaceContainerHigh
+                color: Colours.tPalette.surfaceContainerHigh
 
                 Image {
                     id: logoImage
@@ -915,7 +931,7 @@ PageBase {
                     anchors.centerIn: parent
                     visible: !logoImage.visible
                     text: plugin.modelData.icon || "extension" // manifests report "" for a missing icon
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                     fontStyle: Tokens.font.icon.medium
                 }
             }
@@ -930,7 +946,7 @@ PageBase {
                 implicitWidth: invalidRow.implicitWidth + Tokens.padding.medium * 2
                 implicitHeight: invalidRow.implicitHeight + Tokens.padding.extraSmall * 2
                 radius: Tokens.rounding.full
-                color: Colours.palette.m3errorContainer
+                color: Colours.palette.errorContainer
 
                 RowLayout {
                     id: invalidRow
@@ -940,13 +956,13 @@ PageBase {
 
                     MaterialIcon {
                         text: "error"
-                        color: Colours.palette.m3onErrorContainer
+                        color: Colours.palette.onErrorContainer
                         fontStyle: Tokens.font.icon.small
                     }
 
                     StyledText {
                         text: qsTr("Invalid")
-                        color: Colours.palette.m3onErrorContainer
+                        color: Colours.palette.onErrorContainer
                         font: Tokens.font.label.small
                     }
                 }
@@ -976,7 +992,7 @@ PageBase {
                 Layout.topMargin: -parent.spacing / 2
                 Layout.fillWidth: true
                 text: qsTr("By %1").arg(plugin.modelData.author)
-                color: Colours.palette.m3outline
+                color: Colours.palette.outline
                 font: Tokens.font.body.small
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             }
@@ -986,7 +1002,7 @@ PageBase {
                 Layout.topMargin: Tokens.spacing.extraSmall
                 visible: !(plugin.modelData.valid ?? true)
                 text: plugin.modelData.error || qsTr("Invalid manifest")
-                color: Colours.palette.m3error
+                color: Colours.palette.error
                 font: Tokens.font.body.small
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 maximumLineCount: 3
@@ -999,7 +1015,7 @@ PageBase {
                 Layout.topMargin: Tokens.spacing.extraSmall
                 visible: !plugin.isInstalled && (plugin.modelData.compatibility ?? "").length > 0
                 text: qsTr("Cannot be installed: %1").arg(plugin.modelData.compatibility ?? "")
-                color: Colours.palette.m3error
+                color: Colours.palette.error
                 font: Tokens.font.body.small
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 maximumLineCount: 3
@@ -1011,7 +1027,7 @@ PageBase {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 text: plugin.modelData.description
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 font: Tokens.font.body.small
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             }
@@ -1029,14 +1045,14 @@ PageBase {
 
                         required property string modelData
 
-                        color: Colours.palette.m3tertiaryContainer
+                        color: Colours.palette.tertiaryContainer
                         radius: Tokens.rounding.full
 
                         implicitWidth: tagText.implicitWidth + Tokens.padding.medium * 2
                         implicitHeight: tagText.implicitHeight + Tokens.padding.extraSmall * 2
 
                         StateLayer {
-                            color: Colours.palette.m3onTertiaryContainer
+                            color: Colours.palette.onTertiaryContainer
                             onClicked: root.searchFor(tag.modelData)
                         }
 
@@ -1045,7 +1061,7 @@ PageBase {
 
                             anchors.centerIn: parent
                             text: parent.modelData
-                            color: Colours.palette.m3onTertiaryContainer
+                            color: Colours.palette.onTertiaryContainer
                             font: Tokens.font.label.small
                         }
                     }
@@ -1155,7 +1171,7 @@ PageBase {
 
             Rectangle {
                 anchors.fill: parent
-                color: Qt.alpha(Colours.palette.m3scrim, 0.4)
+                color: Qt.alpha("black", 0.4)
             }
         }
 
@@ -1173,7 +1189,7 @@ PageBase {
             width: Math.min(parent.width - Tokens.padding.extraLarge * 2, 440)
             implicitHeight: content.implicitHeight + Tokens.padding.extraLarge * 2
             radius: Tokens.rounding.extraLarge
-            color: Colours.palette.m3surfaceContainerHigh
+            color: Colours.palette.surfaceContainerHigh
             scale: dialog.open ? 1 : 0.92
 
             MouseArea {
@@ -1197,7 +1213,7 @@ PageBase {
                 StyledText {
                     Layout.fillWidth: true
                     text: qsTr("Plugins run with your permissions and are not checked by Caelestia. Install only plugins you trust; nothing runs until you enable it.")
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.medium
                     wrapMode: Text.WordWrap
                 }

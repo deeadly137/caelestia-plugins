@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import deeadly137.nebulawidgets
@@ -15,8 +16,8 @@ RowLayout {
 
     property string title: ""
     property string icon: ""
-    property color iconColor: Colours.palette.m3primary
-    property color titleColor: Colours.palette.m3onSurfaceVariant
+    property color iconColor: Colours.palette.primary
+    property color titleColor: Colours.palette.onSurfaceVariant
     property real scaleFactor: 1.0
     default property alias actions: actionsSlot.data
 

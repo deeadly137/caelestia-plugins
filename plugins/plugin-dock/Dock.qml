@@ -12,6 +12,7 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.effects
@@ -341,7 +342,7 @@ Item {
 
         readonly property var appsValues: DesktopEntries.applications.values
 
-        color: root.modelDataArray.length > 0 ? Colours.tPalette.m3surfaceContainer : "transparent"
+        color: root.modelDataArray.length > 0 ? Colours.tPalette.surfaceContainer : "transparent"
         radius: Tokens.rounding.full
 
         implicitWidth: root.horizontal ? layout.implicitWidth + root.padding * 2 : Tokens.sizes.bar.innerWidth
@@ -514,7 +515,7 @@ Item {
                         anchors.fill: parent
                         radius: Tokens.rounding.medium
 
-                        color: delegateItem.isActive ? Colours.palette.m3onSurface : "transparent"
+                        color: delegateItem.isActive ? Colours.palette.onSurface : "transparent"
                         opacity: delegateItem.isActive ? 0.1 : 0
 
                         acceptedButtons: Qt.NoButton
@@ -610,7 +611,7 @@ Item {
                     ColouredIcon {
                         anchors.fill: icon
                         source: icon.source
-                        colour: Colours.palette.m3secondary
+                        colour: Colours.palette.secondary
                         visible: root.recolourIcons
                     }
 
@@ -678,7 +679,7 @@ Item {
                             width: index === 0 && delegateItem.isActive ? 16 : 2
                             height: 2
                             radius: 1
-                            color: delegateItem.isActive ? Colours.palette.m3primary : Colours.palette.m3onSurface
+                            color: delegateItem.isActive ? Colours.palette.primary : Colours.palette.onSurface
                             scale: 0
                             y: -15
 

@@ -2,7 +2,7 @@
     "name": "tailscale",
     "displayName": "Tailscale",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "api": 1,
     "icon": "vpn_lock",
     "description": "Tailscale in the bar: connection status icon, a popout with devices, exit node, accounts and network settings, and a quick toggle.",

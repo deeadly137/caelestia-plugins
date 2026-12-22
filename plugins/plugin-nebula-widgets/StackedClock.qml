@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.I18n
 import qs.components
 import qs.services
@@ -72,8 +73,8 @@ Item {
     readonly property string dayName: Qt.formatDate(todayDate, "ddd").toLowerCase()
     readonly property string dayNumber: ordinal(todayDate.getDate())
 
-    readonly property color timeColor: roleColor(timeColorOpt, Colours.palette.m3primary)
-    readonly property color labelColor: roleColor(labelColorOpt, Colours.palette.m3onSurface)
+    readonly property color timeColor: roleColor(timeColorOpt, Colours.palette.primary)
+    readonly property color labelColor: roleColor(labelColorOpt, Colours.palette.onSurface)
     readonly property string sansFont: Tokens.font.body.large.family || "GoogleSansFlex"
     readonly property real contentWidth: dummyContent.implicitWidth
     readonly property real contentHeight: dummyContent.implicitHeight
@@ -81,25 +82,25 @@ Item {
     function roleColor(key: string, fallback: color): color {
         switch (key) {
         case "primary":
-            return Colours.palette.m3primary;
+            return Colours.palette.primary;
         case "primaryContainer":
-            return Colours.palette.m3primaryContainer;
+            return Colours.palette.primaryContainer;
         case "secondary":
-            return Colours.palette.m3secondary;
+            return Colours.palette.secondary;
         case "secondaryContainer":
-            return Colours.palette.m3secondaryContainer;
+            return Colours.palette.secondaryContainer;
         case "tertiary":
-            return Colours.palette.m3tertiary;
+            return Colours.palette.tertiary;
         case "tertiaryContainer":
-            return Colours.palette.m3tertiaryContainer;
+            return Colours.palette.tertiaryContainer;
         case "error":
-            return Colours.palette.m3error;
+            return Colours.palette.error;
         case "surface":
-            return Colours.palette.m3surface;
+            return Colours.palette.surface;
         case "onSurface":
-            return Colours.palette.m3onSurface;
+            return Colours.palette.onSurface;
         case "inverseSurface":
-            return Colours.palette.m3inverseSurface;
+            return Colours.palette.inverseSurface;
         default:
             return fallback;
         }
@@ -171,7 +172,7 @@ Item {
             layer.enabled: root.cfgShadow && !root.weActive
             layer.effect: MultiEffect {
                 shadowEnabled: true
-                shadowColor: Colours.palette.m3shadow
+                shadowColor: "black"
                 shadowOpacity: root.cfgShadowOpacity
                 shadowBlur: root.cfgShadowBlur
             }

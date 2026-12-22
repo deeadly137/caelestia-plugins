@@ -8,7 +8,6 @@ import QtQuick
 import Quickshell
 import Caelestia.Config
 import qs.services
-import qs.modules.areapicker
 import qs.modules.background
 import qs.modules.desktop
 import qs.modules.drawers
@@ -26,6 +25,7 @@ ShellRoot {
         Notifs;
         Players;
         Brightness;
+        LibConfig;
         Weather.reload();
 
         if (GlobalConfig.utilities.vpn.enabled)
@@ -47,7 +47,6 @@ ShellRoot {
     DesktopWidgets {}
     PluginServices {}
     Drawers {}
-    AreaPicker {}
 
     Loader {
         active: Config.lock.enabled
@@ -56,7 +55,9 @@ ShellRoot {
 
     // Daemons
     Shortcuts {}
+    IpcReceiver {}
     BatteryMonitor {}
+    BlurController {}
     GameMode {}
     PluginUpdates {}
     IdleInhibit {}

@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Layouts
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.I18n
 import qs.components
 import qs.services
@@ -170,7 +171,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: root.targetTitle
                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.9)).weight(Font.DemiBold).build()
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                     elide: Text.ElideRight
                 }
 
@@ -180,7 +181,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: root.daysDisplay
                     font: Tokens.font.clock.size(Math.max(12, Math.round((shell.isShaped ? 23 : 29) * root.s))).weight(Font.Bold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -202,7 +203,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: shell.isShaped ? root.subCountdownText : root.formattedDate
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.84)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         elide: Text.ElideRight
                     }
                 }
@@ -256,7 +257,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: root.daysDisplay
                         font: Tokens.font.clock.size(Math.max(12, Math.round(21 * root.s))).weight(Font.Bold).build()
-                        color: Colours.palette.m3onPrimaryContainer
+                        color: Colours.palette.onPrimaryContainer
                         elide: Text.ElideRight
                     }
 
@@ -267,7 +268,7 @@ Item {
                         visible: root.subCountdownText !== ""
                         text: root.subCountdownText
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.84)).build()
-                        color: Colours.palette.m3onPrimaryContainer
+                        color: Colours.palette.onPrimaryContainer
                         elide: Text.ElideRight
                     }
                 }
@@ -294,7 +295,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: root.targetTitle
                     font: Tokens.font.title.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).weight(Font.DemiBold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -303,7 +304,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: root.formattedDate
                     font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                     elide: Text.ElideRight
                 }
 
@@ -313,7 +314,7 @@ Item {
                     visible: root.hasValidDate
                     text: root.daysLeft > 0 ? Tr.tr("%1 weeks, %2 days left").arg(root.weeksPart).arg(root.remPart) : (root.daysLeft === 0 ? Tr.tr("Happening today") : Tr.tr("%1 days ago").arg(root.absDays))
                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.9)).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
 
@@ -341,7 +342,7 @@ Item {
                 MaterialIcon {
                     text: "event_upcoming"
                     fontStyle: Tokens.font.icon.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).build()
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                 }
 
                 StyledText {
@@ -349,7 +350,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: Tr.tr("Countdowns")
                     font: Tokens.font.title.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -367,7 +368,7 @@ Item {
                         anchors.centerIn: parent
                         text: `${root.allDisplayItems.length}`
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.92)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                     }
                 }
             }
@@ -383,7 +384,7 @@ Item {
                     visible: root.allDisplayItems.length === 0
                     text: Tr.tr("Add countdowns in Nexus")
                     font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
 
@@ -445,7 +446,7 @@ Item {
                                             anchors.centerIn: parent
                                             text: bentoItem.isHero ? "school" : "flag"
                                             fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                                            color: bentoItem.isHero ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onTertiaryContainer
+                                            color: bentoItem.isHero ? Colours.palette.onPrimaryContainer : Colours.palette.onTertiaryContainer
                                         }
                                     }
 
@@ -459,7 +460,7 @@ Item {
                                             Layout.minimumWidth: 0
                                             text: bentoItem.modelData?.title ?? ""
                                             font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.DemiBold).build()
-                                            color: Colours.palette.m3onSurface
+                                            color: Colours.palette.onSurface
                                             elide: Text.ElideRight
                                         }
 
@@ -468,7 +469,7 @@ Item {
                                             Layout.minimumWidth: 0
                                             text: NebulaFocus.ledger.formatDateShort(bentoItem.modelData?.date ?? "")
                                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                                            color: Colours.palette.m3onSurfaceVariant
+                                            color: Colours.palette.onSurfaceVariant
                                             elide: Text.ElideRight
                                         }
                                     }
@@ -481,7 +482,7 @@ Item {
                                             Layout.alignment: Qt.AlignRight
                                             text: bentoItem.dLeft > 0 ? `${bentoItem.dLeft}d` : (bentoItem.dLeft === 0 ? Tr.tr("Today") : `-${bentoItem.aDays}d`)
                                             font: Tokens.font.title.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.92)).weight(Font.Bold).build()
-                                            color: bentoItem.isHero ? Colours.palette.m3primary : Colours.palette.m3tertiary
+                                            color: bentoItem.isHero ? Colours.palette.primary : Colours.palette.tertiary
                                         }
 
                                         StyledText {
@@ -489,7 +490,7 @@ Item {
                                             visible: bentoItem.dLeft > 0
                                             text: bentoItem.wPart > 0 ? `${bentoItem.wPart}w ${bentoItem.rPart}d` : `${bentoItem.rPart}d`
                                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).build()
-                                            color: Colours.palette.m3onSurfaceVariant
+                                            color: Colours.palette.onSurfaceVariant
                                         }
                                     }
                                 }

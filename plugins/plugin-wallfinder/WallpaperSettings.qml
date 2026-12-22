@@ -6,7 +6,9 @@ import Quickshell
 import Caelestia
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Models
 import Caelestia.Plugins
+import Caelestia.Scheme
 import Caelestia.State
 import qs.components
 import qs.components.controls
@@ -22,9 +24,9 @@ ColumnLayout {
 
     required property SettingsObject settings
 
-    readonly property string currentName: Wallpapers.actualCurrent ? Wallpapers.actualCurrent.split("/").pop() : ""
+    readonly property string currentName: Wallpapers.currentCommitted ? Wallpapers.currentCommitted.split("/").pop() : ""
     readonly property string engineScene: String(root.settings.live.engineSource ?? "")
-    readonly property bool engineActive: Wallpapers.externalProvider === "deeadly137/wallfinder"
+    readonly property bool engineActive: WallpaperHooks.externalProvider === "deeadly137/wallfinder"
     property string errorText: ""
 
     // The shell's wallpaper transitions (background.wallpaperTransition), which it has no Nexus
@@ -114,7 +116,7 @@ ColumnLayout {
         Layout.topMargin: Tokens.spacing.small
         Layout.leftMargin: Tokens.padding.small
         text: root.currentName ? Tr.tr("Current wallpaper: %1").arg(root.currentName) : Tr.tr("Using the default wallpaper")
-        color: Colours.palette.m3outline
+        color: Colours.palette.outline
         font: Tokens.font.label.small
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
     }
@@ -158,7 +160,7 @@ ColumnLayout {
         Layout.leftMargin: Tokens.padding.small
         visible: root.errorText !== "" || root.engineScene !== ""
         text: root.errorText !== "" ? root.errorText : (root.engineActive ? Tr.tr("The engine is drawing the wallpaper on every monitor.") : Tr.tr("The scene starts once linux-wallpaperengine is available."))
-        color: root.errorText !== "" ? Colours.palette.m3error : Colours.palette.m3outline
+        color: root.errorText !== "" ? Colours.palette.error : Colours.palette.outline
         font: Tokens.font.label.small
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
     }
@@ -167,8 +169,8 @@ ColumnLayout {
         id: picker
 
         title: Tr.tr("Choose a live wallpaper")
-        filterLabel: Tr.tr("Videos and animated images")
-        filters: ["mp4", "m4v", "webm", "mkv", "mov", "avi", "gif", "webp"]
+        filters: FileSystemModel.Files
+        nameFilters: ["*.mp4", "*.m4v", "*.webm", "*.mkv", "*.mov", "*.avi", "*.gif", "*.webp"]
         onAccepted: path => {
             root.settings.live.source = path;
             Wallpapers.setWallpaper(path);
@@ -179,8 +181,8 @@ ColumnLayout {
         id: enginePicker
 
         title: Tr.tr("Choose a Wallpaper Engine project")
-        filterLabel: Tr.tr("Wallpaper Engine projects")
-        filters: ["json"]
+        filters: FileSystemModel.Files
+        nameFilters: ["*.json"]
         onAccepted: path => root.chooseEngineScene(path)
     }
 }

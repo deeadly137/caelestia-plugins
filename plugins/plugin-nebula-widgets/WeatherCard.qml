@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Layouts
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.I18n
 import qs.components
 import qs.services
@@ -109,7 +110,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: Weather.icon || "partly_cloudy_day"
                     fontStyle: Tokens.font.icon.builders.large.scale(WidgetMetrics.safeFontScale(root.s, shell.isShaped ? 0.92 : 1.0)).build()
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                 }
 
                 StyledText {
@@ -118,7 +119,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: Weather.cc ? Weather.temp : "--°"
                     font: Tokens.font.clock.size(Math.max(12, Math.round((shell.isShaped ? 25 : 29) * root.s))).weight(Font.Bold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -128,7 +129,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: Weather.cc ? (Weather.description || qsTr("Clear")) : qsTr("Loading...")
                     font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).weight(Font.Medium).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -139,7 +140,7 @@ Item {
                     visible: root.todayForecast !== null
                     text: Weather.formatTemp(root.todayHigh, true) + " / " + Weather.formatTemp(root.todayLow, true)
                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.82)).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
             }
@@ -183,7 +184,7 @@ Item {
                     anchors.centerIn: parent
                     text: Weather.icon || "partly_cloudy_day"
                     fontStyle: Tokens.font.icon.builders.extraLarge.scale(WidgetMetrics.safeFontScale(root.s, 1.08)).build()
-                    color: Colours.palette.m3onPrimaryContainer
+                    color: Colours.palette.onPrimaryContainer
                 }
             }
 
@@ -198,7 +199,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: Weather.cc ? Weather.temp : "--°"
                     font: Tokens.font.clock.size(Math.max(14, Math.round(30 * root.s))).weight(Font.Bold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -207,7 +208,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: Weather.cc ? (Weather.description || qsTr("Clear")) : qsTr("Fetching...")
                     font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).weight(Font.DemiBold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -216,7 +217,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: Weather.city || qsTr("Current location")
                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
             }
@@ -242,7 +243,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: Weather.formatTemp(root.todayHigh, true) + " / " + Weather.formatTemp(root.todayLow, true)
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSecondaryContainer
+                        color: Colours.palette.onSecondaryContainer
                         elide: Text.ElideRight
                     }
                 }
@@ -264,14 +265,14 @@ Item {
                         MaterialIcon {
                             text: "water_drop"
                             fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.84)).build()
-                            color: Colours.palette.m3primary
+                            color: Colours.palette.primary
                         }
 
                         StyledText {
                             Layout.minimumWidth: 0
                             text: (Weather.humidity ?? 0) + "%"
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
                     }
@@ -294,14 +295,14 @@ Item {
                         MaterialIcon {
                             text: "air"
                             fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.84)).build()
-                            color: Colours.palette.m3primary
+                            color: Colours.palette.primary
                         }
 
                         StyledText {
                             Layout.minimumWidth: 0
                             text: Math.round(Weather.windSpeed ?? 0) + " km/h"
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
                     }
@@ -327,7 +328,7 @@ Item {
                 MaterialIcon {
                     text: "location_on"
                     fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 1.0)).build()
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                 }
 
                 StyledText {
@@ -335,7 +336,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: Weather.city || qsTr("Weather")
                     font: Tokens.font.title.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 1.0)).weight(Font.DemiBold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -369,7 +370,7 @@ Item {
                         anchors.centerIn: parent
                         text: Weather.icon || "partly_cloudy_day"
                         fontStyle: Tokens.font.icon.builders.extraLarge.scale(WidgetMetrics.safeFontScale(root.s, 1.15)).build()
-                        color: Colours.palette.m3onPrimaryContainer
+                        color: Colours.palette.onPrimaryContainer
                     }
                 }
 
@@ -383,7 +384,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: Weather.cc ? Weather.temp : "--°"
                         font: Tokens.font.clock.size(Math.max(16, Math.round(34 * root.s))).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         elide: Text.ElideRight
                     }
 
@@ -392,7 +393,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: Weather.description || qsTr("Clear")
                         font: Tokens.font.body.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).weight(Font.Medium).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         elide: Text.ElideRight
                     }
 
@@ -402,7 +403,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: qsTr("H:%1  L:%2").arg(Weather.formatTemp(root.todayHigh, true)).arg(Weather.formatTemp(root.todayLow, true))
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.9)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         elide: Text.ElideRight
                     }
                 }
@@ -483,7 +484,7 @@ Item {
                                     horizontalAlignment: Text.AlignHCenter
                                     text: root.shortDayLabel(sqDayCol.modelData.date, sqDayCol.index)
                                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).weight(sqDayCol.index === 0 ? Font.Bold : Font.Medium).build()
-                                    color: sqDayCol.index === 0 ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
+                                    color: sqDayCol.index === 0 ? Colours.palette.onPrimaryContainer : Colours.palette.onSurfaceVariant
                                     elide: Text.ElideRight
                                 }
 
@@ -491,7 +492,7 @@ Item {
                                     Layout.alignment: Qt.AlignHCenter
                                     text: sqDayCol.modelData.icon || "sunny"
                                     fontStyle: Tokens.font.icon.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                                    color: sqDayCol.index === 0 ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
+                                    color: sqDayCol.index === 0 ? Colours.palette.onPrimaryContainer : Colours.palette.onSurface
                                 }
 
                                 StyledText {
@@ -500,7 +501,7 @@ Item {
                                     horizontalAlignment: Text.AlignHCenter
                                     text: Weather.formatTemp(sqDayCol.modelData.maxTempC, true) + "/" + Weather.formatTemp(sqDayCol.modelData.minTempC, true)
                                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.82)).build()
-                                    color: sqDayCol.index === 0 ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
+                                    color: sqDayCol.index === 0 ? Colours.palette.onPrimaryContainer : Colours.palette.onSurfaceVariant
                                     elide: Text.ElideRight
                                 }
 
@@ -547,7 +548,7 @@ Item {
                         anchors.centerIn: parent
                         text: Weather.icon || "partly_cloudy_day"
                         fontStyle: Tokens.font.icon.builders.large.scale(WidgetMetrics.safeFontScale(root.s, 1.0)).build()
-                        color: Colours.palette.m3onPrimaryContainer
+                        color: Colours.palette.onPrimaryContainer
                     }
                 }
 
@@ -561,7 +562,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: Weather.cc ? Weather.temp : "--°"
                         font: Tokens.font.clock.size(Math.max(14, Math.round(27 * root.s))).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         elide: Text.ElideRight
                     }
 
@@ -570,7 +571,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: Weather.description || qsTr("Clear")
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         elide: Text.ElideRight
                     }
 
@@ -579,7 +580,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: Weather.city || ""
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.84)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         elide: Text.ElideRight
                     }
                 }
@@ -591,7 +592,7 @@ Item {
                 Layout.fillHeight: true
                 Layout.topMargin: Math.round(6 * root.s)
                 Layout.bottomMargin: Math.round(6 * root.s)
-                color: Qt.alpha(Colours.palette.m3outlineVariant, 0.45)
+                color: Qt.alpha(Colours.palette.outlineVariant, 0.45)
             }
 
             RowLayout {
@@ -632,7 +633,7 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: root.formatHourLabel(hrWideCol.modelData.hour, true)
                                 font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).build()
-                                color: hrWideCol.index === 0 ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurfaceVariant
+                                color: hrWideCol.index === 0 ? Colours.palette.onPrimaryContainer : Colours.palette.onSurfaceVariant
                                 elide: Text.ElideRight
                             }
 
@@ -640,7 +641,7 @@ Item {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: hrWideCol.modelData.icon || "sunny"
                                 fontStyle: Tokens.font.icon.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                                color: hrWideCol.index === 0 ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
+                                color: hrWideCol.index === 0 ? Colours.palette.onPrimaryContainer : Colours.palette.onSurface
                             }
 
                             StyledText {
@@ -649,7 +650,7 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: Weather.formatTemp(hrWideCol.modelData.tempC, true)
                                 font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.92)).weight(Font.Bold).build()
-                                color: hrWideCol.index === 0 ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
+                                color: hrWideCol.index === 0 ? Colours.palette.onPrimaryContainer : Colours.palette.onSurface
                                 elide: Text.ElideRight
                             }
 
@@ -688,7 +689,7 @@ Item {
             MaterialIcon {
                 text: statPillRoot.icon
                 fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, statPillRoot.compact ? 0.84 : 1.0)).build()
-                color: Colours.palette.m3primary
+                color: Colours.palette.primary
             }
 
             ColumnLayout {
@@ -701,7 +702,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: statPillRoot.value
                     font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, statPillRoot.compact ? 0.84 : 0.92)).weight(Font.Bold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -711,7 +712,7 @@ Item {
                     visible: !statPillRoot.compact
                     text: statPillRoot.label
                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.82)).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
             }

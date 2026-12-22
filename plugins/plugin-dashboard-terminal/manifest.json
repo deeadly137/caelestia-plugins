@@ -2,7 +2,7 @@
     "name": "dashterminal",
     "displayName": "Dashboard Terminal",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "api": 1,
     "icon": "terminal",
     "description": "A terminal tab in the dashboard: run shell commands and see their output without opening a terminal window.",

@@ -8,6 +8,7 @@ import Quickshell.Services.UPower
 import M3Shapes
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
 import qs.components.controls
@@ -98,15 +99,15 @@ Item {
     function metricColor(kind: string): color {
         switch (kind) {
         case "cpu":
-            return Colours.palette.m3primary;
+            return Colours.palette.primary;
         case "ram":
-            return Colours.palette.m3secondary;
+            return Colours.palette.secondary;
         case "gpu":
-            return Colours.palette.m3tertiary;
+            return Colours.palette.tertiary;
         case "disk":
-            return Colours.palette.m3primary;
+            return Colours.palette.primary;
         default:
-            return ((UPower.displayDevice?.isLaptopBattery ?? false) && (UPower.displayDevice?.percentage ?? 1) <= 0.2) ? Colours.palette.m3error : Colours.palette.m3tertiary;
+            return ((UPower.displayDevice?.isLaptopBattery ?? false) && (UPower.displayDevice?.percentage ?? 1) <= 0.2) ? Colours.palette.error : Colours.palette.tertiary;
         }
     }
 
@@ -114,13 +115,13 @@ Item {
         switch (kind) {
         case "cpu":
         case "disk":
-            return Colours.palette.m3onPrimary;
+            return Colours.palette.onPrimary;
         case "ram":
-            return Colours.palette.m3onSecondary;
+            return Colours.palette.onSecondary;
         case "gpu":
-            return Colours.palette.m3onTertiary;
+            return Colours.palette.onTertiary;
         default:
-            return ((UPower.displayDevice?.isLaptopBattery ?? false) && (UPower.displayDevice?.percentage ?? 1) <= 0.2) ? Colours.palette.m3onError : Colours.palette.m3onTertiary;
+            return ((UPower.displayDevice?.isLaptopBattery ?? false) && (UPower.displayDevice?.percentage ?? 1) <= 0.2) ? Colours.palette.onError : Colours.palette.onTertiary;
         }
     }
 
@@ -251,7 +252,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: root.metricLabel(root.focusMetric) + " · " + root.metricDetail(root.focusMetric)
                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).weight(Font.DemiBold).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
             }
@@ -307,7 +308,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: root.metricLabel(dualTile.modelData)
                             font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
 
@@ -317,7 +318,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: root.metricDetail(dualTile.modelData)
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             elide: Text.ElideRight
                         }
 
@@ -387,7 +388,7 @@ Item {
                                 Layout.minimumWidth: 0
                                 text: root.metricLabel(colMeter.modelData)
                                 font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.92)).weight(Font.Bold).build()
-                                color: Colours.palette.m3onSurface
+                                color: Colours.palette.onSurface
                                 elide: Text.ElideRight
                             }
 
@@ -396,7 +397,7 @@ Item {
                                 Layout.minimumWidth: 0
                                 text: root.metricDetail(colMeter.modelData)
                                 font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).build()
-                                color: Colours.palette.m3onSurfaceVariant
+                                color: Colours.palette.onSurfaceVariant
                                 elide: Text.ElideRight
                             }
                         }
@@ -470,7 +471,7 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: root.metricLabel(sqMeter.modelData)
                                 font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
-                                color: Colours.palette.m3onSurface
+                                color: Colours.palette.onSurface
                                 elide: Text.ElideRight
                             }
 
@@ -480,7 +481,7 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: root.metricDetail(sqMeter.modelData)
                                 font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                                color: Colours.palette.m3onSurfaceVariant
+                                color: Colours.palette.onSurfaceVariant
                                 elide: Text.ElideRight
                             }
 
@@ -543,7 +544,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: root.metricLabel(wideStripCard.modelData)
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
 
@@ -553,7 +554,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: root.metricDetail(wideStripCard.modelData)
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.85)).build()
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             elide: Text.ElideRight
                         }
 
@@ -635,7 +636,7 @@ Item {
                 visible: gRoot.showPercent
                 text: Math.round(gRoot.pct * 100) + "%"
                 font: Tokens.font.clock.size(Math.max(8, Math.round(gRoot.gaugeSize * 0.24))).weight(Font.Bold).build()
-                color: gRoot.pct > 0.55 ? gRoot.onCol : Colours.palette.m3onSurface
+                color: gRoot.pct > 0.55 ? gRoot.onCol : Colours.palette.onSurface
             }
         }
 
@@ -658,7 +659,7 @@ Item {
                 visible: gRoot.showPercent
                 text: Math.round(gRoot.pct * 100) + "%"
                 font: Tokens.font.clock.size(Math.max(8, Math.round(gRoot.gaugeSize * 0.24))).weight(Font.Bold).build()
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
             }
         }
     }

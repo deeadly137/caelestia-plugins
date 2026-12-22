@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -32,7 +33,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.bottomMargin: Tokens.spacing.small
         implicitHeight: editRow.implicitHeight + Tokens.padding.large * 2
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         radius: Tokens.rounding.medium
 
         RowLayout {
@@ -53,7 +54,7 @@ ColumnLayout {
                 StyledText {
                     Layout.fillWidth: true
                     text: "Drag widgets to move them (they snap to each other and the screen centre; hold Shift to place freely), drag the corner handle to resize. Click the empty desktop when you are done."
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                     font: Tokens.font.body.small
                     wrapMode: Text.WordWrap
                 }
@@ -74,7 +75,7 @@ ColumnLayout {
 
         StyledText {
             text: "Monitor"
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             font: Tokens.font.label.small
         }
 
@@ -101,7 +102,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: Widgets.loadError.length > 0
         text: `The widget file could not be read (${Widgets.loadError}), so it is not being changed. Fix or move ~/.local/state/caelestia/nebulawidgets.json and restart the shell.`
-        color: Colours.palette.m3error
+        color: Colours.palette.error
         font: Tokens.font.body.small
         wrapMode: Text.WordWrap
     }
@@ -119,7 +120,7 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: Quickshell.screens.length <= 1 || !cfg.screen || cfg.screen === root.selectedScreen
             implicitHeight: rowLayout.implicitHeight + Tokens.padding.medium * 2
-            color: Colours.tPalette.m3surfaceContainer
+            color: Colours.tPalette.surfaceContainer
             radius: Tokens.rounding.medium
 
             RowLayout {
@@ -153,7 +154,7 @@ ColumnLayout {
                     StyledText {
                         Layout.fillWidth: true
                         text: `${Widgets.types[row.cfg.type]?.title ?? row.cfg.type} · ${row.cfg.screen ?? ""}`
-                        color: Colours.palette.m3outline
+                        color: Colours.palette.outline
                         font: Tokens.font.label.small
                         elide: Text.ElideRight
                     }
@@ -188,7 +189,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: !Widgets.list.some(w => Quickshell.screens.length <= 1 || !w.screen || w.screen === root.selectedScreen)
         implicitHeight: emptyText.implicitHeight + Tokens.padding.large * 2
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         radius: Tokens.rounding.medium
 
         StyledText {
@@ -197,7 +198,7 @@ ColumnLayout {
             anchors.centerIn: parent
             width: Math.min(implicitWidth, parent.width - Tokens.padding.large * 2)
             text: "No widgets yet. Add one below, then right-click it on the desktop to change it."
-            color: Colours.palette.m3outline
+            color: Colours.palette.outline
             font: Tokens.font.body.small
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere

@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import deeadly137.nebulawidgets
@@ -289,8 +290,8 @@ Item {
         radius: Tokens.rounding.extraLarge
         border.width: (root.dragging || root.resizing || root.settingsActive) ? 2 : 1.5
         border.color: (root.dragging || root.resizing || root.settingsActive)
-            ? Colours.palette.m3primary
-            : Qt.alpha(Colours.palette.m3primary, 0.55)
+            ? Colours.palette.primary
+            : Qt.alpha(Colours.palette.primary, 0.55)
         opacity: visible ? 1.0 : 0.0
 
         Behavior on opacity {
@@ -312,8 +313,8 @@ Item {
         color: "transparent"
         strokeWidth: (root.dragging || root.resizing || root.settingsActive) ? 2 : 1.5
         strokeColor: (root.dragging || root.resizing || root.settingsActive)
-            ? Colours.palette.m3primary
-            : Qt.alpha(Colours.palette.m3primary, 0.55)
+            ? Colours.palette.primary
+            : Qt.alpha(Colours.palette.primary, 0.55)
         opacity: visible ? 1.0 : 0.0
 
         Behavior on opacity {
@@ -342,9 +343,9 @@ Item {
         height: targetH
         z: 35
         radius: Tokens.rounding.extraLarge
-        color: Qt.alpha(Colours.palette.m3primary, 0.10)
+        color: Qt.alpha(Colours.palette.primary, 0.10)
         border.width: 2
-        border.color: Colours.palette.m3primary
+        border.color: Colours.palette.primary
 
         Behavior on width {
             NumberAnimation {
@@ -365,9 +366,9 @@ Item {
             width: Math.max(54, Math.round(ghostBadgeText.implicitWidth + Tokens.padding.medium * 2))
             height: 28
             radius: 14
-            color: Colours.palette.m3primaryContainer
+            color: Colours.palette.primaryContainer
             border.width: 1
-            border.color: Colours.palette.m3primary
+            border.color: Colours.palette.primary
 
             StyledText {
                 id: ghostBadgeText
@@ -379,7 +380,7 @@ Item {
                         ? WidgetMetrics.formatSizeLabel(root.previewSizeMode)
                         : (Math.round(ghostPreview.targetW) + "×" + Math.round(ghostPreview.targetH)))
                 font: Tokens.font.label.builders.medium.weight(Font.Bold).build()
-                color: Colours.palette.m3onPrimaryContainer
+                color: Colours.palette.onPrimaryContainer
             }
         }
     }
@@ -478,9 +479,9 @@ Item {
         anchors.topMargin: 6
         anchors.rightMargin: 6
         visible: !root.locked && root.showSettingsHandle
-        color: (settingsArea.containsMouse || root.settingsActive) ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
+        color: (settingsArea.containsMouse || root.settingsActive) ? Colours.palette.primary : Colours.palette.secondaryContainer
         border.width: 1
-        border.color: Colours.palette.m3outlineVariant
+        border.color: Colours.palette.outlineVariant
         opacity: revealed ? 1.0 : 0.0
         scale: revealed ? 1.0 : 0.7
 
@@ -501,7 +502,7 @@ Item {
             anchors.centerIn: parent
             text: "tune"
             fontStyle: Tokens.font.icon.small
-            color: (settingsArea.containsMouse || root.settingsActive) ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondaryContainer
+            color: (settingsArea.containsMouse || root.settingsActive) ? Colours.palette.onPrimary : Colours.palette.onSecondaryContainer
         }
 
         MouseArea {
@@ -529,9 +530,9 @@ Item {
         anchors.bottomMargin: 6
         anchors.rightMargin: 6
         visible: !root.locked && root.resizable
-        color: (resizeArea.containsMouse || root.resizing) ? Colours.palette.m3primary : WidgetMetrics.innerSurfaceStrong
+        color: (resizeArea.containsMouse || root.resizing) ? Colours.palette.primary : WidgetMetrics.innerSurfaceStrong
         border.width: 1
-        border.color: Colours.palette.m3outlineVariant
+        border.color: Colours.palette.outlineVariant
         opacity: revealed ? 1.0 : 0.0
         scale: revealed ? 1.0 : 0.7
 
@@ -552,7 +553,7 @@ Item {
             anchors.centerIn: parent
             text: "open_in_full"
             fontStyle: Tokens.font.icon.small
-            color: (resizeArea.containsMouse || root.resizing) ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+            color: (resizeArea.containsMouse || root.resizing) ? Colours.palette.onPrimary : Colours.palette.onSurface
         }
 
         MouseArea {

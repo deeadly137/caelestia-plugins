@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import qs.modules.nexus
@@ -35,7 +36,7 @@ Singleton {
             // this the window and the wallpaper preview had no size and popped in late.
             readonly property ShellScreen shownScreen: win.screen ?? Quickshell.screens.find(s => s.name === Hypr.focusedMonitor?.name) ?? Quickshell.screens[0] ?? null
 
-            color: Colours.tPalette.m3surface
+            color: Colours.tPalette.surface
             surfaceFormat.opaque: false
 
             onVisibleChanged: {

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components.controls
 import qs.services
 
@@ -18,8 +19,8 @@ IconButton {
     isToggle: false
     isRound: true
 
-    inactiveColour: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
-    inactiveOnColour: Colours.palette.m3onSurfaceVariant
+    inactiveColour: Colours.layer(Colours.palette.surfaceContainerHighest, 2)
+    inactiveOnColour: Colours.palette.onSurfaceVariant
 
     onClicked: {
         ShellState.launcherInitialSearch = `${GlobalConfig.launcher.actionPrefix}wallpaper `;

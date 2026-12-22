@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.services
 
 Item {
@@ -29,7 +30,7 @@ Item {
         height: root.safeH
         color: "transparent"
         border.width: 1
-        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.22)
+        border.color: Qt.alpha(Colours.palette.outlineVariant, 0.22)
         radius: Tokens.rounding.large
     }
 
@@ -39,7 +40,7 @@ Item {
         y: root.safeTop
         width: root.centerXActive ? 2 : 1
         height: root.safeH
-        color: root.centerXActive ? Colours.palette.m3primary : Qt.alpha(Colours.palette.m3onSurface, 0.22)
+        color: root.centerXActive ? Colours.palette.primary : Qt.alpha(Colours.palette.onSurface, 0.22)
         opacity: root.centerXActive ? 0.92 : 0.7
 
         Behavior on width {
@@ -55,7 +56,7 @@ Item {
         y: Math.round(root.workCenterY - height / 2)
         width: root.safeW
         height: root.centerYActive ? 2 : 1
-        color: root.centerYActive ? Colours.palette.m3primary : Qt.alpha(Colours.palette.m3onSurface, 0.22)
+        color: root.centerYActive ? Colours.palette.primary : Qt.alpha(Colours.palette.onSurface, 0.22)
         opacity: root.centerYActive ? 0.92 : 0.7
 
         Behavior on height {
@@ -73,9 +74,9 @@ Item {
         radius: width / 2
         x: Math.round(root.workCenterX - width / 2)
         y: Math.round(root.workCenterY - height / 2)
-        color: (root.centerXActive && root.centerYActive) ? Colours.palette.m3primary : "transparent"
+        color: (root.centerXActive && root.centerYActive) ? Colours.palette.primary : "transparent"
         border.width: 2
-        border.color: Colours.palette.m3primary
+        border.color: Colours.palette.primary
     }
 
     // Dynamic sibling edge, center, and uniform-gap alignment lines.
@@ -90,8 +91,8 @@ Item {
             readonly property bool vertical: modelData.orientation === "v"
             readonly property bool isGap: modelData.kind === "gap"
             readonly property color lineCol: isGap
-                ? Colours.palette.m3tertiary
-                : (modelData.kind === "center" ? Colours.palette.m3primary : Colours.palette.m3secondary)
+                ? Colours.palette.tertiary
+                : (modelData.kind === "center" ? Colours.palette.primary : Colours.palette.secondary)
 
             anchors.fill: parent
 
@@ -113,7 +114,7 @@ Item {
                 width: guideDelegate.vertical ? Math.max(4, Math.round(guideDelegate.modelData.gapEnd - guideDelegate.modelData.gapStart)) : 6
                 height: guideDelegate.vertical ? 6 : Math.max(4, Math.round(guideDelegate.modelData.gapEnd - guideDelegate.modelData.gapStart))
                 radius: 3
-                color: Qt.alpha(Colours.palette.m3tertiary, 0.78)
+                color: Qt.alpha(Colours.palette.tertiary, 0.78)
             }
         }
     }

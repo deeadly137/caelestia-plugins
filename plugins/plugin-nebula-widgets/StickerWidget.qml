@@ -8,11 +8,13 @@ import QtQuick.Effects
 import Quickshell
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Models
+import Caelestia.Scheme
+import Caelestia.State
 import qs.components
 import qs.components.filedialog
 import qs.services
 import qs.utils
-import Caelestia.State
 import deeadly137.nebulawidgets
 
 Item {
@@ -81,9 +83,9 @@ Item {
         id: stickerPicker
 
         title: qsTr("Choose Sticker")
-        filterLabel: qsTr("Stickers")
-        filters: ["png", "webp", "gif", "svg", "avif", "jpg", "jpeg"]
-        cwd: ["Home", "Pictures"]
+        filters: FileSystemModel.Files
+        nameFilters: ["*.png", "*.webp", "*.gif", "*.svg", "*.avif", "*.jpg", "*.jpeg"]
+        initialDir: Paths.pictures.split("/")
 
         onAccepted: path => {
             if (path)
@@ -125,7 +127,7 @@ Item {
                     anchors.centerIn: parent
                     text: "sentiment_satisfied"
                     fontStyle: Tokens.font.icon.builders.large.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).build()
-                    color: Colours.palette.m3onTertiaryContainer
+                    color: Colours.palette.onTertiaryContainer
                 }
             }
 
@@ -135,7 +137,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Pick sticker")
                 font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.DemiBold).build()
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
                 elide: Text.ElideRight
             }
 
@@ -145,7 +147,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Transparent PNG / GIF")
                 font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.9)).build()
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 elide: Text.ElideRight
             }
         }
@@ -222,7 +224,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: "broken_image"
                     fontStyle: Tokens.font.icon.large
-                    color: Colours.palette.m3error
+                    color: Colours.palette.error
                 }
 
                 StyledText {
@@ -230,7 +232,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: qsTr("Sticker missing")
                     font: Tokens.font.label.builders.medium.weight(Font.DemiBold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -239,7 +241,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: qsTr("Tap to pick another")
                     font: Tokens.font.label.small
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
             }

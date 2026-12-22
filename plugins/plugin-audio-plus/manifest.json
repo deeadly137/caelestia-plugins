@@ -2,7 +2,7 @@
     "name": "audioplus",
     "displayName": "Audio+",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "api": 1,
     "icon": "tune",
     "description": "An audio popout in place of the stock one: output and input devices next to a tall volume slider (tap its icon to mute), and a volume slider for every app that is playing.",

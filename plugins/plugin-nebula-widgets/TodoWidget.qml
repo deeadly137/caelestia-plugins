@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Layouts
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.I18n
 import qs.components
 import qs.components.controls
@@ -143,7 +144,7 @@ Item {
                         anchors.fill: parent
                         value: root.completionRatio
                         strokeWidth: Math.max(4, Math.round(6 * root.s))
-                        fgColour: root.openCount === 0 ? Colours.palette.m3tertiary : Colours.palette.m3primary
+                        fgColour: root.openCount === 0 ? Colours.palette.tertiary : Colours.palette.primary
                         bgColour: shell.trackSurface
                         implicitSize: ringSize
                     }
@@ -152,7 +153,7 @@ Item {
                         anchors.centerIn: parent
                         text: root.totalCount === 0 ? "0" : String(root.openCount)
                         font: Tokens.font.clock.size(Math.max(12, Math.round(ringSize * 0.36))).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                     }
                 }
 
@@ -162,7 +163,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: root.openCount === 0 && root.totalCount > 0 ? Tr.tr("All done") : Tr.tr("tasks left")
                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).weight(Font.DemiBold).build()
-                    color: root.openCount === 0 && root.totalCount > 0 ? Colours.palette.m3tertiary : Colours.palette.m3onSurfaceVariant
+                    color: root.openCount === 0 && root.totalCount > 0 ? Colours.palette.tertiary : Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
             }
@@ -206,7 +207,7 @@ Item {
                         anchors.centerIn: parent
                         text: root.doneCount + "/" + root.totalCount
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.9)).build()
-                        color: root.openCount === 0 ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3onPrimaryContainer
+                        color: root.openCount === 0 ? Colours.palette.onTertiaryContainer : Colours.palette.onPrimaryContainer
                     }
                 }
 
@@ -234,7 +235,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.max(5, Math.round(8 * root.s))
                 value: root.completionRatio
-                fgColour: Colours.palette.m3primary
+                fgColour: Colours.palette.primary
                 bgColour: shell.trackSurface
             }
 
@@ -246,7 +247,7 @@ Item {
                 radius: Math.round(Tokens.rounding.medium * Math.min(1.2, Math.max(0.75, root.s)))
                 color: shell.innerSurfaceStrong
                 border.width: mainInput.activeFocus ? 1.5 : 1
-                border.color: mainInput.activeFocus ? Colours.palette.m3primary : shell.innerBorder
+                border.color: mainInput.activeFocus ? Colours.palette.primary : shell.innerBorder
 
                 RowLayout {
                     anchors.fill: parent
@@ -259,7 +260,7 @@ Item {
 
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
                         verticalAlignment: TextInput.AlignVCenter
                         selectByMouse: true
@@ -276,7 +277,7 @@ Item {
                             verticalAlignment: Text.AlignVCenter
                             text: Tr.tr("New task...")
                             font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                            color: Qt.alpha(Colours.palette.m3onSurfaceVariant, 0.65)
+                            color: Qt.alpha(Colours.palette.onSurfaceVariant, 0.65)
                             visible: mainInput.text === "" && !mainInput.activeFocus
                             elide: Text.ElideRight
                         }
@@ -303,7 +304,7 @@ Item {
                     visible: root.totalCount === 0
                     text: Tr.tr("No tasks yet")
                     font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
 
@@ -364,7 +365,7 @@ Item {
                                     radius: Math.round(5 * root.s)
                                     color: "transparent"
                                     border.width: 1.5
-                                    border.color: Colours.palette.m3outline
+                                    border.color: Colours.palette.outline
                                 }
 
                                 MaterialIcon {
@@ -372,7 +373,7 @@ Item {
                                     visible: todoRow.done
                                     text: "check"
                                     fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.78)).build()
-                                    color: Colours.palette.m3onPrimary
+                                    color: Colours.palette.onPrimary
                                 }
 
                                 StateLayer {
@@ -393,7 +394,7 @@ Item {
                                 font.pointSize: Math.max(7, Tokens.font.body.small.pointSize * root.s)
                                 font.weight: Tokens.font.body.small.weight
                                 font.strikeout: todoRow.done
-                                color: todoRow.done ? Qt.alpha(Colours.palette.m3onSurfaceVariant, 0.55) : Colours.palette.m3onSurface
+                                color: todoRow.done ? Qt.alpha(Colours.palette.onSurfaceVariant, 0.55) : Colours.palette.onSurface
                                 wrapMode: Text.WordWrap
                             }
 
@@ -428,13 +429,13 @@ Item {
                     MaterialIcon {
                         text: "delete_sweep"
                         fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.84)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                     }
 
                     StyledText {
                         text: Tr.tr("Clear done")
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.86)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                     }
                 }
 

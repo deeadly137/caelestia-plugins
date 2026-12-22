@@ -5,6 +5,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.I18n
 import qs.components
 import qs.components.controls
@@ -78,7 +79,7 @@ Item {
         visible: root.loadError.length > 0
         implicitHeight: loadErrorText.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.large
-        color: Colours.palette.m3errorContainer
+        color: Colours.palette.errorContainer
 
         StyledText {
             id: loadErrorText
@@ -86,7 +87,7 @@ Item {
             anchors.fill: parent
             anchors.margins: Tokens.padding.medium
             text: Tr.tr("Your notes file could not be read (%1), so it is not being changed. Fix or move %2, then reopen the dashboard.").arg(root.loadError).arg(root.notesPath)
-            color: Colours.palette.m3onErrorContainer
+            color: Colours.palette.onErrorContainer
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
     }
@@ -103,7 +104,7 @@ Item {
             Layout.fillHeight: true
 
             radius: Tokens.rounding.large
-            color: Colours.tPalette.m3surfaceContainerLow
+            color: Colours.tPalette.surfaceContainerLow
 
             ColumnLayout {
                 anchors.fill: parent
@@ -116,7 +117,7 @@ Item {
                     StyledText {
                         text: Tr.tr("Notes")
                         font: Tokens.font.body.builders.large.size(20).weight(Font.DemiBold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         Layout.fillWidth: true
                         Layout.leftMargin: Tokens.padding.small
                     }
@@ -127,7 +128,7 @@ Item {
                         implicitWidth: 34
                         implicitHeight: 34
                         radius: newNoteArea.pressed ? Tokens.rounding.medium : Tokens.rounding.full
-                        color: newNoteArea.containsMouse ? Colours.tPalette.m3surfaceContainerHighest : Colours.tPalette.m3surfaceContainerHigh
+                        color: newNoteArea.containsMouse ? Colours.tPalette.surfaceContainerHighest : Colours.tPalette.surfaceContainerHigh
                         scale: newNoteArea.pressed ? 0.88 : 1
 
                         Behavior on radius {
@@ -149,7 +150,7 @@ Item {
                         MaterialIcon {
                             anchors.centerIn: parent
                             text: "add"
-                            color: Colours.palette.m3primary
+                            color: Colours.palette.primary
                             fontStyle: Tokens.font.icon.medium
                         }
 
@@ -166,7 +167,7 @@ Item {
                 StyledRect {
                     Layout.fillWidth: true
                     implicitHeight: 1
-                    color: Colours.palette.m3outlineVariant
+                    color: Colours.palette.outlineVariant
                 }
 
                 Flickable {
@@ -197,7 +198,7 @@ Item {
                                 implicitHeight: itemCol.implicitHeight + Tokens.padding.medium
 
                                 radius: selected ? Tokens.rounding.medium : Tokens.rounding.small
-                                color: selected ? Colours.palette.m3secondaryContainer : (itemArea.containsMouse ? Colours.tPalette.m3surfaceContainerHigh : "transparent")
+                                color: selected ? Colours.palette.secondaryContainer : (itemArea.containsMouse ? Colours.tPalette.surfaceContainerHigh : "transparent")
                                 scale: itemArea.pressed ? 0.97 : 1
 
                                 Behavior on color {
@@ -232,7 +233,7 @@ Item {
                                             elide: Text.ElideRight
                                             text: noteItem.modelData.title || Tr.tr("Untitled")
                                             font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
-                                            color: noteItem.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                                            color: noteItem.selected ? Colours.palette.onSecondaryContainer : Colours.palette.onSurface
                                         }
 
                                         MaterialIcon {
@@ -242,7 +243,7 @@ Item {
                                             scale: opacity === 1 ? 1 : 0.6
                                             text: "close"
                                             fontStyle: Tokens.font.icon.medium
-                                            color: deleteArea.containsMouse ? Colours.palette.m3error : Colours.palette.m3onSecondaryContainer
+                                            color: deleteArea.containsMouse ? Colours.palette.error : Colours.palette.onSecondaryContainer
 
                                             Behavior on opacity {
                                                 Anim {
@@ -278,7 +279,7 @@ Item {
                                         text: noteItem.modelData.body || Tr.tr("No additional text")
                                         font: Tokens.font.body.small
                                         opacity: 0.7
-                                        color: noteItem.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                        color: noteItem.selected ? Colours.palette.onSecondaryContainer : Colours.palette.onSurfaceVariant
                                     }
                                 }
 
@@ -303,7 +304,7 @@ Item {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: "note_add"
                                 fontStyle: Tokens.font.icon.extraLarge
-                                color: Colours.palette.m3onSurfaceVariant
+                                color: Colours.palette.onSurfaceVariant
                                 opacity: 0.4
                             }
 
@@ -314,7 +315,7 @@ Item {
                                 text: Tr.tr("No notes yet. Tap + to add one.")
                                 font: Tokens.font.body.small
                                 opacity: 0.6
-                                color: Colours.palette.m3onSurfaceVariant
+                                color: Colours.palette.onSurfaceVariant
                             }
                         }
                     }
@@ -327,7 +328,7 @@ Item {
             Layout.fillHeight: true
 
             radius: Tokens.rounding.large
-            color: Colours.tPalette.m3surfaceContainerLowest
+            color: Colours.tPalette.surfaceContainerLowest
 
             ColumnLayout {
                 id: editorCol
@@ -404,7 +405,7 @@ Item {
                         implicitWidth: toolRow.implicitWidth + Tokens.padding.small * 2
                         implicitHeight: 36
                         radius: Tokens.rounding.full
-                        color: Colours.tPalette.m3surfaceContainerHigh
+                        color: Colours.tPalette.surfaceContainerHigh
                         enabled: !root.previewMode
                         opacity: enabled ? 1 : 0.38
 
@@ -482,7 +483,7 @@ Item {
                         implicitWidth: modeLabel.implicitWidth + Tokens.padding.medium * 2
                         implicitHeight: modeLabel.implicitHeight + Tokens.padding.small * 2
                         radius: Tokens.rounding.full
-                        color: modeArea.containsMouse ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHigh
+                        color: modeArea.containsMouse ? Colours.palette.secondaryContainer : Colours.tPalette.surfaceContainerHigh
                         scale: modeArea.pressed ? 0.92 : 1
 
                         Behavior on color {
@@ -501,7 +502,7 @@ Item {
                             anchors.centerIn: parent
                             text: Tr.tr(root.previewMode ? "Edit" : "Preview")
                             font: Tokens.font.body.small
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                         }
 
                         CustomMouseArea {
@@ -532,14 +533,14 @@ Item {
                         visible: !root.previewMode
                         source: root.selectedNote ? root.selectedNote.body : ""
                         noteId: root.selectedNote ? root.selectedNote.id : null
-                        dimColour: Colours.palette.m3outline
-                        accentColour: Colours.palette.m3primary
-                        codeColour: Colours.palette.m3surfaceContainerHigh
+                        dimColour: Colours.palette.outline
+                        accentColour: Colours.palette.primary
+                        codeColour: Colours.palette.surfaceContainerHigh
                         wrapMode: TextEdit.Wrap
                         font: Tokens.font.body.medium
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         selectByMouse: true
-                        selectionColor: Qt.alpha(Colours.palette.m3primary, 0.4)
+                        selectionColor: Qt.alpha(Colours.palette.primary, 0.4)
                         selectedTextColor: color
                         renderType: TextEdit.NativeRendering
                         persistentSelection: true
@@ -560,7 +561,7 @@ Item {
                             text: Tr.tr("Start writing...")
                             font: bodyField.font
                             opacity: 0.5
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                         }
                     }
 
@@ -573,7 +574,7 @@ Item {
                         textFormat: Text.MarkdownText
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         font: Tokens.font.body.medium
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                     }
                 }
 
@@ -581,7 +582,7 @@ Item {
                     Layout.alignment: Qt.AlignRight
                     visible: root.selectedNote !== null
                     radius: Tokens.rounding.full
-                    color: Colours.tPalette.m3surfaceContainerHigh
+                    color: Colours.tPalette.surfaceContainerHigh
                     implicitWidth: editedLabel.implicitWidth + Tokens.padding.medium * 2
                     implicitHeight: editedLabel.implicitHeight + Tokens.padding.small * 2
 
@@ -591,7 +592,7 @@ Item {
                         text: root.selectedNote ? Tr.tr("Edited %1").arg(new Date(root.selectedNote.updated).toLocaleTimeString(Qt.locale(), "hh:mm")) : ""
                         font: Tokens.font.body.small
                         opacity: 0.7
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                     }
                 }
             }
@@ -606,7 +607,7 @@ Item {
                     implicitWidth: 96
                     implicitHeight: 96
                     radius: Tokens.rounding.full
-                    color: Colours.tPalette.m3surfaceContainer
+                    color: Colours.tPalette.surfaceContainer
 
                     MaterialIcon {
                         id: emptyIcon
@@ -614,7 +615,7 @@ Item {
                         anchors.centerIn: parent
                         text: "sticky_note_2"
                         fontStyle: Tokens.font.icon.builders.extraLarge.scale(1.5).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         opacity: 0.6
 
                         SequentialAnimation on scale {
@@ -639,7 +640,7 @@ Item {
                     text: Tr.tr("Select a note or create one")
                     font: Tokens.font.body.medium
                     opacity: 0.6
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                 }
             }
         }
@@ -657,14 +658,14 @@ Item {
 
         StateLayer {
             radius: Tokens.rounding.full
-            color: Colours.palette.m3onSurface
+            color: Colours.palette.onSurface
             onClicked: fb.clicked()
         }
 
         MaterialIcon {
             anchors.centerIn: parent
             text: fb.icon
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             fontStyle: Tokens.font.icon.medium
         }
     }

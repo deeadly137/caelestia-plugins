@@ -2,7 +2,7 @@
     "name": "equalizer",
     "displayName": "Equalizer",
     "author": "deeadly137",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "api": 1,
     "icon": "equalizer",
     "description": "An EasyEffects output equalizer in the dashboard: animated band sliders, a gain curve, nine presets and an on/off switch. Needs EasyEffects 8.3+ with an Equalizer effect.",

@@ -8,11 +8,12 @@ import Quickshell.Bluetooth
 import M3Shapes
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
+import Caelestia.State
 import qs.components
 import qs.components.controls
 import qs.components.widgets
 import qs.services
-import Caelestia.State
 import deeadly137.nebulawidgets
 
 Item {
@@ -149,7 +150,7 @@ Item {
                             anchors.centerIn: parent
                             text: String(root.todayDate.getDate())
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.85)).weight(Font.Bold).build()
-                            color: Colours.palette.m3onPrimaryContainer
+                            color: Colours.palette.onPrimaryContainer
                         }
                     }
 
@@ -158,7 +159,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: Qt.formatDate(root.todayDate, "ddd, MMM d")
                         font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.DemiBold).build()
-                        color: Colours.palette.m3primary
+                        color: Colours.palette.primary
                         elide: Text.ElideRight
                     }
                 }
@@ -168,7 +169,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: root.greeting
                     font: Tokens.font.title.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).weight(Font.Bold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -177,7 +178,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: root.hasMedia ? ("♪ " + root.activePlayer.trackTitle) : (root.openTasks > 0 ? Tr.tr("%1 tasks waiting").arg(root.openTasks) : root.tagline)
                     font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
             }
@@ -203,7 +204,7 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         text: Weather.icon || "partly_cloudy_day"
                         fontStyle: Tokens.font.icon.builders.large.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).build()
-                        color: Colours.palette.m3primary
+                        color: Colours.palette.primary
                     }
 
                     StyledText {
@@ -212,7 +213,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: Weather.cc ? Weather.temp : "--°"
                         font: Tokens.font.clock.size(Math.max(12, Math.round(19 * root.s))).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         elide: Text.ElideRight
                     }
 
@@ -222,7 +223,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: root.btBatteryDevice ? (Math.round((root.btBatteryDevice.battery ?? 0) * 100) + "% BT") : (Weather.description || "")
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.85)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         elide: Text.ElideRight
                     }
                 }
@@ -262,7 +263,7 @@ Item {
                         anchors.centerIn: parent
                         text: String(root.todayDate.getDate())
                         font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
-                        color: Colours.palette.m3onPrimaryContainer
+                        color: Colours.palette.onPrimaryContainer
                     }
                 }
 
@@ -276,7 +277,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: Qt.formatDate(root.todayDate, "dddd, MMM d")
                         font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).weight(Font.DemiBold).build()
-                        color: Colours.palette.m3primary
+                        color: Colours.palette.primary
                         elide: Text.ElideRight
                     }
 
@@ -285,7 +286,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: root.openTasks > 0 ? Tr.tr("%1 tasks open").arg(root.openTasks) : Tr.tr("Schedule clear")
                         font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.92)).build()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         elide: Text.ElideRight
                     }
                 }
@@ -308,13 +309,13 @@ Item {
                         MaterialIcon {
                             text: "headphones"
                             fontStyle: Tokens.font.icon.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.9)).build()
-                            color: Colours.palette.m3onSecondaryContainer
+                            color: Colours.palette.onSecondaryContainer
                         }
 
                         StyledText {
                             text: Math.round((root.btBatteryDevice?.battery ?? 0) * 100) + "%"
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.9)).build()
-                            color: Colours.palette.m3onSecondaryContainer
+                            color: Colours.palette.onSecondaryContainer
                         }
                     }
                 }
@@ -325,7 +326,7 @@ Item {
                 Layout.minimumWidth: 0
                 text: root.greeting
                 font: Tokens.font.headline.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).weight(Font.Bold).build()
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
                 elide: Text.ElideRight
             }
 
@@ -334,7 +335,7 @@ Item {
                 Layout.minimumWidth: 0
                 text: root.tagline
                 font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
@@ -378,7 +379,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: root.activePlayer?.trackTitle ?? ""
                             font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.DemiBold).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
 
@@ -387,7 +388,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: root.activePlayer?.trackArtist ?? ""
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             elide: Text.ElideRight
                         }
                     }
@@ -431,7 +432,7 @@ Item {
                             anchors.centerIn: parent
                             text: Weather.icon || "partly_cloudy_day"
                             fontStyle: Tokens.font.icon.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).build()
-                            color: Colours.palette.m3onPrimaryContainer
+                            color: Colours.palette.onPrimaryContainer
                         }
                     }
 
@@ -439,7 +440,7 @@ Item {
                         Layout.fillWidth: false
                         text: Weather.cc ? Weather.temp : "--°"
                         font: Tokens.font.clock.size(Math.max(12, Math.round(21 * root.s))).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                     }
 
                     ColumnLayout {
@@ -452,7 +453,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: Weather.description || Tr.tr("Weather")
                             font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Medium).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
 
@@ -461,7 +462,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: Weather.city || ""
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             elide: Text.ElideRight
                         }
                     }
@@ -509,7 +510,7 @@ Item {
                             anchors.centerIn: parent
                             text: String(root.todayDate.getDate())
                             font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
-                            color: Colours.palette.m3onPrimaryContainer
+                            color: Colours.palette.onPrimaryContainer
                         }
                     }
 
@@ -523,7 +524,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: Qt.formatDate(root.todayDate, "dddd, MMMM d")
                             font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).weight(Font.DemiBold).build()
-                            color: Colours.palette.m3primary
+                            color: Colours.palette.primary
                             elide: Text.ElideRight
                         }
 
@@ -532,7 +533,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: root.openTasks > 0 ? Tr.tr("%1 pending tasks").arg(root.openTasks) : Tr.tr("All tasks complete")
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.92)).build()
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             elide: Text.ElideRight
                         }
                     }
@@ -543,7 +544,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: root.greeting
                     font: Tokens.font.headline.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -552,7 +553,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: root.hasMedia ? ("♪ " + root.activePlayer.trackTitle) : root.tagline
                     font: Tokens.font.body.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     elide: Text.ElideRight
                 }
             }
@@ -588,7 +589,7 @@ Item {
                             anchors.centerIn: parent
                             text: Weather.icon || "partly_cloudy_day"
                             fontStyle: Tokens.font.icon.builders.large.scale(WidgetMetrics.safeFontScale(root.s, 0.96)).build()
-                            color: Colours.palette.m3onPrimaryContainer
+                            color: Colours.palette.onPrimaryContainer
                         }
                     }
 
@@ -602,7 +603,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: Weather.cc ? Weather.temp : "--°"
                             font: Tokens.font.clock.size(Math.max(14, Math.round(23 * root.s))).weight(Font.Bold).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
 
@@ -611,7 +612,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: (Weather.description || Tr.tr("Weather")) + (Weather.city ? (" · " + Weather.city) : "")
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             elide: Text.ElideRight
                         }
                     }
@@ -641,7 +642,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: root.hasMedia ? root.activePlayer.trackTitle : Tr.tr("No playback")
                             font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             elide: Text.ElideRight
                         }
 
@@ -650,7 +651,7 @@ Item {
                             Layout.minimumWidth: 0
                             text: root.hasMedia ? (root.activePlayer.trackArtist || Tr.tr("Artist")) : Tr.tr("Audio idle")
                             font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.88)).build()
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             elide: Text.ElideRight
                         }
                     }

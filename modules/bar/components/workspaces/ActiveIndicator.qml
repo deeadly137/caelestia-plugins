@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.effects
 import qs.services
@@ -53,12 +54,12 @@ StyledRect {
     implicitWidth: isHorizontal ? size : Tokens.sizes.bar.innerWidth - Tokens.padding.small
     implicitHeight: isHorizontal ? Tokens.sizes.bar.innerWidth - Tokens.padding.small : size
     radius: Tokens.rounding.full
-    color: Colours.palette.m3primary
+    color: Colours.palette.primary
 
     Colouriser {
         source: root.mask
-        sourceColor: Colours.palette.m3onSurface
-        colorizationColor: Colours.palette.m3onPrimary
+        sourceColor: Colours.palette.onSurface
+        colorizationColor: Colours.palette.onPrimary
 
         x: isHorizontal ? -parent.offset : 0
         y: isHorizontal ? 0 : -parent.offset

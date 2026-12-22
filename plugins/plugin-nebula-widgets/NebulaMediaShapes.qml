@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.Services
 import Caelestia.State
 import qs.services
@@ -22,7 +23,7 @@ Item {
 
     readonly property list<int> shapeTiers: [MaterialShape.Circle, MaterialShape.Cookie4Sided, MaterialShape.Cookie6Sided, MaterialShape.Cookie7Sided, MaterialShape.Cookie9Sided, MaterialShape.Cookie12Sided]
 
-    readonly property list<string> colorPool: [Colours.palette.m3primary, Colours.palette.m3secondary, Colours.palette.m3tertiary, Colours.palette.m3primaryContainer, Colours.palette.m3secondaryContainer, Colours.palette.m3tertiaryContainer, Colours.palette.m3error]
+    readonly property list<string> colorPool: [Colours.palette.primary, Colours.palette.secondary, Colours.palette.tertiary, Colours.palette.primaryContainer, Colours.palette.secondaryContainer, Colours.palette.tertiaryContainer, Colours.palette.error]
 
     Loader {
         active: root.activeVisuals
@@ -40,7 +41,7 @@ Item {
         implicitSize: Math.min(parent.width, parent.height) * 0.8
 
         shape: root.shapeTiers[0]
-        color: Colours.palette.m3primary
+        color: Colours.palette.primary
 
         Behavior on color {
             ColorAnimation {
@@ -69,7 +70,7 @@ Item {
                 if (root.randomColours) {
                     materialShape.color = root.colorPool[Math.floor(Math.random() * root.colorPool.length)];
                 } else {
-                    materialShape.color = Colours.palette.m3primary;
+                    materialShape.color = Colours.palette.primary;
                 }
                 materialShape.rotation = Math.random() * 360;
                 beatAnim.restart();

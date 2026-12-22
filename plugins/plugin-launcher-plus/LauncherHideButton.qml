@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
@@ -45,6 +46,6 @@ Item {
     MaterialIcon {
         anchors.centerIn: parent
         text: root.hidden ? "visibility_off" : "visibility"
-        color: mouse.containsMouse ? Colours.palette.m3primary : Colours.palette.m3outline
+        color: mouse.containsMouse ? Colours.palette.primary : Colours.palette.outline
     }
 }

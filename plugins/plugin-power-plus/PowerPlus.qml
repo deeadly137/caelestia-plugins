@@ -8,6 +8,7 @@
 import QtQuick
 import Quickshell.Hyprland
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.services
 import deeadly137.powerplus
 
@@ -58,12 +59,12 @@ QtObject {
     }
 
     // hyprshutdown's overlay gets the same blur as the shell's drawers. A runtime rule like the
-    // ones Colours sets for the shell's own layers; Hyprland drops it on a config reload, so it is
+    // ones the shell sets for its's own layers; Hyprland drops it on a config reload, so it is
     // applied again then.
     function applyLayerRules(): void {
         if (!root.powerHubOn || root.settings.powerHub.hyprshutdown !== true)
             return;
-        const transparency = Colours.transparency;
+        const transparency = Tokens.transparency;
         const rule = Hyprland.usingLua ? `eval hl.layer_rule({ match = { namespace = "hyprshutdown" }, %1 = %2 })` : "keyword layerrule %1 %2, match:namespace hyprshutdown";
         const enabled = Hyprland.usingLua ? transparency.enabled : (transparency.enabled ? 1 : 0);
         Hypr.extras.batchMessage([rule.arg("blur").arg(enabled), rule.arg("ignore_alpha").arg(Math.max(0, transparency.base - 0.03))]);

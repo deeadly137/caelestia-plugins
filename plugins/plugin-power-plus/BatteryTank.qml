@@ -9,6 +9,7 @@ import Quickshell.Services.UPower
 import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import qs.utils
@@ -22,12 +23,12 @@ Item {
     readonly property bool isLowBattery: UPower.onBattery && UPower.displayDevice.percentage <= 0.2
     property real animPerc: UPower.displayDevice.percentage
 
-    readonly property color baseFillColour: root.isLowBattery ? Colours.palette.m3error : root.charging ? Colours.palette.m3primary : Colours.palette.m3secondary
-    readonly property color baseContainerColour: root.isLowBattery ? Colours.palette.m3errorContainer : root.charging ? Colours.palette.m3primaryContainer : Colours.tPalette.m3surfaceContainerHigh
-    readonly property color trackAccentColour: root.isLowBattery ? Colours.palette.m3onErrorContainer : root.charging ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3primary
-    readonly property color trackTextColour: root.isLowBattery ? Colours.palette.m3onErrorContainer : root.charging ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
-    readonly property color fillAccentColour: root.isLowBattery ? Colours.palette.m3onError : root.charging ? Colours.palette.m3onPrimary : Colours.palette.m3primaryContainer
-    readonly property color fillTextColour: root.isLowBattery ? Colours.palette.m3onError : root.charging ? Colours.palette.m3onPrimary : Colours.palette.m3onSecondary
+    readonly property color baseFillColour: root.isLowBattery ? Colours.palette.error : root.charging ? Colours.palette.primary : Colours.palette.secondary
+    readonly property color baseContainerColour: root.isLowBattery ? Colours.palette.errorContainer : root.charging ? Colours.palette.primaryContainer : Colours.tPalette.surfaceContainerHigh
+    readonly property color trackAccentColour: root.isLowBattery ? Colours.palette.onErrorContainer : root.charging ? Colours.palette.onPrimaryContainer : Colours.palette.primary
+    readonly property color trackTextColour: root.isLowBattery ? Colours.palette.onErrorContainer : root.charging ? Colours.palette.onPrimaryContainer : Colours.palette.onSurface
+    readonly property color fillAccentColour: root.isLowBattery ? Colours.palette.onError : root.charging ? Colours.palette.onPrimary : Colours.palette.primaryContainer
+    readonly property color fillTextColour: root.isLowBattery ? Colours.palette.onError : root.charging ? Colours.palette.onPrimary : Colours.palette.onSecondary
 
     readonly property string timeLabel: {
         const dev = UPower.displayDevice;
@@ -131,15 +132,15 @@ Item {
 
                         GradientStop {
                             position: 0
-                            color: Qt.alpha(Colours.palette.m3onPrimary, 0)
+                            color: Qt.alpha(Colours.palette.onPrimary, 0)
                         }
                         GradientStop {
                             position: 0.5
-                            color: Qt.alpha(Colours.palette.m3onPrimary, 0.22)
+                            color: Qt.alpha(Colours.palette.onPrimary, 0.22)
                         }
                         GradientStop {
                             position: 1
-                            color: Qt.alpha(Colours.palette.m3onPrimary, 0)
+                            color: Qt.alpha(Colours.palette.onPrimary, 0)
                         }
                     }
 
@@ -209,7 +210,7 @@ Item {
                 implicitWidth: warning.implicitWidth + Tokens.padding.medium * 2
                 implicitHeight: warning.implicitHeight + Tokens.padding.large
 
-                color: Colours.palette.m3error
+                color: Colours.palette.error
                 radius: Tokens.rounding.large
 
                 Column {
@@ -224,27 +225,27 @@ Item {
                         MaterialIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "warning"
-                            color: Colours.palette.m3onError
+                            color: Colours.palette.onError
                         }
 
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
                             text: Tr.tr("Performance degraded")
-                            color: Colours.palette.m3onError
+                            color: Colours.palette.onError
                             font: Tokens.font.title.small
                         }
 
                         MaterialIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "warning"
-                            color: Colours.palette.m3onError
+                            color: Colours.palette.onError
                         }
                     }
 
                     StyledText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: root.perfDegradationToString(PowerProfiles.degradationReason)
-                        color: Colours.palette.m3onError
+                        color: Colours.palette.onError
                     }
                 }
             }
@@ -266,13 +267,13 @@ Item {
             implicitWidth: saver.implicitWidth + balance.implicitWidth + perf.implicitWidth + Tokens.padding.extraSmall * 2 + Tokens.spacing.largeIncreased * 2
             implicitHeight: Math.max(saver.implicitHeight, balance.implicitHeight, perf.implicitHeight) + Tokens.padding.small
 
-            color: Colours.tPalette.m3surfaceContainer
+            color: Colours.tPalette.surfaceContainer
             radius: Tokens.rounding.full
 
             StyledRect {
                 id: indicator
 
-                color: Colours.palette.m3primary
+                color: Colours.palette.primary
                 radius: Tokens.rounding.full
                 state: profiles.current
 
@@ -361,7 +362,7 @@ Item {
 
         StateLayer {
             radius: Tokens.rounding.full
-            color: profiles.current === profileItem.icon ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+            color: profiles.current === profileItem.icon ? Colours.palette.onPrimary : Colours.palette.onSurface
             onClicked: PowerProfiles.profile = profileItem.profile
         }
 
@@ -372,7 +373,7 @@ Item {
 
             text: profileItem.icon
             fontStyle: Tokens.font.icon.large
-            color: profiles.current === profileItem.icon ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+            color: profiles.current === profileItem.icon ? Colours.palette.onPrimary : Colours.palette.onSurfaceVariant
             fill: profiles.current === profileItem.icon ? 1 : 0
 
             Behavior on fill {

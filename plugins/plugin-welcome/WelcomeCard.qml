@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -77,7 +78,7 @@ StyledWindow {
     // Focus on the figure: the screen dims as it jumps
     Rectangle {
         anchors.fill: parent
-        color: Colours.palette.m3scrim
+        color: "black"
         opacity: window.phase === 2 || window.phase === 3 ? 0.45 : 0
 
         Behavior on opacity {
@@ -101,9 +102,9 @@ StyledWindow {
         implicitWidth: 460
         implicitHeight: content.implicitHeight + Tokens.padding.extraLarge * 2
         radius: Tokens.rounding.extraLarge
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         border.width: 1
-        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.6)
+        border.color: Qt.alpha(Colours.palette.outlineVariant, 0.6)
         opacity: window.cardShown ? 1 : 0
         enabled: window.phase === 3
 
@@ -133,7 +134,7 @@ StyledWindow {
                 text: qsTr("Welcome to Caelestia Plugins")
                 horizontalAlignment: Text.AlignHCenter
                 font: Tokens.font.headline.builders.small.weight(Font.DemiBold).build()
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
                 wrapMode: Text.WordWrap
             }
 
@@ -160,7 +161,7 @@ StyledWindow {
                     anchors.top: avatarSlot.bottom
                     anchors.topMargin: Tokens.spacing.small
                     text: "deeadly137"
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.label.builders.large.weight(Font.Medium).build()
                 }
 
@@ -174,7 +175,7 @@ StyledWindow {
                     implicitWidth: hello.implicitWidth + Tokens.padding.large * 2
                     implicitHeight: hello.implicitHeight + Tokens.padding.medium * 2
                     radius: Tokens.rounding.large
-                    color: Colours.tPalette.m3primaryContainer
+                    color: Colours.tPalette.primaryContainer
                     transformOrigin: Item.BottomLeft
                     scale: window.phase === 3 ? 1 : 0.4
                     opacity: window.phase === 3 ? 1 : 0
@@ -197,7 +198,7 @@ StyledWindow {
                         anchors.centerIn: parent
                         text: qsTr("Hey, welcome!")
                         font: Tokens.font.title.builders.small.weight(Font.DemiBold).build()
-                        color: Colours.palette.m3onPrimaryContainer
+                        color: Colours.palette.onPrimaryContainer
                     }
                 }
             }
@@ -205,7 +206,7 @@ StyledWindow {
             StyledText {
                 Layout.fillWidth: true
                 text: qsTr("Your shell, with Plugins! Plugins add features to Caelestia without changing the shell itself, and switch off just as easily.")
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 wrapMode: Text.WordWrap
             }
 
@@ -260,7 +261,7 @@ StyledWindow {
         height: size
         x: (window.phase === 3 ? slot.x : cx) - width / 2
         y: (window.phase === 3 ? slot.y : fy) + bob
-        colour: Colours.palette.m3primary
+        colour: Colours.palette.primary
         rotation: tilt + (window.phase === 3 ? Math.sin(bob / 3 * Math.PI) * 2 : 0)
         transformOrigin: Item.Bottom
 
@@ -452,12 +453,12 @@ StyledWindow {
             implicitWidth: 36
             implicitHeight: 36
             radius: Tokens.rounding.full
-            color: Colours.tPalette.m3secondaryContainer
+            color: Colours.tPalette.secondaryContainer
 
             MaterialIcon {
                 anchors.centerIn: parent
                 text: feature.icon
-                color: Colours.palette.m3onSecondaryContainer
+                color: Colours.palette.onSecondaryContainer
             }
         }
 
@@ -468,7 +469,7 @@ StyledWindow {
             StyledText {
                 Layout.fillWidth: true
                 text: feature.text
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
                 wrapMode: Text.WordWrap
             }
 
@@ -476,7 +477,7 @@ StyledWindow {
                 Layout.fillWidth: true
                 visible: feature.note.length > 0
                 text: feature.note
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 font: Tokens.font.body.small
                 wrapMode: Text.WordWrap
             }

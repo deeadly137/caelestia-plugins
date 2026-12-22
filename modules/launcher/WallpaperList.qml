@@ -3,10 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components.controls
 import qs.services
 import qs.modules.launcher.items
-import qs.utils
+import qs.modules.launcher.services
 
 PathView {
     id: root
@@ -37,7 +38,7 @@ PathView {
             return 0;
 
         const maxItemsOnScreen = Math.floor(maxWidth / itemWidth);
-        const visible = Math.min(maxItemsOnScreen, Config.launcher.maxWallpapers, scriptModel.values.length);
+        const visible = Math.min(maxItemsOnScreen, Config.launcher.maxWallpapers, count);
 
         if (visible === 2)
             return 1;
@@ -52,10 +53,10 @@ PathView {
         readonly property string search: root.search.text.split(" ").slice(1).join(" ")
 
         values: {
-            const categories = Wallpapers.categories;
+            const categories = WallpaperHooks.categories;
             const targetCategory = root.contentList.activeWallpaperTab;
-            const baseDir = Paths.wallsdir;
-            const allWalls = search || categories.length === 0 ? Wallpapers.query(search) : (Wallpapers.grouped[targetCategory] || []);
+            const baseDir = LibConfig.wallpapersDir;
+            const allWalls = search || categories.length === 0 ? WallpaperSearch.query(search) : (WallpaperHooks.grouped[targetCategory] || []);
 
             if (!search || categories.length === 0)
                 return allWalls;
@@ -73,7 +74,7 @@ PathView {
         }
 
         onValuesChanged: {
-            const idx = search ? 0 : values.findIndex(w => w.path === Wallpapers.actualCurrent);
+            const idx = search ? 0 : values.findIndex(w => w.path === Wallpapers.currentCommitted);
             root.currentIndex = Math.max(0, idx);
             if (values.length > 0 && root.currentIndex >= 0 && root.currentIndex < values.length)
                 previewTimer.restart();
@@ -87,12 +88,15 @@ PathView {
 
         onTriggered: {
             if (root.currentItem)
-                Wallpapers.preview((root.currentItem as WallpaperItem).modelData.path);
+                Wallpapers.setWallpaper((root.currentItem as WallpaperItem).modelData.path, false);
         }
     }
 
-    Component.onCompleted: currentIndex = Wallpapers.list.findIndex(w => w.path === Wallpapers.actualCurrent)
-    Component.onDestruction: Wallpapers.stopPreview()
+    Component.onCompleted: currentIndex = Wallpapers.model.entries.findIndex(w => w.path === Wallpapers.currentCommitted)
+    Component.onDestruction: {
+        Wallpapers.reset();
+        Colours.reset();
+    }
 
     onCurrentItemChanged: previewTimer.restart()
 

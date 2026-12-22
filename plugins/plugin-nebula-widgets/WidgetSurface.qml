@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Effects
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
@@ -24,9 +25,9 @@ Item {
     property bool blur: true
     property real plateOpacity: 0.7
     property real radius: Tokens.rounding.extraLarge
-    property color materialColor: Colours.palette.m3surfaceContainer
-    property color glassColor: Colours.palette.m3surface
-    property color borderColor: Colours.palette.m3outlineVariant
+    property color materialColor: Colours.palette.surfaceContainer
+    property color glassColor: Colours.palette.surface
+    property color borderColor: Colours.palette.outlineVariant
     property real borderWidth: 1
     property Item shapeMask: null
     property int maskShape: -1
@@ -57,9 +58,9 @@ Item {
     readonly property real wallH: wallpaper ? Math.max(1, wallpaper.height) : Math.max(1, height)
     readonly property color resolvedRimColor: {
         if (isFrosted)
-            return Qt.alpha(Qt.tint(borderColor, Qt.alpha("#ffffff", Colours.light ? 0.42 : 0.30)), 0.66);
+            return Qt.alpha(Qt.tint(borderColor, Qt.alpha("#ffffff", (Colours.mode === ColoursImpl.Light) ? 0.42 : 0.30)), 0.66);
         if (isGlass)
-            return Qt.alpha(Qt.tint(borderColor, Qt.alpha("#ffffff", Colours.light ? 0.35 : 0.24)), 0.58);
+            return Qt.alpha(Qt.tint(borderColor, Qt.alpha("#ffffff", (Colours.mode === ColoursImpl.Light) ? 0.35 : 0.24)), 0.58);
         return Qt.alpha(borderColor, 0.44);
     }
 
@@ -89,7 +90,7 @@ Item {
     layer.enabled: root.visible && !root.paused && !wallpaperHidden && !root.weActive && root.shadowEnabled && root.shadowOpacity > 0
     layer.effect: MultiEffect {
         shadowEnabled: true
-        shadowColor: Colours.palette.m3shadow
+        shadowColor: "black"
         shadowOpacity: root.shadowOpacity
         shadowBlur: root.shadowBlur
         shadowVerticalOffset: root.shadowVerticalOffset
@@ -216,16 +217,16 @@ Item {
                 radius: root.shapeMask ? 0 : root.radius
                 visible: root.isGlass
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.alpha("#ffffff", Colours.light ? 0.30 : 0.15) }
-                    GradientStop { position: 0.40; color: Qt.alpha("#ffffff", Colours.light ? 0.06 : 0.03) }
-                    GradientStop { position: 1.0; color: Qt.alpha(Colours.palette.m3shadow, Colours.light ? 0.02 : 0.07) }
+                    GradientStop { position: 0.0; color: Qt.alpha("#ffffff", (Colours.mode === ColoursImpl.Light) ? 0.30 : 0.15) }
+                    GradientStop { position: 0.40; color: Qt.alpha("#ffffff", (Colours.mode === ColoursImpl.Light) ? 0.06 : 0.03) }
+                    GradientStop { position: 1.0; color: Qt.alpha("black", (Colours.mode === ColoursImpl.Light) ? 0.02 : 0.07) }
                 }
             }
 
             StyledRect {
                 anchors.fill: parent
                 radius: root.shapeMask ? 0 : root.radius
-                color: Qt.alpha(Colours.palette.m3primary, root.isBlur ? 0.05 : 0.03)
+                color: Qt.alpha(Colours.palette.primary, root.isBlur ? 0.05 : 0.03)
                 border.width: root.shapeMask === null ? root.borderWidth : 0
                 border.color: root.resolvedRimColor
             }
@@ -272,14 +273,14 @@ Item {
                     )
                     property real blurRadius: Math.min(0.45, 28.0 / ditherLoader.cropH)
                     property real ditherStrength: 0.007
-                    property real frostOpacity: Math.max(0.14, Math.min(0.62, root.plateOpacity * (Colours.light ? 0.56 : 0.46)))
-                    property real brightnessBoost: Colours.light ? 0.05 : 0.07
+                    property real frostOpacity: Math.max(0.14, Math.min(0.62, root.plateOpacity * ((Colours.mode === ColoursImpl.Light) ? 0.56 : 0.46)))
+                    property real brightnessBoost: (Colours.mode === ColoursImpl.Light) ? 0.05 : 0.07
                     property real saturation: 1.24
                     property real rimGlow: 0.65
                     property real pad0: ditherLoader.cropW / ditherLoader.cropH
                     property real pad1: 0.0
                     property color tintColor: root.glassColor
-                    property color highlightColor: Qt.alpha("#ffffff", Colours.light ? 0.85 : 0.72)
+                    property color highlightColor: Qt.alpha("#ffffff", (Colours.mode === ColoursImpl.Light) ? 0.85 : 0.72)
 
                     blending: true
                     fragmentShader: Qt.resolvedUrl("shaders/ditherglass.frag.qsb")
@@ -302,9 +303,9 @@ Item {
                 radius: root.shapeMask ? 0 : root.radius
                 visible: !ditherLoader.active && root.weActive
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.alpha("#ffffff", Colours.light ? 0.34 : 0.18) }
-                    GradientStop { position: 0.45; color: Qt.alpha(Colours.palette.m3primary, 0.05) }
-                    GradientStop { position: 1.0; color: Qt.alpha("#ffffff", Colours.light ? 0.12 : 0.06) }
+                    GradientStop { position: 0.0; color: Qt.alpha("#ffffff", (Colours.mode === ColoursImpl.Light) ? 0.34 : 0.18) }
+                    GradientStop { position: 0.45; color: Qt.alpha(Colours.palette.primary, 0.05) }
+                    GradientStop { position: 1.0; color: Qt.alpha("#ffffff", (Colours.mode === ColoursImpl.Light) ? 0.12 : 0.06) }
                 }
             }
 
@@ -312,7 +313,7 @@ Item {
                 anchors.fill: parent
                 visible: root.shapeMask === null
                 radius: root.radius
-                color: Qt.alpha(Colours.palette.m3primary, ditherLoader.active ? 0.03 : 0.06)
+                color: Qt.alpha(Colours.palette.primary, ditherLoader.active ? 0.03 : 0.06)
                 border.width: ditherLoader.active ? 0 : root.borderWidth
                 border.color: root.resolvedRimColor
             }

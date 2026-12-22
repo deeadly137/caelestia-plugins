@@ -14,6 +14,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Caelestia
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.services
 import qs.utils
 import deeadly137.discordrpc
@@ -73,11 +74,8 @@ QtObject {
     }
 
     readonly property Connections scheme: Connections {
+        // Covers light/dark too: Colours.mode changes with schemeChanged
         function onSchemeChanged(): void {
-            root.schedule();
-        }
-
-        function onLightChanged(): void {
             root.schedule();
         }
 
@@ -208,7 +206,7 @@ QtObject {
 
         if (root.setting("shellInfo", true)) {
             const os = SysInfo.osPrettyName || SysInfo.osName || "Linux";
-            const scheme = Colours.scheme || (Colours.light ? "Light mode" : "Dark mode");
+            const scheme = Colours.scheme || ((Colours.mode === ColoursImpl.Light) ? "Light mode" : "Dark mode");
             return root.build({
                 name: `Caelestia Shell${CUtils.version ? ` (v${CUtils.version})` : ""}`,
                 details: SysInfo.kernel ? `${os} • ${SysInfo.kernel}` : os,

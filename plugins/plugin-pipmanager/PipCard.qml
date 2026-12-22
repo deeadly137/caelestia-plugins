@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -58,7 +59,7 @@ StyledRect {
     objectName: "pluginPipCard"
 
     radius: Tokens.rounding.large
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.surfaceContainer
     clip: true
 
     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
@@ -81,14 +82,14 @@ StyledRect {
                 implicitHeight: icon.implicitHeight + Tokens.padding.large
 
                 radius: Tokens.rounding.full
-                color: root.settings.paused ? Colours.palette.m3surfaceVariant : Colours.palette.m3secondaryContainer
+                color: root.settings.paused ? Colours.palette.surfaceVariant : Colours.palette.secondaryContainer
 
                 MaterialIcon {
                     id: icon
 
                     anchors.centerIn: parent
                     text: "picture_in_picture_alt"
-                    color: root.settings.paused ? Colours.palette.m3onSurfaceVariant : Colours.palette.m3onSecondaryContainer
+                    color: root.settings.paused ? Colours.palette.onSurfaceVariant : Colours.palette.onSecondaryContainer
                     fontStyle: Tokens.font.icon.large
                 }
             }
@@ -107,7 +108,7 @@ StyledRect {
                 StyledText {
                     Layout.fillWidth: true
                     text: root.settings.paused ? "Auto-align paused" : `Auto-aligning to ${root.settings.position}`
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
                 }
@@ -138,12 +139,12 @@ StyledRect {
                     implicitWidth: Tokens.sizes.bar.innerWidth * 0.8
                     implicitHeight: Tokens.sizes.bar.innerWidth * 0.8
                     radius: Tokens.rounding.small
-                    color: cell.selected ? Colours.palette.m3secondaryContainer : "transparent"
+                    color: cell.selected ? Colours.palette.secondaryContainer : "transparent"
 
                     MaterialIcon {
                         anchors.centerIn: parent
                         text: cell.modelData.icon
-                        color: cell.selected ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        color: cell.selected ? Colours.palette.onSecondaryContainer : Colours.palette.onSurfaceVariant
                         fontStyle: Tokens.font.icon.medium
                     }
 

@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Wayland
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -57,7 +58,7 @@ StyledWindow {
     onOpenChanged: if (!open)
         adding = false
 
-    readonly property color fill: Qt.alpha(Colours.tPalette.m3surface, 0.85)
+    readonly property color fill: Qt.alpha(Colours.tPalette.surface, 0.85)
     readonly property int rowHeight: 44
     readonly property string barPosition: Hooks.barPosition(Config)
     readonly property int barZone: (screen ? ShellState.componentsFor(screen)?.bar?.exclusiveZone : undefined) ?? (Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness))
@@ -165,7 +166,7 @@ StyledWindow {
                 Text {
                     Layout.fillWidth: true
                     text: window.adding ? "Add widget" : "Widgets"
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     font.family: window.family
                     font.pixelSize: 16
                     font.weight: Font.DemiBold
@@ -214,7 +215,7 @@ StyledWindow {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: Tokens.rounding.medium
-                                color: rowHover.hovered ? Qt.alpha(Colours.palette.m3onSurface, 0.06) : "transparent"
+                                color: rowHover.hovered ? Qt.alpha(Colours.palette.onSurface, 0.06) : "transparent"
                             }
 
                             MouseArea {
@@ -243,7 +244,7 @@ StyledWindow {
                                     Layout.fillWidth: true
                                     text: Widgets.label(entry.cfg)
                                     elide: Text.ElideRight
-                                    color: entry.on ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
+                                    color: entry.on ? Colours.palette.onSurface : Colours.palette.onSurfaceVariant
                                     font.family: window.family
                                     font.pixelSize: 14
                                 }
@@ -302,7 +303,7 @@ StyledWindow {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: Tokens.rounding.medium
-                                color: optionMouse.containsMouse ? Qt.alpha(Colours.palette.m3onSurface, 0.06) : "transparent"
+                                color: optionMouse.containsMouse ? Qt.alpha(Colours.palette.onSurface, 0.06) : "transparent"
                             }
 
                             MouseArea {
@@ -343,7 +344,7 @@ StyledWindow {
                                         Layout.fillWidth: true
                                         text: option.modelData.title
                                         elide: Text.ElideRight
-                                        color: Colours.palette.m3onSurface
+                                        color: Colours.palette.onSurface
                                         font.family: window.family
                                         font.pixelSize: 14
                                         font.weight: Font.DemiBold
@@ -353,7 +354,7 @@ StyledWindow {
                                         Layout.fillWidth: true
                                         text: option.modelData.description
                                         elide: Text.ElideRight
-                                        color: Colours.palette.m3onSurfaceVariant
+                                        color: Colours.palette.onSurfaceVariant
                                         font.family: window.family
                                         font.pixelSize: 12
                                     }

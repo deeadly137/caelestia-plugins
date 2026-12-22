@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
@@ -26,7 +27,7 @@ Item {
         anchors.centerIn: parent
         animate: true
         text: root.ts?.running ? "vpn_lock" : "vpn_key_off"
-        color: Colours.palette.m3secondary
+        color: Colours.palette.secondary
         opacity: root.ts?.running ? 1 : 0.5
     }
 
@@ -38,6 +39,6 @@ Item {
         implicitWidth: 6
         implicitHeight: 6
         radius: Tokens.rounding.full
-        color: root.attention ? Colours.palette.m3error : Colours.palette.m3primary
+        color: root.attention ? Colours.palette.error : Colours.palette.primary
     }
 }

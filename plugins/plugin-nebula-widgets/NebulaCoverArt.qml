@@ -7,10 +7,11 @@ import QtQuick
 import QtQuick.Effects
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.effects
-import qs.components.images
+import qs.components.widgets
 import qs.services
 
 Item {
@@ -22,14 +23,14 @@ Item {
     property string source: Players.getArtUrl(Players.active)
 
     property bool hadPrevious
-    property color fallbackColour: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
+    property color fallbackColour: Colours.layer(Colours.palette.surfaceContainerHighest, 2)
 
     // Slight glow to separate from bg
     layer.enabled: true
     layer.effect: MultiEffect {
         shadowEnabled: true
         blurMax: 1
-        shadowColor: Colours.palette.m3outline
+        shadowColor: Colours.palette.outline
         shadowOpacity: 0.3
     }
 
@@ -67,7 +68,7 @@ Item {
 
         grade: 200
         text: image.status === Image.Error ? "broken_image" : "art_track"
-        color: Colours.palette.m3onSurfaceVariant
+        color: Colours.palette.onSurfaceVariant
         fontStyle: Tokens.font.icon.size((parent.width * 0.35) || 1).build()
         opacity: image.status === Image.Null || image.status === Image.Error ? 1 : 0
         animate: true
@@ -87,7 +88,7 @@ Item {
 
         sourceComponent: LoadingIndicator {
             implicitSize: root.width * 0.3
-            color: Colours.palette.m3primaryContainer
+            color: Colours.palette.primaryContainer
         }
 
         Behavior on opacity {

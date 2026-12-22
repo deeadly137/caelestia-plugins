@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import Quickshell.Services.UPower
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.services
 import deeadly137.nebulawidgets
 
@@ -48,7 +49,7 @@ Item {
 
     readonly property bool critical: available && level <= 0.2
     readonly property bool halfway: available && level <= 0.5
-    property color accent: !available ? Colours.palette.m3outline : critical ? Colours.palette.m3error : halfway ? Colours.palette.m3tertiary : Colours.palette.m3primary
+    property color accent: !available ? Colours.palette.outline : critical ? Colours.palette.error : halfway ? Colours.palette.tertiary : Colours.palette.primary
 
     Behavior on accent {
         ColorAnimation {

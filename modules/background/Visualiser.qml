@@ -5,6 +5,7 @@ import QtQuick.Effects
 import Quickshell
 import Caelestia.Components
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
 import qs.services
@@ -76,8 +77,8 @@ Item {
                     anchors.bottomMargin: root.barPosition === "bottom" ? root.barExclusiveZone : Config.border.thickness
 
                     values: Audio.cava.values
-                    primaryColor: Qt.alpha(Colours.palette.m3primary, 0.7)
-                    secondaryColor: Qt.alpha(Colours.palette.m3inversePrimary, 0.7)
+                    primaryColor: Qt.alpha(Colours.palette.primary, 0.7)
+                    secondaryColor: Qt.alpha(Colours.palette.inversePrimary, 0.7)
                     rounding: Tokens.rounding.medium * Config.background.visualiser.rounding
                     spacing: Tokens.spacing.extraSmall * Config.background.visualiser.spacing
                     centerGap: Config.background.visualiser.centerGap

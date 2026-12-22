@@ -2,6 +2,7 @@ import QtQuick
 import Caelestia
 import Caelestia.Config
 import Caelestia.Multimedia
+import Caelestia.Scheme
 import Caelestia.Shaders
 import Caelestia.State
 import qs.services
@@ -87,7 +88,7 @@ Item {
         id: live
 
         anchors.fill: parent
-        playing: Wallpapers.playing && root.playing
+        playing: WallpaperHooks.playing && root.playing
         unloadDelay: 10000
         animate: false
         layer.enabled: true

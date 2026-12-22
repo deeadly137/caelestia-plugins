@@ -9,6 +9,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Caelestia.Config
 import Caelestia.Plugins
 import qs.services
 import qs.utils
@@ -49,7 +50,7 @@ QtObject {
         if (parentDir.includes("steamapps/workshop/content/431960"))
             return "Wallpaper Engine";
 
-        let category = parentDir.slice(Paths.wallsdir.length + 1);
+        let category = parentDir.slice(LibConfig.wallpapersDir.length + 1);
         if (category.includes("/"))
             category = category.slice(0, category.indexOf("/"));
         return category;
@@ -58,7 +59,7 @@ QtObject {
     // "Main" is the top-level wallpaper directory, every first-level subdirectory is a group, and
     // Wallpaper Engine workshop content is grouped separately, matching MiDnight.
     function categories(list: var): var {
-        const baseDir = Paths.wallsdir;
+        const baseDir = LibConfig.wallpapersDir;
         const cats = [];
 
         for (const w of list) {
@@ -82,7 +83,7 @@ QtObject {
     }
 
     function grouped(list: var): var {
-        const baseDir = Paths.wallsdir;
+        const baseDir = LibConfig.wallpapersDir;
         const groups = {
             "Main": []
         };

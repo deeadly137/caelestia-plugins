@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Caelestia.Scheme
 import qs.services
 import qs.utils
 import deeadly137.nebulawidgets
@@ -67,13 +68,13 @@ Singleton {
     function palette(role: string): var {
         switch (role) {
         case "primary":
-            return { fill: Colours.tPalette.m3primaryContainer, text: Colours.tPalette.m3onPrimaryContainer, accent: Colours.tPalette.m3primary };
+            return { fill: Colours.tPalette.primaryContainer, text: Colours.tPalette.onPrimaryContainer, accent: Colours.tPalette.primary };
         case "tertiary":
-            return { fill: Colours.tPalette.m3tertiaryContainer, text: Colours.tPalette.m3onTertiaryContainer, accent: Colours.tPalette.m3tertiary };
+            return { fill: Colours.tPalette.tertiaryContainer, text: Colours.tPalette.onTertiaryContainer, accent: Colours.tPalette.tertiary };
         case "surface":
-            return { fill: Colours.tPalette.m3surfaceContainerHigh, text: Colours.tPalette.m3onSurface, accent: Colours.tPalette.m3primary };
+            return { fill: Colours.tPalette.surfaceContainerHigh, text: Colours.tPalette.onSurface, accent: Colours.tPalette.primary };
         default:
-            return { fill: Colours.tPalette.m3secondaryContainer, text: Colours.tPalette.m3onSecondaryContainer, accent: Colours.tPalette.m3secondary };
+            return { fill: Colours.tPalette.secondaryContainer, text: Colours.tPalette.onSecondaryContainer, accent: Colours.tPalette.secondary };
         }
     }
 

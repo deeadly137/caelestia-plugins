@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
@@ -14,10 +15,10 @@ Item {
     property real size: 32
 
     readonly property real u: size / 32
-    readonly property color bodyColour: classic ? "#1d1d22" : Colours.palette.m3primaryContainer
-    readonly property color bellyColour: classic ? "#f4f4f0" : Colours.palette.m3onPrimaryContainer
-    readonly property color beakColour: classic ? "#f2a72a" : Colours.palette.m3tertiary
-    readonly property color outline: classic ? Qt.alpha(Colours.palette.m3outline, 0.9) : "transparent"
+    readonly property color bodyColour: classic ? "#1d1d22" : Colours.palette.primaryContainer
+    readonly property color bellyColour: classic ? "#f4f4f0" : Colours.palette.onPrimaryContainer
+    readonly property color beakColour: classic ? "#f2a72a" : Colours.palette.tertiary
+    readonly property color outline: classic ? Qt.alpha(Colours.palette.outline, 0.9) : "transparent"
 
     // Waddle: one cycle per `period` ms; side-to-side tilt and alternating feet
     readonly property int period: mood === "run" ? 320 : 760
@@ -214,7 +215,7 @@ Item {
                 visible: root.mood === "sleep"
                 opacity: zed.t < 0.15 ? zed.t / 0.15 : 1 - (zed.t - 0.15) / 0.85
                 text: "z"
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 font.pixelSize: 6 + zed.t * 3
                 font.weight: Font.DemiBold
 

@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Layouts
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.I18n
 import qs.components
 import qs.components.controls
@@ -78,16 +79,16 @@ Item {
 
     function colorForKey(key: string): color {
         if (key === "primary")
-            return Colours.palette.m3primary;
+            return Colours.palette.primary;
         if (key === "secondary")
-            return Colours.palette.m3secondary;
+            return Colours.palette.secondary;
         if (key === "tertiary")
-            return Colours.palette.m3tertiary;
+            return Colours.palette.tertiary;
         if (key === "pink")
-            return Colours.palette.m3error;
+            return Colours.palette.error;
         if (key && key.startsWith("#"))
             return key;
-        return Colours.palette.m3primary;
+        return Colours.palette.primary;
     }
 
     function selectNote(id: string): void {
@@ -245,7 +246,7 @@ Item {
                         Layout.minimumWidth: 0
                         text: root.activeNote ? (root.activeNote.title || Tr.tr("Note")) : Tr.tr("Notes")
                         font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         elide: Text.ElideRight
                     }
 
@@ -263,7 +264,7 @@ Item {
                     Layout.minimumWidth: 0
                     text: root.activeNote ? (root.activeNote.body || Tr.tr("Empty note")) : Tr.tr("Tap + in larger view")
                     font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.9)).build()
-                    color: root.activeNote?.body ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
+                    color: root.activeNote?.body ? Colours.palette.onSurface : Colours.palette.onSurfaceVariant
                     wrapMode: Text.WordWrap
                     elide: Text.ElideRight
                 }
@@ -273,7 +274,7 @@ Item {
                     Layout.alignment: Qt.AlignRight
                     text: (root.activeIndex + 1) + "/" + root.sortedNotes.length
                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.82)).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                 }
             }
 
@@ -336,7 +337,7 @@ Item {
                     text: root.activeNote ? ((root.activeNote.title && root.activeNote.title.trim() !== "") ? root.activeNote.title : Tr.tr("Untitled Note")) : Tr.tr("Notes")
                     visible: root.mode === "view"
                     font: Tokens.font.title.builders.small.scale(WidgetMetrics.safeFontScale(root.s, wsRoot.narrowCard ? 0.9 : 0.96)).weight(Font.Bold).build()
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     elide: Text.ElideRight
                 }
 
@@ -359,7 +360,7 @@ Item {
                         anchors.leftMargin: Math.round(8 * root.s)
                         anchors.rightMargin: Math.round(8 * root.s)
                         verticalAlignment: TextInput.AlignVCenter
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).weight(Font.Bold).build()
                         selectByMouse: true
                         clip: true
@@ -370,7 +371,7 @@ Item {
                             verticalAlignment: Text.AlignVCenter
                             text: Tr.tr("Title...")
                             font: Tokens.font.label.builders.medium.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                            color: Qt.alpha(Colours.palette.m3onSurfaceVariant, 0.6)
+                            color: Qt.alpha(Colours.palette.onSurfaceVariant, 0.6)
                             visible: titleInput.text === "" && !titleInput.activeFocus
                             elide: Text.ElideRight
                         }
@@ -462,7 +463,7 @@ Item {
                         radius: Math.round(10 * root.s)
                         color: modelData === "none" ? shell.innerSurfaceStrong : root.colorForKey(modelData)
                         border.width: selected ? 2 : 0
-                        border.color: Colours.palette.m3onSurface
+                        border.color: Colours.palette.onSurface
 
                         StateLayer {
                             enabled: root.locked
@@ -494,7 +495,7 @@ Item {
                     width: parent.width
                     text: root.activeNote ? (root.activeNote.body || Tr.tr("Double-click or press Edit to write...")) : Tr.tr("Tap + to create a note")
                     font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                    color: root.activeNote?.body ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
+                    color: root.activeNote?.body ? Colours.palette.onSurface : Colours.palette.onSurfaceVariant
                     wrapMode: Text.WordWrap
                 }
 
@@ -537,7 +538,7 @@ Item {
 
                         width: editFlick.width
                         height: Math.max(editFlick.height, implicitHeight)
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
                         wrapMode: TextEdit.WordWrap
                         selectByMouse: true
@@ -550,7 +551,7 @@ Item {
                             anchors.top: parent.top
                             text: Tr.tr("Start typing...")
                             font: Tokens.font.body.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.94)).build()
-                            color: Qt.alpha(Colours.palette.m3onSurfaceVariant, 0.55)
+                            color: Qt.alpha(Colours.palette.onSurfaceVariant, 0.55)
                             visible: bodyEdit.text === "" && !bodyEdit.activeFocus
                         }
                     }
@@ -577,7 +578,7 @@ Item {
                     visible: root.sortedNotes.length > 1 && root.mode === "view"
                     text: (root.activeIndex + 1) + "/" + root.sortedNotes.length
                     font: Tokens.font.label.builders.small.scale(WidgetMetrics.safeFontScale(root.s, 0.84)).build()
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                 }
 
                 WidgetIconButton {

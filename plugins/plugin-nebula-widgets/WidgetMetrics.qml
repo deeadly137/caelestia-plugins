@@ -5,6 +5,7 @@ pragma Singleton
 import QtQuick
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.services
 import deeadly137.nebulawidgets
 
@@ -17,17 +18,17 @@ QtObject {
     readonly property real maxWidgetScale: 1.6
 
     // Scheme-harmonized inner surface tokens (lighter than dark hard-flavour containers).
-    readonly property color innerSurface: Colours.light
-        ? Qt.alpha(Colours.palette.m3surfaceContainerHigh, 0.72)
-        : Qt.tint(Qt.alpha(Colours.palette.m3secondaryContainer, 0.44), Qt.alpha(Colours.palette.m3surfaceBright, 0.14))
-    readonly property color innerSurfaceStrong: Colours.light
-        ? Qt.alpha(Colours.palette.m3surfaceContainerHighest, 0.85)
-        : Qt.tint(Qt.alpha(Colours.palette.m3secondaryContainer, 0.68), Qt.alpha(Colours.palette.m3primary, 0.08))
-    readonly property color innerBorder: Qt.alpha(Colours.palette.m3outlineVariant, Colours.light ? 0.35 : 0.42)
-    readonly property color trackSurface: Qt.alpha(Colours.palette.m3onSurface, 0.15)
-    readonly property color popoverSurface: Colours.light
-        ? Colours.palette.m3surfaceContainerHigh
-        : Qt.tint(Colours.palette.m3surfaceContainerHigh, Qt.alpha(Colours.palette.m3secondaryContainer, 0.42))
+    readonly property color innerSurface: (Colours.mode === ColoursImpl.Light)
+        ? Qt.alpha(Colours.palette.surfaceContainerHigh, 0.72)
+        : Qt.tint(Qt.alpha(Colours.palette.secondaryContainer, 0.44), Qt.alpha(Colours.palette.surfaceBright, 0.14))
+    readonly property color innerSurfaceStrong: (Colours.mode === ColoursImpl.Light)
+        ? Qt.alpha(Colours.palette.surfaceContainerHighest, 0.85)
+        : Qt.tint(Qt.alpha(Colours.palette.secondaryContainer, 0.68), Qt.alpha(Colours.palette.primary, 0.08))
+    readonly property color innerBorder: Qt.alpha(Colours.palette.outlineVariant, (Colours.mode === ColoursImpl.Light) ? 0.35 : 0.42)
+    readonly property color trackSurface: Qt.alpha(Colours.palette.onSurface, 0.15)
+    readonly property color popoverSurface: (Colours.mode === ColoursImpl.Light)
+        ? Colours.palette.surfaceContainerHigh
+        : Qt.tint(Colours.palette.surfaceContainerHigh, Qt.alpha(Colours.palette.secondaryContainer, 0.42))
 
     // Unified grid geometry: 164px unit cell + 12px gap => 1=164, 2=340, 3=516
     readonly property int baseCell: 164
