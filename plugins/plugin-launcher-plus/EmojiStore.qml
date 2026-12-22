@@ -1,5 +1,5 @@
 // Shared emoji list, usage counts and favourites for the launcher providers. The list comes from
-// the Caelestia CLI (`caelestia emoji`), with a file fallback so an older install still works.
+// the Caelestia CLI (`caelestia emoji list`, `caelestia emoji` before the C++ one), with a file fallback so an older install still works.
 // Favourites and frequencies live in the plugin's state directory rather than `plugins.json`,
 // because an array or map setting would render as an editable text row on the settings page.
 import QtQuick
@@ -52,7 +52,7 @@ QtObject {
 
     readonly property Process reader: Process {
         running: false
-        command: ["sh", "-c", "caelestia emoji 2>/dev/null || cat /usr/lib/caelestia/data/emojis.txt 2>/dev/null || cat /usr/lib/python3*/site-packages/caelestia/data/emojis.txt 2>/dev/null"]
+        command: ["sh", "-c", "caelestia emoji list 2>/dev/null || caelestia emoji 2>/dev/null || cat /usr/lib/caelestia/data/emojis.txt 2>/dev/null || cat /usr/lib/python3*/site-packages/caelestia/data/emojis.txt 2>/dev/null"]
 
         stdout: StdioCollector {
             onStreamFinished: {
