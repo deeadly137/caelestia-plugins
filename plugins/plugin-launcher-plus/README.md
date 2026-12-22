@@ -5,7 +5,8 @@ commands after the launcher's action prefix (`>` by default; type `>` to see the
 
 - **`>clipboard`**: clipboard history from `cliphist`. Enter copies the entry and closes the
   launcher; images are listed as `Image W×H`. **`>clipfav`** lists the same entries as star toggles,
-  and starred clips stay on top of `>clipboard`.
+  and starred clips stay on top of `>clipboard`. The selected image, or the full text of the selected
+  clip, is previewed to the right of the list (shell **2.5.0.r358** or newer).
 - **`>emoji`**: emoji search by name or tag (`fire`, `heart`), sorted by favourites and how often
   you use them. Enter copies the emoji. **`>emojifav`** stars or unstars emoji.
 - **`>keybinds`**: a searchable list of your Hyprland keybinds with readable descriptions. Enter
@@ -40,7 +41,7 @@ Scripts can use the shell's IPC instead: `qs -c caelestia ipc call launcher open
 | --- | --- |
 | `hiddenApps` | Desktop entry ids hidden from the launcher. |
 | `clipboard.action`, `clipboard.favouriteAction` | Command names, default `clipboard` and `clipfav`. |
-| `clipboard.historySize`, `clipboard.showImages` | Entries shown per query; include image entries. |
+| `clipboard.historySize`, `clipboard.showImages`, `clipboard.showPreview` | Entries shown per query; include image entries; show the preview. |
 | `emoji.action`, `emoji.favouriteAction`, `emoji.limit` | Command names (`emoji`, `emojifav`) and entries shown. |
 | `keybinds.action`, `keybinds.limit` | Command name (`keybinds`) and entries shown. |
 

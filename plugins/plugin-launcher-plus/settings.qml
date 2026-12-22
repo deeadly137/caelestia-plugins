@@ -9,6 +9,7 @@ SettingsObject {
         property string favouriteAction: "clipfav"
         property int historySize: 20
         property bool showImages: true
+        property bool showPreview: true
 
         SettingMeta on action {
             label: "Clipboard command"
@@ -35,8 +36,15 @@ SettingsObject {
 
         SettingMeta on showImages {
             label: "Show images"
-            description: "Include binary clipboard entries. They are copied as images, not previewed."
+            description: "Include binary clipboard entries. They are copied as images."
             icon: "image"
+            inputType: SettingMeta.Switch
+        }
+
+        SettingMeta on showPreview {
+            label: "Show preview"
+            description: "Show the selected image or the full text next to the list."
+            icon: "preview"
             inputType: SettingMeta.Switch
         }
     }

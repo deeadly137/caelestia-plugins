@@ -64,8 +64,8 @@ Item {
             name: "apps"
 
             PropertyChanges {
-                root.implicitWidth: root.Tokens.sizes.launcher.itemWidth
-                root.implicitHeight: Math.min(root.maxHeight, appList.implicitHeight > 0 ? appList.implicitHeight : empty.implicitHeight)
+                root.implicitWidth: root.Tokens.sizes.launcher.itemWidth + (preview.item ? preview.item.implicitWidth + root.Tokens.spacing.medium : 0)
+                root.implicitHeight: Math.min(root.maxHeight, Math.max(appList.implicitHeight > 0 ? appList.implicitHeight : empty.implicitHeight, preview.item?.implicitHeight ?? 0))
                 appList.active: true
             }
 
@@ -110,13 +110,45 @@ Item {
 
         active: false
 
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: Math.min(parent.width, root.Tokens.sizes.launcher.itemWidth)
 
         sourceComponent: AppList {
             objectName: "launcherAppList"
 
             search: root.search
             screenState: root.screenState
+        }
+    }
+
+    // A launcher provider's preview of the selected result
+    Loader {
+        id: preview
+
+        readonly property var result: (appList.item as AppList)?.currentItem?.modelData ?? null
+
+        objectName: "launcherPreview"
+
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+
+        sourceComponent: (appList.item as AppList)?.preview ?? null
+        opacity: result ? 1 : 0
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        Binding {
+            target: preview.item
+            property: "result"
+            value: preview.result
+            when: preview.item !== null
         }
     }
 

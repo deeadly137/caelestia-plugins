@@ -146,6 +146,11 @@ launcher shows its results instead of the command list once that is typed, and t
 manifest `description`/`icon`); choosing it there autocompletes the trigger. Prefer an action: it
 follows the user's `launcher.actionPrefix` and is discoverable.
 
+A provider with an `action` or `trigger` can also have a `preview` component. The launcher gets wider
+and shows it to the right of the provider's results, using its implicit width and at least its implicit
+height. It must declare `property var result`, which is set to the selected result object (or `null`),
+including any extra fields `query()` put in it.
+
 A `dashboard-tab` is appended after the stock dashboard tabs, sorted by `properties.order` and name. Its tab
 shows `properties.label` (as in PR #1703; `title` is accepted as an alias) and `properties.icon`.
 

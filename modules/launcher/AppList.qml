@@ -20,6 +20,7 @@ StyledListView {
 
     readonly property string requestedState: stateForText(search.text)
     readonly property string displayState: stateForText(displayText)
+    readonly property Component preview: providers.previewFor(displayText)
 
     function syncDisplayText(): void {
         if (screenState.launcher && requestedState === displayState)

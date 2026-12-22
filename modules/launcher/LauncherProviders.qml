@@ -15,6 +15,9 @@ import Caelestia.Plugins
 // action prefix plus the name (`>clipboard `), it is listed with the stock commands when only the
 // prefix is typed, and choosing it there autocompletes the trigger.
 //
+// A provider with a trigger can also have a `preview` component, shown to the right of its results.
+// The component's `result` property is set to the selected result.
+//
 // The host lives with the launcher, so providers are only loaded while the launcher is open.
 Item {
     id: root
@@ -57,6 +60,19 @@ Item {
                 return true;
         }
         return false;
+    }
+
+    // The `preview` component of the provider `text` belongs to, if it has one.
+    function previewFor(text: string): Component {
+        void root.revision;
+        const lower = text.toLowerCase();
+        for (let i = 0; i < providerRepeater.count; i++) {
+            const loader = providerRepeater.itemAt(i);
+            const trigger = root.triggerOf(loader).toLowerCase();
+            if (trigger.length > 0 && lower.startsWith(trigger))
+                return loader.item?.preview ?? null;
+        }
+        return null;
     }
 
     // Command-list rows for provider actions whose name contains what was typed after the prefix.

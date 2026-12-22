@@ -1,9 +1,18 @@
 // Launcher results for the clipboard history. The same file backs two entry points: `copy` lists
 // clips and copies the chosen one, `favourite` toggles the star and keeps the launcher open.
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
+import Quickshell.Io
+import Quickshell.Widgets
 import Caelestia
+import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
+import qs.components
+import qs.components.containers
+import qs.components.controls
 import qs.services
 
 QtObject {
@@ -19,6 +28,136 @@ QtObject {
     readonly property string actionDescription: root.mode === "favourite" ? "Star or unstar clipboard entries" : "Search the clipboard history"
     readonly property string actionIcon: root.mode === "favourite" ? "star" : "content_paste"
     readonly property int limit: Math.max(1, Number(root.settings?.clipboard?.historySize) || 20)
+
+    // Shown by the launcher next to the results: the selected image, or the whole text of a clip (the
+    // rows only have its first 100 characters). In this file and not its own, because a running shell
+    // can't load a file an update adds.
+    readonly property Component preview: root.settings?.clipboard?.showPreview ?? true ? previewComponent : null
+    readonly property Component previewComponent: Component {
+        ClippingRectangle {
+            id: pane
+
+            property var result: null
+
+            readonly property var clip: pane.result?.clip ?? null
+            readonly property int clipId: Number(pane.clip?.id ?? -1)
+
+            // What `output` was decoded from. The last preview stays up until the next one is ready.
+            property var shownClip: null
+            readonly property int decodedId: Number(shownClip?.id ?? -1)
+            readonly property bool decodedImage: shownClip?.isImage ?? false
+            property string output: ""
+
+            // Twice the pane, for sharp scaling without keeping a full screenshot in memory, but no
+            // larger than the image is. From cliphist's `[[ binary data 2 MiB png 1600x1200 ]]`.
+            readonly property size imageSize: {
+                const max = pane.implicitWidth * 2;
+                const dims = String(pane.shownClip?.preview ?? "").match(/ (\d+)x(\d+) \]\]$/);
+                return dims ? Qt.size(Math.min(max, dims[1]), Math.min(max, dims[2])) : Qt.size(max, max);
+            }
+
+            function decode(): void {
+                if (!pane.clip || decoder.running || pane.decodedId === pane.clipId)
+                    return;
+                decoder.clip = pane.clip;
+                // Images go straight into a data URL, so nothing from the clipboard is written to disk
+                const filter = pane.clip.isImage ? "base64 -w0" : pane.clip.utf16 ? "iconv -f UTF-16LE -t UTF-8 | head -c 20000" : "head -c 20000";
+                decoder.command = ["sh", "-c", `cliphist decode ${pane.clipId} | ${filter}`];
+                decoder.running = true;
+            }
+
+            implicitWidth: 360
+            implicitHeight: 360
+            radius: Tokens.rounding.large
+            color: Colours.tPalette.surfaceContainer
+
+            onClipIdChanged: debounce.restart()
+            Component.onCompleted: pane.decode()
+
+            // Holding an arrow key should not decode every clip on the way
+            Timer {
+                id: debounce
+
+                interval: 40
+                onTriggered: pane.decode()
+            }
+
+            Process {
+                id: decoder
+
+                property var clip: null
+
+                stdout: StdioCollector {
+                    onStreamFinished: {
+                        // Or an image would be read as text (or the reverse) for a moment
+                        if (pane.decodedImage !== decoder.clip.isImage)
+                            pane.output = "";
+                        pane.shownClip = decoder.clip;
+                        pane.output = text;
+                    }
+                }
+
+                // The selection may have moved on meanwhile
+                onExited: debounce.restart()
+            }
+
+            Image {
+                id: image
+
+                anchors.centerIn: parent
+                width: Math.min(implicitWidth, parent.width - Tokens.padding.medium * 2)
+                height: Math.min(implicitHeight, parent.height - Tokens.padding.medium * 2)
+                visible: pane.decodedImage
+                asynchronous: true
+                cache: false
+                retainWhileLoading: true
+                fillMode: Image.PreserveAspectFit
+                sourceSize: pane.imageSize
+                source: pane.decodedImage && pane.output ? `data:image;base64,${pane.output}` : ""
+            }
+
+            Column {
+                anchors.centerIn: parent
+                visible: pane.decodedImage && (image.status === Image.Error || !pane.output)
+                spacing: Tokens.spacing.small
+
+                MaterialIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "broken_image"
+                    color: Colours.palette.onSurfaceVariant
+                    fontStyle: Tokens.font.icon.extraLarge
+                }
+
+                StyledText {
+                    text: "Can't preview this image"
+                    color: Colours.palette.onSurfaceVariant
+                }
+            }
+
+            StyledFlickable {
+                id: textView
+
+                anchors.fill: parent
+                anchors.margins: Tokens.padding.large
+                visible: !pane.decodedImage
+                contentHeight: fullText.implicitHeight
+                clip: true
+
+                StyledScrollBar.vertical: StyledScrollBar {
+                    flickable: textView
+                }
+
+                StyledText {
+                    id: fullText
+
+                    width: textView.width - Tokens.padding.small
+                    text: pane.decodedImage ? "" : pane.output
+                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                    onTextChanged: textView.contentY = 0
+                }
+            }
+        }
+    }
 
     function query(text: string): var {
         const store = root.store;
@@ -57,6 +196,7 @@ QtObject {
                 description: favourite ? "Remove from favourites" : "Add to favourites",
                 icon: favourite ? "star" : "star_border",
                 keepOpen: true,
+                clip: item,
                 activate: () => root.store?.toggleFavourite(item.id)
             };
         }
@@ -66,6 +206,7 @@ QtObject {
             name: label,
             description: kind.description,
             icon: kind.icon,
+            clip: item,
             activate: () => root.copy(item)
         };
     }
