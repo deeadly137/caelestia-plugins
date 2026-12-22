@@ -1,9 +1,9 @@
 {
-    "message": "There's a new version of Caelestia Shell (with plugins). I'd recommend to update.",
+    "message": "Big update: the shell now runs on caelestia-lib and the new caelestia-cli-git. If you use the Caelestia dots, run \"caelestia install --branch unstable\" after updating, or the shell won't start at login. Then update your plugins.",
     "changes": [
-        "Install asks first, in a popup",
-        "Shell Assets moved to its settings",
-        "Power+: battery, keep awake, power hub",
-        "Classic style in GPU Visualiser"
+        "Region picker with annotations",
+        "Redone file picker",
+        "Videos as profile pictures",
+        "More dynamic colour schemes"
     ]
 }
