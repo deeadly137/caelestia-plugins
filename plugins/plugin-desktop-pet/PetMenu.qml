@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -61,9 +62,9 @@ StyledWindow {
         implicitHeight: content.implicitHeight + Tokens.padding.medium * 2
 
         radius: Tokens.rounding.large
-        color: Colours.palette.m3surfaceContainerHigh
+        color: Colours.palette.surfaceContainerHigh
         border.width: 1
-        border.color: Colours.palette.m3outlineVariant
+        border.color: Colours.palette.outlineVariant
 
         Keys.onEscapePressed: window.world?.closeMenu()
 
@@ -82,8 +83,8 @@ StyledWindow {
                     icon: "favorite"
                     label: qsTr("Pet")
                     iconFilled: true
-                    fillColor: Colours.palette.m3primaryContainer
-                    contentColor: Colours.palette.m3onPrimaryContainer
+                    fillColor: Colours.palette.primaryContainer
+                    contentColor: Colours.palette.onPrimaryContainer
                     onActivated: {
                         window.world?.petCat(window.targetPet, 4);
                         window.world?.closeMenu();
@@ -94,8 +95,8 @@ StyledWindow {
                     visible: window.canMoveScreen
                     icon: "arrow_forward"
                     label: qsTr("Next screen")
-                    fillColor: Colours.palette.m3secondaryContainer
-                    contentColor: Colours.palette.m3onSecondaryContainer
+                    fillColor: Colours.palette.secondaryContainer
+                    contentColor: Colours.palette.onSecondaryContainer
                     onActivated: {
                         window.world?.sendToNextScreen(window.targetPet);
                         window.world?.closeMenu();
@@ -109,7 +110,7 @@ StyledWindow {
 
                 StyledText {
                     text: qsTr("Feed")
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.label.small
                     Layout.rightMargin: Tokens.spacing.extraSmall
                 }
@@ -125,10 +126,10 @@ StyledWindow {
                         implicitWidth: 36
                         implicitHeight: 36
                         radius: Tokens.rounding.medium
-                        color: Colours.palette.m3surfaceContainerHighest
+                        color: Colours.palette.surfaceContainerHighest
 
                         StateLayer {
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             onClicked: {
                                 window.world?.feedNearPet(window.targetPet, treatBtn.modelData);
                                 window.world?.closeMenu();
@@ -179,9 +180,9 @@ StyledWindow {
                         icon: modelData.icon
                         label: modelData.label
                         compact: true
-                        fillColor: Colours.palette.m3surfaceContainerHighest
-                        contentColor: Colours.palette.m3onSurface
-                        iconColor: Colours.palette.m3onSurfaceVariant
+                        fillColor: Colours.palette.surfaceContainerHighest
+                        contentColor: Colours.palette.onSurface
+                        iconColor: Colours.palette.onSurfaceVariant
                         onActivated: {
                             if (actionBtn.modelData.id === "hop")
                                 window.world?.hopPet(window.targetPet, NaN);
@@ -204,8 +205,8 @@ StyledWindow {
         required property string label
         property bool iconFilled: false
         property bool compact: false
-        property color fillColor: Colours.palette.m3surfaceContainerHighest
-        property color contentColor: Colours.palette.m3onSurface
+        property color fillColor: Colours.palette.surfaceContainerHighest
+        property color contentColor: Colours.palette.onSurface
         property color iconColor: contentColor
 
         signal activated

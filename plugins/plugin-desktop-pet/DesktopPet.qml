@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Caelestia.Config
 import Caelestia.Plugins
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import qs.utils
@@ -121,10 +122,10 @@ Item {
 
     function particleColor(role: string): color {
         if (role === "tertiary")
-            return Colours.palette.m3tertiary;
+            return Colours.palette.tertiary;
         if (role === "secondary")
-            return Colours.palette.m3secondary;
-        return Colours.palette.m3primary;
+            return Colours.palette.secondary;
+        return Colours.palette.primary;
     }
 
     visible: shouldBeVisible
