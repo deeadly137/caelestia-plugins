@@ -26,12 +26,13 @@ Don't edit the files the package installs. If you want to change the shell, use 
 
 ### Manual install
 
-Dependencies are the same as upstream, plus `git` (Nexus uses it to download plugins):
+Dependencies are the same as upstream without `swappy` (the shell no longer uses it), plus `git` (Nexus
+uses it to download plugins):
 
 caelestia-lib, caelestia-cli, quickshell-git, glibc, gcc-libs, ddcutil, brightnessctl, libcava, networkmanager,
 lm_sensors, aubio, libpipewire, libqalculate, power-profiles-daemon, ttf-material-symbols-variable,
 ttf-rubik-vf, ttf-cascadia-code-nerd, qt6-base, qt6-declarative, qt6-imageformats, qt6-multimedia,
-qt6-m3shapes-git, swappy, fish, bash, git
+qt6-m3shapes-git, fish, bash, git
 
 To build you also need cmake, ninja and qt6-shadertools.
 
