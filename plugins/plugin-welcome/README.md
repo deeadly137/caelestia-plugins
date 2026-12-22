@@ -13,12 +13,18 @@ A warm welcome to Caelestia Plugins, and a heads-up when an update drops.
   shows inside the popup.
 - **Plugin updates:** the same avatar appears when updates for your installed plugins are
   available, and the popup gets an **Open Nexus** row. Each set of updates is announced once.
+- **Unstable dots:** if your Caelestia dots were installed with the CLI and aren't on the `unstable`
+  branch, the avatar offers it once, and the popup keeps a **Switch to unstable** button. It opens a
+  terminal with `caelestia update --branch unstable`, which shows what will change and asks before doing
+  anything. If your CLI is too old for that, it installs `caelestia-cli-git` first. To go back later:
+  `caelestia update --branch main`.
 
 Everything can be switched off on the plugin's page, or by disabling the plugin.
 
 ```sh
 qs -c caelestia ipc call welcome show        # the welcome card again (hide closes it)
 qs -c caelestia ipc call welcome testUpdate  # preview the update avatar and popup
+qs -c caelestia ipc call welcome testDots    # preview the unstable dots offer
 ```
 
 ## Requirements

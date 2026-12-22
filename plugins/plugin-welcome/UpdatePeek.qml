@@ -58,6 +58,7 @@ StyledWindow {
 
     signal updateRequested
     signal pluginsRequested
+    signal dotsRequested
     signal dismissed
     // The avatar was dragged to a new height (dragY)
     signal moved
@@ -471,6 +472,45 @@ StyledWindow {
                         onClicked: {
                             window.closePopup();
                             window.pluginsRequested();
+                        }
+                    }
+                }
+            }
+
+            // Offers the unstable branch of the dots
+            StyledRect {
+                Layout.fillWidth: true
+                visible: (window.info.dotsBranch ?? "").length > 0
+                implicitHeight: dotsRow.implicitHeight + Tokens.padding.small * 2
+                radius: Tokens.rounding.large
+                color: Colours.tPalette.surfaceContainerHigh
+
+                RowLayout {
+                    id: dotsRow
+
+                    anchors.fill: parent
+                    anchors.margins: Tokens.padding.small
+                    anchors.leftMargin: Tokens.padding.medium
+                    spacing: Tokens.spacing.small
+
+                    MaterialIcon {
+                        text: "science"
+                        color: Colours.palette.primary
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: qsTr("Your dots are on %1").arg(window.info.dotsBranch ?? "")
+                        color: Colours.palette.onSurface
+                        wrapMode: Text.WordWrap
+                    }
+
+                    TextButton {
+                        text: qsTr("Switch to unstable")
+                        type: TextButton.Tonal
+                        onClicked: {
+                            window.dotsRequested();
+                            window.leave();
                         }
                     }
                 }

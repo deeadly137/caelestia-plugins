@@ -1,9 +1,10 @@
 {
-    "message": "Big update: the shell now runs on caelestia-lib and the new caelestia-cli-git. If you use the Caelestia dots, run \"caelestia install --branch unstable\" after updating, or the shell won't start at login. Then update your plugins.",
+    "message": "Big update: the shell now runs on caelestia-lib and the new caelestia-cli-git. If you use the Caelestia dots, switch them to unstable after updating, or the shell won't start at login: use the button below, or run \"caelestia install --branch unstable\" if there is none. Then update your plugins.",
     "changes": [
         "Region picker with annotations",
         "Redone file picker",
         "Videos as profile pictures",
         "More dynamic colour schemes"
-    ]
+    ],
+    "unstableDots": true
 }

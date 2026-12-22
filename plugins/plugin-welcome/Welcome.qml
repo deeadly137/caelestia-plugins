@@ -37,6 +37,8 @@ Scope {
     property string installedSha: ""
     property var shellInfo: null
     property var pluginInfo: null
+    // The branch the user's dots are on, while they are offered the unstable one
+    property string dotsBranch: ""
 
     function saveState(patch: var): void {
         root.state = Object.assign({}, root.state, patch);
@@ -61,17 +63,22 @@ Scope {
     }
 
     function showPeek(): void {
-        if (!root.shellInfo && !root.pluginInfo)
+        if (!root.shellInfo && !root.pluginInfo && !root.dotsBranch)
             return;
         peek.screen = Quickshell.screens.find(s => s.name === Hypr.focusedMonitor?.name) ?? Quickshell.screens[0];
         // The session-menu side: opposite the bar (left bar → peek from the right)
         peek.rightEdge = Hooks.barPosition(Config) !== "right";
-        // Plugin updates alone get their own title; with a shell update they share its popup
-        peek.info = Object.assign(root.shellInfo ? {} : {
+        // Each notice alone gets its own title; with a shell update they share its popup
+        const alone = root.pluginInfo ? {
             title: qsTr("Plugin updates ready"),
-            message: root.pluginInfo?.names ?? ""
-        }, root.shellInfo ?? {}, {
-            pluginCount: root.pluginInfo?.count ?? 0
+            message: root.pluginInfo.names
+        } : {
+            title: qsTr("Unstable dots available"),
+            message: qsTr("This shell uses the new Caelestia CLI, and only the unstable branch of the dots supports it so far. Without it, the shell may not start at login. Unstable gets changes earlier, so things can break more often.")
+        };
+        peek.info = Object.assign({}, root.shellInfo ?? alone, {
+            pluginCount: root.pluginInfo?.count ?? 0,
+            dotsBranch: root.dotsBranch
         });
         peek.dragY = Number(root.state.peekY ?? 0) || 0;
         peek.start();
@@ -80,6 +87,80 @@ Scope {
     function runUpdate(): void {
         peek.closePopup();
         Quickshell.execDetached([...GlobalConfig.general.apps.terminal, "fish", "-C", "caelestia update"]);
+    }
+
+    // Moves the dots to the unstable branch and updates them. The CLI lists the changes and asks before
+    // doing anything. Shells from before the C++ CLI may still have one without `--branch`.
+    function switchDots(): void {
+        const script = `
+            if ! caelestia update --help 2>/dev/null | grep -q -- --branch; then
+                helper=yay
+                command -v paru >/dev/null && helper=paru
+                echo "Installing the new Caelestia CLI first"
+                $helper -S caelestia-cli-git
+            fi && caelestia update --branch unstable
+            printf '\\nPress Enter to close '
+            read -r _`;
+
+        Quickshell.execDetached([...GlobalConfig.general.apps.terminal, "sh", "-c", script]);
+    }
+
+    function readJson(path: string): var {
+        try {
+            return JSON.parse(CUtils.readFile(path)) ?? {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    // The branch of the installed Caelestia dots, or "" when the CLI doesn't manage them or they come
+    // from someone's fork
+    function installedDotsBranch(): string {
+        let source;
+        if (CUtils.fileExists(`${Paths.config}/dots.json`)) {
+            source = root.readJson(`${Paths.config}/dots.json`).source;
+        } else {
+            // The Python CLI kept no `version` in its state, and the source in cli.json
+            const path = `${Paths.state}/dots-state.json`;
+            if (!CUtils.fileExists(path) || root.readJson(path).version !== undefined)
+                return "";
+            source = root.readJson(`${Paths.config}/cli.json`).dots;
+        }
+        if (source?.url && !/caelestia-dots\/caelestia(\.git)?\/?$/.test(source.url))
+            return "";
+        return source?.branch || "main";
+    }
+
+    // Offered while `unstableDots` is true in news.json, so it can be stopped without a plugin update
+    function checkDots(): void {
+        const branch = root.installedDotsBranch();
+        if (!root.settings.dotsNotices || !branch || branch === "unstable")
+            return;
+        const xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return;
+            try {
+                if (JSON.parse(xhr.responseText).unstableDots !== true)
+                    return;
+            } catch (e) {
+                return;
+            }
+            root.dotsBranch = branch;
+            // Peeks in for this once; afterwards it is a row in the other notices
+            if (!root.state.dotsOffered) {
+                root.saveState({
+                    dotsOffered: true
+                });
+                root.showPeek();
+            } else if (peek.active) {
+                peek.info = Object.assign({}, peek.info, {
+                    dotsBranch: branch
+                });
+            }
+        };
+        xhr.open("GET", `https://raw.githubusercontent.com/deeadly137/caelestia-plugins/main/news.json`);
+        xhr.send();
     }
 
     function checkVersion(): void {
@@ -214,6 +295,7 @@ Scope {
                 root.showWelcome();
             root.checkVersion();
             root.checkPluginUpdates();
+            root.checkDots();
         }
     }
 
@@ -270,6 +352,7 @@ Scope {
 
         onUpdateRequested: root.runUpdate()
         onPluginsRequested: root.openPlugins()
+        onDotsRequested: root.switchDots()
         onDismissed: root.saveState({
             dismissedHead: peek.info.headSha ?? root.state.dismissedHead
         })
@@ -291,6 +374,12 @@ Scope {
         // Preview the update avatar and popup
         function testUpdate(): void {
             root.testUpdate();
+        }
+
+        // Preview the unstable dots offer
+        function testDots(): void {
+            root.dotsBranch = root.installedDotsBranch() || "main";
+            root.showPeek();
         }
 
         // Open the update popup (after testUpdate or a real notice)
