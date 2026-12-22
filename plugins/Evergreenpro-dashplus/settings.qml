@@ -2,6 +2,7 @@ import Caelestia.Plugins
 
 SettingsObject {
     property string profilePicShape: "Pill"
+    property bool showPastafarianHolidays: true
     property bool showHyprlandSplash: false
     property bool useMediaShapes: false
     property bool syncMediaShapesToBeat: false
@@ -14,6 +15,13 @@ SettingsObject {
         icon: "account_circle"
         inputType: SettingMeta.Dropdown
         options: ["Circle", "Square", "Pill", "Diamond", "ClamShell", "Pentagon", "Gem", "Cookie4Sided", "Cookie6Sided", "Cookie7Sided", "Cookie9Sided", "Cookie12Sided"]
+    }
+
+    SettingMeta on showPastafarianHolidays {
+        label: "Pastafarian holidays"
+        description: "Mark Pastafarian holidays on the calendar with a dot and a tooltip. Off also stops the holiday list from being fetched."
+        icon: "celebration"
+        inputType: SettingMeta.Switch
     }
 
     SettingMeta on showHyprlandSplash {

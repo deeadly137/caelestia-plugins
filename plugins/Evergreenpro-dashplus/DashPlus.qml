@@ -21,6 +21,7 @@ QtObject {
     readonly property string holidaysUrl: "https://pastafariancalendar.com/holidays4.json"
 
     // MiDnight's dashboard options, named like its Config.dashboard keys
+    readonly property bool showPastafarianHolidays: settings.showPastafarianHolidays
     readonly property bool showHyprlandSplash: settings.showHyprlandSplash
     readonly property bool useMediaShapes: settings.useMediaShapes
     readonly property bool syncMediaShapesToBeat: settings.syncMediaShapesToBeat
@@ -35,6 +36,9 @@ QtObject {
 
     // Pastafarian holidays
     property var events: []
+
+    // What the calendar reads: nothing while the option is off
+    readonly property var holidays: showPastafarianHolidays ? events : []
     property bool loaded: false
     property bool loading: false
 
@@ -73,7 +77,7 @@ QtObject {
     }
 
     function reload(): void {
-        if (loading)
+        if (loading || loaded || !showPastafarianHolidays)
             return;
         loading = true;
 
@@ -98,6 +102,13 @@ QtObject {
             console.warn("Failed to fetch Pastafarian calendar events:", err);
             retryTimer.restart();
         });
+    }
+
+    onShowPastafarianHolidaysChanged: {
+        if (showPastafarianHolidays)
+            reload();
+        else
+            retryTimer.stop();
     }
 
     Component.onCompleted: {

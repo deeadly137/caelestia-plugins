@@ -9,6 +9,8 @@ picture. The tab stays in first place; no tab is added.
 
 - `profilePicShape`, the shape of the profile picture (Circle, Square, Pill, Diamond, Clam Shell,
   Pentagon, Gem, Cookie 4/6/7/9/12 sided). Default: Pill, the same as the stock tab.
+- `showPastafarianHolidays`, mark the holidays on the calendar. Off also stops the holiday list from being
+  fetched. Default: on.
 - `showHyprlandSplash`, show Hyprland's `hyprctl splash` text instead of the window manager name.
 - `useMediaShapes`, `syncMediaShapesToBeat`, `randomizeMediaShapeColors`, replace the media GIF with
   shapes, move them to the beat, give them random colours.
@@ -21,8 +23,8 @@ the dashboard opens (or its tab list changes) points the Dashboard tab's loader 
 tab is built first, so there can be a brief flash of it on opening. Disabling the plugin brings the stock
 tab back.
 
-The holiday list is fetched from pastafariancalendar.com at start and retried every 30 seconds until it
-works. `hyprctl splash` is run once at start.
+While the holidays are on, the list is fetched from pastafariancalendar.com at start and retried every 30
+seconds until it works. `hyprctl splash` is run once at start.
 
 ## Requirements
 
