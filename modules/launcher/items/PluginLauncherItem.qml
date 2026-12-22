@@ -1,24 +1,35 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Caelestia.Config
 import Caelestia.Scheme
 import qs.components
+import qs.components.controls
 import qs.services
 
 // Row for a result returned by a `launcher-provider` plugin. The host appends the result object to
 // the app list; it carries `name`, an optional `description`/`desc` and an optional `icon`. Without
-// a description the name sits alone, centred on the icon.
+// a description the name sits alone, centred on the icon. `actions` adds buttons to the row, shown
+// while it is hovered or selected.
 Item {
     id: root
 
     required property var modelData
     required property var screenState
 
+    property bool current: false
+
     signal activate
+    signal actionTriggered(action: var)
 
     implicitHeight: Tokens.sizes.launcher.itemHeight
 
     anchors.left: parent?.left
     anchors.right: parent?.right
+
+    HoverHandler {
+        id: hover
+    }
 
     StateLayer {
         radius: Tokens.rounding.large
@@ -45,7 +56,7 @@ Item {
             anchors.leftMargin: Tokens.spacing.medium
             anchors.verticalCenter: icon.verticalCenter
 
-            implicitWidth: parent.width - icon.width
+            implicitWidth: parent.width - icon.width - actions.width
             implicitHeight: name.implicitHeight + (desc.visible ? desc.implicitHeight : 0)
 
             StyledText {
@@ -53,7 +64,7 @@ Item {
 
                 text: root.modelData?.name ?? ""
                 font: Tokens.font.body.medium
-                width: root.width - icon.width - Tokens.rounding.extraLargeIncreased
+                width: root.width - icon.width - actions.width - Tokens.rounding.extraLargeIncreased - (actions.width > 0 ? Tokens.spacing.small : 0)
                 elide: Text.ElideRight
             }
 
@@ -66,9 +77,44 @@ Item {
                 color: Colours.palette.outline
 
                 elide: Text.ElideRight
-                width: root.width - icon.width - Tokens.rounding.extraLargeIncreased
+                width: root.width - icon.width - actions.width - Tokens.rounding.extraLargeIncreased - (actions.width > 0 ? Tokens.spacing.small : 0)
 
                 anchors.top: name.bottom
+            }
+        }
+
+        Row {
+            id: actions
+
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right
+            spacing: Tokens.spacing.extraSmall
+
+            Repeater {
+                model: root.modelData?.actions ?? []
+
+                delegate: IconButton {
+                    id: button
+
+                    required property var modelData
+
+                    // An active action (a star that is on) says something about the row, so it stays
+                    readonly property bool shown: root.current || hover.hovered || (modelData.active ?? false)
+
+                    type: IconButton.Text
+                    icon: modelData.icon ?? "more_horiz"
+                    label.fill: modelData.active ? 1 : 0
+                    inactiveOnColour: modelData.active ? Colours.palette.primary : Colours.palette.onSurfaceVariant
+                    opacity: shown ? 1 : 0
+                    enabled: shown
+                    onClicked: root.actionTriggered(modelData)
+
+                    Shortcut {
+                        enabled: root.current && root.screenState.launcher && sequence.length > 0
+                        sequence: button.modelData.shortcut ?? ""
+                        onActivated: root.actionTriggered(button.modelData)
+                    }
+                }
             }
         }
     }

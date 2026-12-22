@@ -1,6 +1,5 @@
-// Shared clipboard history for the launcher providers. One `cliphist list` fills it and both the
-// copy and the favourite provider read the same cached array, so opening the launcher twice does
-// not spawn two listing processes. Favourites live next to the plugin's other state rather than in
+// Clipboard history for the launcher provider. It outlives the provider, which is loaded again with
+// every launcher, so the last listing shows at once while `cliphist list` runs. Favourites live next to the plugin's other state rather than in
 // `plugins.json`, because an array would show up as a text row on the generated settings page.
 import QtQuick
 import Quickshell
@@ -58,7 +57,7 @@ QtObject {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                root.items = root.parse(text);
+                root.items = root.parse(text).filter(item => !root.deleting.includes(item.id));
                 root.loaded = true;
                 root.loading = false;
                 root.revision++;
@@ -73,6 +72,22 @@ QtObject {
             root.loaded = true;
             root.loading = false;
             root.revision++;
+        }
+    }
+
+    // Ids being deleted; a listing that started before may still have them
+    property var deleting: []
+
+    readonly property Process deleter: Process {
+        property var ids: []
+
+        onExited: code => {
+            root.deleting = root.deleting.filter(id => !root.deleter.ids.includes(id));
+            if (code !== 0) {
+                Toaster.toast("Couldn't delete the clip", "cliphist failed to remove it from the history.", "content_paste_off", Toast.Error);
+                root.refresh(true);
+            }
+            root.deleteNext();
         }
     }
 
@@ -180,6 +195,23 @@ QtObject {
             list.push(key);
         root.favouriteClips = list;
         root.favouritesFile.setText(JSON.stringify(list));
+    }
+
+    function remove(id: int): void {
+        root.deleting = [...root.deleting, id];
+        root.items = root.items.filter(item => item.id !== id);
+        if (root.favouriteClips.includes(String(id)))
+            root.toggleFavourite(id);
+        root.deleteNext();
+    }
+
+    // One process at a time, since cliphist locks its database
+    function deleteNext(): void {
+        if (root.deleter.running || root.deleting.length === 0)
+            return;
+        root.deleter.ids = root.deleting;
+        root.deleter.command = ["sh", "-c", "printf '%s\\n' \"$@\" | cliphist delete", "sh", ...root.deleting.map(String)];
+        root.deleter.running = true;
     }
 
     function onUnload(): void {

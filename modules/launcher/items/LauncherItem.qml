@@ -8,6 +8,7 @@ Item {
 
     required property var modelData
     required property var screenState
+    required property int index
 
     readonly property bool isPluginResult: modelData?.pluginLauncher === true
 
@@ -18,6 +19,16 @@ Item {
         root.modelData.activate?.(root.screenState);
         if (!root.modelData.keepOpen)
             root.screenState.launcher = false;
+    }
+
+    // An extra action of a plugin result. Its results usually change, which selects the first row
+    // again; stay on this one instead.
+    function runAction(action: var): void {
+        const view = root.ListView.view;
+        const index = root.index;
+        action.run?.();
+        if (view)
+            view.currentIndex = Math.min(index, view.count - 1);
     }
 
     implicitHeight: loader.item?.implicitHeight ?? Tokens.sizes.launcher.itemHeight
@@ -47,8 +58,10 @@ Item {
         PluginLauncherItem {
             modelData: root.modelData
             screenState: root.screenState
+            current: root.ListView.isCurrentItem
 
             onActivate: root.activate()
+            onActionTriggered: action => root.runAction(action)
         }
     }
 }

@@ -1,5 +1,5 @@
-// Launcher results for the clipboard history. The same file backs two entry points: `copy` lists
-// clips and copies the chosen one, `favourite` toggles the star and keeps the launcher open.
+// Launcher results for the clipboard history: choosing a clip copies it, and buttons on its row star or
+// delete it.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -20,14 +20,15 @@ QtObject {
 
     required property SettingsObject settings
 
-    // Injected from the manifest: "copy" (default) or "favourite".
-    property string mode: "copy"
-
     readonly property var store: Hooks.value("clipboard.store")
-    readonly property string action: root.mode === "favourite" ? (root.settings?.clipboard?.favouriteAction ?? "clipfav") : (root.settings?.clipboard?.action ?? "clipboard")
-    readonly property string actionDescription: root.mode === "favourite" ? "Star or unstar clipboard entries" : "Search the clipboard history"
-    readonly property string actionIcon: root.mode === "favourite" ? "star" : "content_paste"
+    readonly property string action: root.settings?.clipboard?.action ?? "clipboard"
+    readonly property string actionDescription: "Search, copy, star and delete clipboard entries"
+    readonly property string actionIcon: "content_paste"
     readonly property int limit: Math.max(1, Number(root.settings?.clipboard?.historySize) || 20)
+
+    // The stars that sort first. Read once per launcher open, so a clip doesn't move away while it is
+    // being starred.
+    property var pinned: null
 
     // Shown by the launcher next to the results: the selected image, or the whole text of a clip (the
     // rows only have its first 100 characters). In this file and not its own, because a running shell
@@ -165,11 +166,13 @@ QtObject {
             return [];
 
         store.refresh(false);
-        if (root.mode === "copy")
-            Qt.callLater(store.claimKeybind);
+        Qt.callLater(store.claimKeybind);
 
         const needle = String(text ?? "").trim().toLowerCase();
         const favourites = new Set(Array.isArray(store.favouriteClips) ? store.favouriteClips.map(String) : []);
+        if (!root.pinned && store.favouritesLoaded)
+            root.pinned = favourites;
+        const pinned = root.pinned ?? favourites;
         const items = Array.isArray(store.items) ? store.items : [];
         const favs = [];
         const rest = [];
@@ -180,7 +183,7 @@ QtObject {
             if (needle.length > 0 && item.preview.toLowerCase().indexOf(needle) < 0)
                 continue;
 
-            if (favourites.has(String(item.id)))
+            if (pinned.has(String(item.id)))
                 favs.push(item);
             else
                 rest.push(item);
@@ -190,26 +193,26 @@ QtObject {
     }
 
     function result(item: var, favourite: bool): var {
-        const label = root.label(item);
-
-        if (root.mode === "favourite") {
-            return {
-                name: (favourite ? "★ " : "☆ ") + label,
-                description: favourite ? "Remove from favourites" : "Add to favourites",
-                icon: favourite ? "star" : "star_border",
-                keepOpen: true,
-                clip: item,
-                activate: () => root.store?.toggleFavourite(item.id)
-            };
-        }
-
         const kind = root.kind(item);
         return {
-            name: label,
+            name: root.label(item),
             description: kind.description,
             icon: kind.icon,
             clip: item,
-            activate: () => root.copy(item)
+            activate: () => root.copy(item),
+            actions: [
+                {
+                    icon: "star",
+                    active: favourite,
+                    shortcut: "Ctrl+S",
+                    run: () => root.store?.toggleFavourite(item.id)
+                },
+                {
+                    icon: "delete",
+                    shortcut: "Ctrl+D",
+                    run: () => root.store?.remove(item.id)
+                }
+            ]
         };
     }
 

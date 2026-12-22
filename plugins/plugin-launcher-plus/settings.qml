@@ -6,7 +6,6 @@ SettingsObject {
 
     property SettingsObject clipboard: SettingsObject {
         property string action: "clipboard"
-        property string favouriteAction: "clipfav"
         property int historySize: 20
         property bool showImages: true
         property bool showPreview: true
@@ -14,15 +13,8 @@ SettingsObject {
 
         SettingMeta on action {
             label: "Clipboard command"
-            description: "Shows the clipboard history. Name after the launcher's command prefix (\">\" by default), so \"clipboard\" opens it as \">clipboard\"."
+            description: "Shows the clipboard history, to copy, star or delete entries. Name after the launcher's command prefix (\">\" by default), so \"clipboard\" opens it as \">clipboard\"."
             icon: "content_paste"
-            inputType: SettingMeta.TextField
-        }
-
-        SettingMeta on favouriteAction {
-            label: "Favourites command"
-            description: "Lists clips as favourite toggles and keeps the launcher open. Name after the launcher's command prefix (\">\" by default), so \"clipfav\" opens it as \">clipfav\"."
-            icon: "star"
             inputType: SettingMeta.TextField
         }
 

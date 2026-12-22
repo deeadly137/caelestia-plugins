@@ -139,6 +139,11 @@ provider. Results from a provider without a trigger are appended after the apps.
 results per query (default 5). The provider is a plain object, not an item, and `properties.name`
 identifies it.
 
+A result can have `actions`, an array of `{ icon, run, active, shortcut }` shown as buttons on its row
+while it is hovered or selected. `run()` is called on click, or on `shortcut` (`"Ctrl+D"`) for the
+selected row, and leaves the launcher open. An `active` one is highlighted and always shown. Shells older
+than 2.5.0.r364 ignore `actions`.
+
 Instead of a raw `trigger`, a provider can declare an `action` name (on the object or in the manifest
 `properties`). Its trigger is then the launcher's action prefix plus the name (`>clipboard `), the
 launcher shows its results instead of the command list once that is typed, and the command list

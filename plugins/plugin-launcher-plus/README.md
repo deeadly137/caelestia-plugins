@@ -4,8 +4,9 @@ A MiDnight Shell port (tag `midnight`). Everything MiDnight Shell added to the l
 commands after the launcher's action prefix (`>` by default; type `>` to see them all):
 
 - **`>clipboard`**: clipboard history from `cliphist`. Enter copies the entry and closes the
-  launcher; images are listed as `Image W×H`. **`>clipfav`** lists the same entries as star toggles,
-  and starred clips stay on top of `>clipboard`. The selected image, or the full text of the selected
+  launcher; images are listed as `Image W×H`. The buttons on each row star it (`Ctrl+S`) or delete it
+  from the history (`Ctrl+D`) and need shell **2.5.0.r364** or newer. Starred clips move to the top the
+  next time you open the list. The selected image, or the full text of the selected
   clip, is previewed to the right of the list (shell **2.5.0.r358** or newer).
 - **`>emoji`**: emoji search by name or tag (`fire`, `heart`), sorted by favourites and how often
   you use them. Enter copies the emoji. **`>emojifav`** stars or unstars emoji.
@@ -13,7 +14,7 @@ commands after the launcher's action prefix (`>` by default; type `>` to see the
   runs the bind.
 - **Hide apps**: a button on every app row hides it from the launcher until you show it again.
 
-The favourites lists keep the launcher open so you can star several entries in a row.
+The `>emojifav` list keeps the launcher open so you can star several entries in a row.
 
 ## Opening from a shortcut
 
@@ -51,7 +52,7 @@ Scripts can use the shell's IPC instead: `qs -c caelestia ipc call launcher open
 | Key | Description |
 | --- | --- |
 | `hiddenApps` | Desktop entry ids hidden from the launcher. |
-| `clipboard.action`, `clipboard.favouriteAction` | Command names, default `clipboard` and `clipfav`. |
+| `clipboard.action` | Command name, default `clipboard`. |
 | `clipboard.historySize`, `clipboard.showImages`, `clipboard.showPreview` | Entries shown per query; include image entries; show the preview. |
 | `clipboard.useKeybind` | Point the dots' clipboard key at this list. |
 | `emoji.action`, `emoji.favouriteAction`, `emoji.limit` | Command names (`emoji`, `emojifav`) and entries shown. |

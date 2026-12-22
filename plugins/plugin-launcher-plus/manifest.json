@@ -2,7 +2,7 @@
     "name": "launcherplus",
     "displayName": "Launcher+",
     "author": "deeadly137",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "api": 1,
     "icon": "apps",
     "description": "Launcher extras: clipboard history with previews (>clipboard), emoji search (>emoji), a Hyprland keybind list (>keybinds), and a button on each app to hide it from the launcher.",
@@ -35,7 +35,6 @@
             "id": "deeadly137/clipboard",
             "keys": {
                 "action": "clipboard.action",
-                "favouriteAction": "clipboard.favouriteAction",
                 "historySize": "clipboard.historySize",
                 "showImages": "clipboard.showImages"
             }
@@ -71,15 +70,6 @@
             "properties": {
                 "name": "clipboard",
                 "order": 30
-            }
-        },
-        {
-            "type": "launcher-provider",
-            "source": "ClipboardProvider.qml",
-            "properties": {
-                "name": "clipboard-favourites",
-                "order": 31,
-                "mode": "favourite"
             }
         },
         {
