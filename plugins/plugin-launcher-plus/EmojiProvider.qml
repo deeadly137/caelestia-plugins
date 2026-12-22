@@ -28,6 +28,10 @@ QtObject {
         if (!store || !Array.isArray(store.sortedItems))
             return [];
 
+        const keys = Hooks.value("clipboard.store");
+        if (keys)
+            Qt.callLater(keys.claimEmojiKeybind);
+
         if (store.loaded && store.stateLoaded)
             root.session.order = root.session.order ?? store.sortedItems;
 

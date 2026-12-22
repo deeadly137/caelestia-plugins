@@ -23,14 +23,16 @@ The plugin registers two Hyprland global shortcuts, `caelestia-plugins:clipboard
 `caelestia-plugins:emoji`.
 
 **This plugin edits your `hypr-user.lua`.** With the Caelestia dots, the first time you use `>clipboard`
-it adds a marked block to `~/.config/caelestia/hypr-user.lua` that makes the dots' clipboard keys
-(`kbClipboard` and `kbClipboardDel`, including your values from `hypr-vars.lua`) open this list instead
-of fuzzel, and shows a message saying so. The previous file is kept as `hypr-user.lua.bak-launcherplus`. It skips a
-key that is empty or that you gave another bind, leaves `kbClipboard` alone if you already bound
-`caelestia-plugins:clipboard` yourself, and only works with the dots' Lua config. While the plugin is
-disabled the keys open fuzzel again (after a Hyprland reload). To undo it, turn off **Use the clipboard
-keys** in the plugin's settings before
-uninstalling, or delete the block.
+or `>emoji` it adds a marked block to `~/.config/caelestia/hypr-user.lua` that makes the dots' keys for
+them open these lists instead of fuzzel, and shows a message saying so. Those are `kbClipboard` and
+`kbClipboardDel` for the clipboard and `kbEmoji` for emoji, with your values from `hypr-vars.lua`. The
+previous file is kept as `hypr-user.lua.bak-launcherplus`.
+
+It skips a key that is empty or that you gave another bind, leaves `kbClipboard` or `kbEmoji` alone if
+you already bound the matching shortcut yourself, and only works with the dots' Lua config. While the
+plugin is disabled the keys open fuzzel again (after a Hyprland reload). To undo it, turn off **Use the
+clipboard keys** and **Use the emoji key** in the plugin's settings before uninstalling, or delete the
+block.
 
 To bind other keys yourself, use `hypr-user.lua`:
 
@@ -58,6 +60,7 @@ Scripts can use the shell's IPC instead: `qs -c caelestia ipc call launcher open
 | `clipboard.historySize`, `clipboard.showImages`, `clipboard.showPreview` | Entries shown per query; include image entries; show the preview. |
 | `clipboard.useKeybind` | Point the dots' clipboard keys at this list. |
 | `emoji.action`, `emoji.limit` | Command name (`emoji`) and entries shown. |
+| `emoji.useKeybind` | Point the dots' emoji key at this list. |
 | `keybinds.action`, `keybinds.limit` | Command name (`keybinds`) and entries shown. |
 
 Clipboard favourites are kept in `~/.local/state/caelestia/clipboard/favourites.json` and emoji

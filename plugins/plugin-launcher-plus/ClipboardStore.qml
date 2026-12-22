@@ -31,24 +31,32 @@ QtObject {
     property var favouriteClips: []
     property bool favouritesLoaded: false
 
-    // Whether the dots' clipboard keys (`kbClipboard`, `kbClipboardDel`) may be pointed at this list
+    // Whether the dots' clipboard keys (`kbClipboard`, `kbClipboardDel`) and emoji key (`kbEmoji`) may be
+    // pointed at Launcher+
     readonly property bool useKeybind: root.settings?.clipboard?.useKeybind ?? true
+    readonly property bool useEmojiKeybind: root.settings?.emoji?.useKeybind ?? true
     property bool keybindChecked: false
-    property var claimedKeys: []
+    property bool emojiKeybindChecked: false
+    // Runs of clipboard_bind.lua still to do: `{ mode, names, title }`
+    property var keybindEdits: []
 
     // Edits the user's hypr-user.lua; see clipboard_bind.lua
     readonly property Process keybindWriter: Process {
+        property string title: ""
+
         stdout: StdioCollector {
             onStreamFinished: {
                 const result = text.trim();
                 if (result === "added")
-                    Toaster.toast(`${root.claimedKeys.join(" and ")} now ${root.claimedKeys.length > 1 ? "open" : "opens"} this clipboard`, "Launcher+ added this to your hypr-user.lua. To undo, turn off \"Use the clipboard keys\" in its settings.", "keyboard", Toast.Warning, 15000);
+                    Toaster.toast(root.keybindWriter.title, "Launcher+ added this to your hypr-user.lua. To undo, turn off \"Use the clipboard keys\" or \"Use the emoji key\" in its settings.", "keyboard", Toast.Warning, 15000);
                 else if (result === "removed")
-                    Toaster.toast("Clipboard keys restored", "Launcher+ removed its lines from your hypr-user.lua.", "keyboard");
+                    Toaster.toast(root.keybindWriter.title, "Launcher+ removed this from your hypr-user.lua.", "keyboard");
                 if (result)
                     Quickshell.execDetached(["hyprctl", "reload"]);
             }
         }
+
+        onExited: root.nextKeybindEdit()
     }
 
     readonly property Process lister: Process {
@@ -112,37 +120,68 @@ QtObject {
         root.lister.running = true;
     }
 
-    // Called when the clipboard list is used. With the Caelestia dots, their clipboard keys open
-    // fuzzel; point them here, once, and only those whose stock bind is active and alone on its key.
-    function claimKeybind(): void {
+    // The dots' binds once they are read, or null without the dots' Lua config
+    function dotsBinds(): var {
         const store = Hooks.value("keybinds.store");
-        if (root.keybindChecked || !root.useKeybind || !Hyprland.usingLua || !store?.loaded || !store.loadedWithLua)
+        return Hyprland.usingLua && store?.loaded && store.loadedWithLua ? store.keybinds : null;
+    }
+
+    // The keys of a stock fuzzel bind, if it is active and alone on them
+    function stockKeys(binds: var, action: var): var {
+        const stock = binds.filter(b => action.test(b.action));
+        return stock.some(s => binds.some(b => b.bind === s.bind && b.action !== s.action)) ? [] : stock.map(b => b.bind);
+    }
+
+    // Called when the clipboard list is used. With the Caelestia dots, their clipboard keys open fuzzel;
+    // point them here, once.
+    function claimKeybind(): void {
+        const binds = root.dotsBinds();
+        if (root.keybindChecked || !root.useKeybind || !binds)
             return;
         root.keybindChecked = true;
 
-        const binds = store.keybinds;
-        const names = [];
-        const keys = [];
-        const claim = (name, action) => {
-            const stock = binds.filter(b => action.test(b.action));
-            if (stock.length === 0 || stock.some(s => binds.some(b => b.bind === s.bind && b.action !== s.action)))
-                return;
-            names.push(name);
-            keys.push(...stock.map(b => b.bind));
-        };
         // Someone who bound a key to this list themselves may want fuzzel on the other one
-        if (!binds.some(b => b.action === "global caelestia-plugins:clipboard"))
-            claim("kbClipboard", /^exec .*caelestia clipboard( pick)?$/);
-        claim("kbClipboardDel", /^exec .*caelestia clipboard (delete|-d|--delete)$/);
-        if (names.length === 0)
-            return;
-        root.claimedKeys = keys;
-        root.writeKeybind("add", names);
+        const bound = binds.some(b => b.action === "global caelestia-plugins:clipboard");
+        const pick = bound ? [] : root.stockKeys(binds, /^exec .*caelestia clipboard( pick)?$/);
+        const del = root.stockKeys(binds, /^exec .*caelestia clipboard (delete|-d|--delete)$/);
+        const names = [...(pick.length > 0 ? ["kbClipboard"] : []), ...(del.length > 0 ? ["kbClipboardDel"] : [])];
+        const keys = [...pick, ...del];
+        if (names.length > 0)
+            root.editKeybinds("add", names, `${keys.join(" and ")} now ${keys.length > 1 ? "open" : "opens"} this clipboard`);
     }
 
-    function writeKeybind(mode: string, names: var): void {
+    // The same for the emoji key, called when the emoji list is used
+    function claimEmojiKeybind(): void {
+        const binds = root.dotsBinds();
+        if (root.emojiKeybindChecked || !root.useEmojiKeybind || !binds)
+            return;
+        root.emojiKeybindChecked = true;
+
+        const keys = binds.some(b => b.action === "global caelestia-plugins:emoji") ? [] : root.stockKeys(binds, /^exec .*caelestia emoji( pick| -p| --picker)?$/);
+        if (keys.length > 0)
+            root.editKeybinds("add", ["kbEmoji"], `${keys.join(" and ")} now ${keys.length > 1 ? "open" : "opens"} this emoji list`);
+    }
+
+    function editKeybinds(mode: string, names: var, title: string): void {
+        root.keybindEdits = [...root.keybindEdits,
+            {
+                mode: mode,
+                names: names,
+                title: title
+            }
+        ];
+        if (!root.keybindWriter.running)
+            root.nextKeybindEdit();
+    }
+
+    function nextKeybindEdit(): void {
+        if (root.keybindEdits.length === 0)
+            return;
+        const edit = root.keybindEdits[0];
+        root.keybindEdits = root.keybindEdits.slice(1);
         const script = decodeURIComponent(String(Qt.resolvedUrl("clipboard_bind.lua")).split("?")[0].replace(/^file:\/\//, ""));
-        root.keybindWriter.command = ["lua", script, mode, `${root.stateDir}/keybind-added`, ...names];
+        root.keybindWriter.title = edit.title;
+        root.keybindWriter.command = ["lua", script, edit.mode, `${root.stateDir}/keybind-added`, ...edit.names];
         root.keybindWriter.running = true;
     }
 
@@ -233,7 +272,13 @@ QtObject {
     onUseKeybindChanged: {
         root.keybindChecked = false;
         if (!root.useKeybind)
-            root.writeKeybind("remove", []);
+            root.editKeybinds("remove", ["kbClipboard", "kbClipboardDel"], "Clipboard keys restored");
+    }
+
+    onUseEmojiKeybindChanged: {
+        root.emojiKeybindChecked = false;
+        if (!root.useEmojiKeybind)
+            root.editKeybinds("remove", ["kbEmoji"], "Emoji key restored");
     }
 
     onLauncherActionChanged: Hooks.setValue("launcher.action.clipboard", root.owner, root.launcherAction)

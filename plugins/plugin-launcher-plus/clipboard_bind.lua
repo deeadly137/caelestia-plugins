@@ -1,6 +1,6 @@
 #!/usr/bin/env lua
--- Adds or removes the block in the Caelestia dots' hypr-user.lua that points their clipboard keys at
--- Launcher+. Usage: clipboard_bind.lua add <marker file> <variable>... | remove <marker file>
+-- Edits the block in the Caelestia dots' hypr-user.lua that points their clipboard and emoji keys at
+-- Launcher+. Usage: clipboard_bind.lua add|remove <marker file> <variable>...
 -- A variable is one of the dots' names for a key, such as kbClipboard.
 -- Prints "added" or "removed" when it changed the file. The marker keeps the variables that were added
 -- before, so a block or variable the user deleted by hand stays deleted.
@@ -12,9 +12,9 @@ local first = "-- >>> Launcher+ clipboard key >>>"
 local last  = "-- <<< Launcher+ clipboard key <<<"
 local block = first .. [[
 
--- Added by the Launcher+ plugin: the clipboard keys from hypr-vars.lua open its list instead of fuzzel
--- while the plugin is enabled. To undo, turn off "Use the clipboard keys" in the Launcher+ settings, or
--- delete this block.
+-- Added by the Launcher+ plugin: these keys from hypr-vars.lua open its lists instead of fuzzel while
+-- the plugin is enabled. To undo, turn off "Use the clipboard keys" and "Use the emoji key" in the
+-- Launcher+ settings, or delete this block.
 do
     local file = io.open(os.getenv("HOME") .. "/.config/caelestia/plugins.json")
     local enabled = file and file:read("*a"):match('"enabled"%s*:%s*(%b[])') or ""
@@ -23,10 +23,11 @@ do
     if enabled:find('"deeadly137/launcherplus"', 1, true) then
         for _, name in ipairs({ @NAMES@ }) do
             local keys = require("variables")[name]
+            local list = name == "kbEmoji" and "emoji" or "clipboard"
             for _, key in pairs(type(keys) == "table" and keys or { keys }) do
                 if type(key) == "string" and key:match("%S") then
                     hl.unbind(key)
-                    hl.bind(key, hl.dsp.global("caelestia-plugins:clipboard"))
+                    hl.bind(key, hl.dsp.global("caelestia-plugins:" .. list))
                 end
             end
         end
@@ -67,41 +68,62 @@ if from then
     if text:sub(to + 1, to + 1) == "\n" then to = to + 1 end
 end
 
+local function names_in(str)
+    local names = {}
+    for name in str:gmatch("[%w_]+") do
+        if not names[name] then
+            table.insert(names, name)
+            names[name] = true
+        end
+    end
+    return names
+end
+
+-- Launcher+ 1.6 only had kbClipboard: no list in the block, and an empty marker
+local known = read(marker)
+known = names_in(known == "" and "kbClipboard" or known or "")
+local current = names_in(from and (text:sub(from, to):match("ipairs%(({.-})%)") or "kbClipboard") or "")
+local before = table.concat(current, " ")
+
 if mode == "add" then
-    local known = read(marker)
-    -- Launcher+ 1.6 only had kbClipboard, and left the marker empty
-    if known == "" then known = "kbClipboard" end
-    if known and not from then return end
-
-    local names, seen = {}, {}
-    local function add(name)
-        if not seen[name] then table.insert(names, name) end
-        seen[name] = true
-    end
-    if from then
-        local list = text:sub(from, to):match("ipairs%(({.-})%)") or '"kbClipboard"'
-        for name in list:gmatch('"([%w_]+)"') do add(name) end
-    end
-    local before = #names
     for i = 3, #arg do
-        if not (known or ""):find("%f[%w]" .. arg[i] .. "%f[%W]") then add(arg[i]) end
+        local name = arg[i]
+        -- Someone who deleted the block when it only had kbClipboard doesn't want this one either
+        local refused = known[name] or (name == "kbClipboardDel" and known.kbClipboard and not from)
+        if not refused and not current[name] then
+            table.insert(current, name)
+            table.insert(known, name)
+        end
     end
-    if #names == before then return end
-
-    local quoted = {}
-    for _, name in ipairs(names) do table.insert(quoted, '"' .. name .. '"') end
-    local new = block:gsub("@NAMES@", table.concat(quoted, ", "))
-    if from then
-        save(text, text:sub(1, from - 1) .. new .. text:sub(to + 1))
-    else
-        local gap = (text == "" and "") or (text:sub(-1) == "\n" and "\n") or "\n\n"
-        save(text, text .. gap .. new)
-    end
-    write(marker, (known and known .. " " or "") .. table.concat(names, " "))
-    print("added")
 elseif mode == "remove" then
+    local drop = names_in(table.concat(arg, " ", 3))
+    local function without(names)
+        local rest = {}
+        for _, name in ipairs(names) do
+            if not drop[name] then table.insert(rest, name) end
+        end
+        return rest
+    end
+    current, known = without(current), without(known)
+end
+
+if table.concat(current, " ") ~= before then
+    if #current == 0 then
+        save(text, text:sub(1, from - 1):gsub("\n\n$", "\n") .. text:sub(to + 1))
+    else
+        local new = block:gsub("@NAMES@", '"' .. table.concat(current, '", "') .. '"')
+        if from then
+            save(text, text:sub(1, from - 1) .. new .. text:sub(to + 1))
+        else
+            local gap = (text == "" and "") or (text:sub(-1) == "\n" and "\n") or "\n\n"
+            save(text, text .. gap .. new)
+        end
+    end
+    print(mode == "add" and "added" or "removed")
+end
+
+if #known > 0 then
+    write(marker, table.concat(known, " "))
+else
     os.remove(marker)
-    if not from then return end
-    save(text, text:sub(1, from - 1):gsub("\n\n$", "\n") .. text:sub(to + 1))
-    print("removed")
 end

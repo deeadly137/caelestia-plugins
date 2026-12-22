@@ -52,6 +52,7 @@ SettingsObject {
     property SettingsObject emoji: SettingsObject {
         property string action: "emoji"
         property int limit: 20
+        property bool useKeybind: true
 
         SettingMeta on action {
             label: "Emoji command"
@@ -67,6 +68,13 @@ SettingsObject {
             inputType: SettingMeta.SpinBox
             min: 1
             max: 100
+        }
+
+        SettingMeta on useKeybind {
+            label: "Use the emoji key"
+            description: "With the Caelestia dots, their emoji key opens this list instead of fuzzel. Adds a few lines to hypr-user.lua the first time you use the list; turning this off removes them."
+            icon: "keyboard"
+            inputType: SettingMeta.Switch
         }
     }
 
