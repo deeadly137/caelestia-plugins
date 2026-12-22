@@ -287,6 +287,8 @@ function hl.dsp.group.lock_active()
     }
 end
 
+hl.dsp.group.lock = hl.dsp.group.lock_active -- its current name
+
 function hl.dsp.workspace.toggle_special(name)
     name = name or ""
     return {
@@ -358,6 +360,39 @@ end
 function hl.get_config(k)
     return nil
 end
+
+-- Dispatchers not listed above still get a row. Without this, one new dispatcher in the dots' keybinds
+-- is an error that drops every bind after it.
+local function to_lua(val)
+    if type(val) == "string" then return string.format("%q", val) end
+    if type(val) ~= "table" then return tostring(val) end
+    local fields = {}
+    for k, v in pairs(val) do
+        table.insert(fields, string.format("[%s] = %s", to_lua(k), to_lua(v)))
+    end
+    return "{ " .. table.concat(fields, ", ") .. " }"
+end
+
+local function any_dispatcher(tbl, prefix)
+    setmetatable(tbl, {
+        __index = function(_, name)
+            return function(opts)
+                local full = prefix .. name
+                local text = full:gsub("[._]", " ")
+                return {
+                    type = "dispatch",
+                    action = full,
+                    desc = text:sub(1, 1):upper() .. text:sub(2),
+                    lua = string.format("hl.dispatch(hl.dsp.%s(%s))", full, opts ~= nil and to_lua(opts) or "")
+                }
+            end
+        end
+    })
+end
+any_dispatcher(hl.dsp, "")
+any_dispatcher(hl.dsp.window, "window.")
+any_dispatcher(hl.dsp.workspace, "workspace.")
+any_dispatcher(hl.dsp.group, "group.")
 
 -- Fallback for any undefined hl functions or tables
 local hl_mt = {
@@ -543,10 +578,21 @@ local description_mappings = {
     ["exec caelestia record"] = "Record Screen",
     ["exec caelestia record -s"] = "Record Screen (Sound)",
     ["exec caelestia record -r"] = "Record Region",
+    ["exec caelestia screenshot screen"] = "Screenshot",
+    ["exec caelestia screenshot screen -c"] = "Screenshot",
+    ["exec caelestia screenshot region -e"] = "Screenshot Region",
+    ["exec caelestia record toggle"] = "Record Screen",
+    ["exec caelestia record toggle -s"] = "Record Screen (Sound)",
+    ["exec caelestia record toggle region"] = "Record Region",
     ["exec hyprpicker -a"] = "Color Picker",
     ["exec pkill fuzzel || caelestia clipboard"] = "Clipboard History",
     ["exec pkill fuzzel || caelestia clipboard -d"] = "Delete Clipboard History",
     ["exec pkill fuzzel || caelestia emoji -p"] = "Emoji Picker",
+    ["exec pkill fuzzel || caelestia clipboard pick"] = "Clipboard History",
+    ["exec pkill fuzzel || caelestia clipboard delete"] = "Delete Clipboard History",
+    ["exec pkill fuzzel || caelestia emoji pick"] = "Emoji Picker",
+    ["global caelestia-plugins:clipboard"] = "Clipboard History (Launcher+)",
+    ["global caelestia-plugins:emoji"] = "Emoji Picker (Launcher+)",
     ["killactive"] = "Close Window",
     ["togglefloating"] = "Toggle Floating",
     ["fullscreen 0"] = "Fullscreen",

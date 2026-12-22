@@ -18,7 +18,18 @@ The favourites lists keep the launcher open so you can star several entries in a
 ## Opening from a shortcut
 
 The plugin registers two Hyprland global shortcuts, `caelestia-plugins:clipboard` and
-`caelestia-plugins:emoji`. With the Caelestia dots, bind them in `~/.config/caelestia/hypr-user.lua`:
+`caelestia-plugins:emoji`.
+
+**This plugin edits your `hypr-user.lua`.** With the Caelestia dots, the first time you use `>clipboard`
+it adds a marked block to `~/.config/caelestia/hypr-user.lua` that makes the dots' clipboard key
+(`kbClipboard`, including your value from `hypr-vars.lua`) open this list instead of fuzzel, and shows a
+message saying so. The previous file is kept as `hypr-user.lua.bak-launcherplus`. It does nothing if
+`kbClipboard` is empty, if you already bound `caelestia-plugins:clipboard`, or if you use something
+other than the dots' Lua config. While the plugin is disabled the key opens fuzzel again (after a
+Hyprland reload). To undo it, turn off **Use the clipboard key** in the plugin's settings before
+uninstalling, or delete the block.
+
+To bind other keys yourself, use `hypr-user.lua`:
 
 ```lua
 hl.bind("SUPER + H", hl.dsp.global("caelestia-plugins:clipboard"))
@@ -42,6 +53,7 @@ Scripts can use the shell's IPC instead: `qs -c caelestia ipc call launcher open
 | `hiddenApps` | Desktop entry ids hidden from the launcher. |
 | `clipboard.action`, `clipboard.favouriteAction` | Command names, default `clipboard` and `clipfav`. |
 | `clipboard.historySize`, `clipboard.showImages`, `clipboard.showPreview` | Entries shown per query; include image entries; show the preview. |
+| `clipboard.useKeybind` | Point the dots' clipboard key at this list. |
 | `emoji.action`, `emoji.favouriteAction`, `emoji.limit` | Command names (`emoji`, `emojifav`) and entries shown. |
 | `keybinds.action`, `keybinds.limit` | Command name (`keybinds`) and entries shown. |
 

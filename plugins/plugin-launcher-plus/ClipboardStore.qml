@@ -5,6 +5,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
+import Caelestia
 import Caelestia.Plugins
 import qs.services
 import qs.utils
@@ -29,6 +31,26 @@ QtObject {
 
     property var favouriteClips: []
     property bool favouritesLoaded: false
+
+    // Whether the dots' clipboard key (`kbClipboard`) may be pointed at this list
+    readonly property bool useKeybind: root.settings?.clipboard?.useKeybind ?? true
+    property bool keybindChecked: false
+    property string keybindName: ""
+
+    // Edits the user's hypr-user.lua; see clipboard_bind.lua
+    readonly property Process keybindWriter: Process {
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const result = text.trim();
+                if (result === "added")
+                    Toaster.toast(`${root.keybindName} now opens this clipboard`, "Launcher+ added it to your hypr-user.lua. To undo, turn off \"Use the clipboard key\" in its settings.", "keyboard", Toast.Warning, 15000);
+                else if (result === "removed")
+                    Toaster.toast("Clipboard key restored", "Launcher+ removed its lines from your hypr-user.lua.", "keyboard");
+                if (result)
+                    Quickshell.execDetached(["hyprctl", "reload"]);
+            }
+        }
+    }
 
     readonly property Process lister: Process {
         running: false
@@ -73,6 +95,29 @@ QtObject {
             return;
         root.loading = true;
         root.lister.running = true;
+    }
+
+    // Called when the clipboard list is used. With the Caelestia dots, their clipboard key opens fuzzel;
+    // point it here, once, and only if that stock bind is active and alone on its key.
+    function claimKeybind(): void {
+        const store = Hooks.value("keybinds.store");
+        if (root.keybindChecked || !root.useKeybind || !Hyprland.usingLua || !store?.loaded || !store.loadedWithLua)
+            return;
+        root.keybindChecked = true;
+
+        const binds = store.keybinds;
+        const stock = binds.filter(b => /^exec .*caelestia clipboard( pick)?$/.test(b.action));
+        const taken = stock.some(s => binds.some(b => b.bind === s.bind && b.action !== s.action));
+        if (stock.length === 0 || taken || binds.some(b => b.action === "global caelestia-plugins:clipboard"))
+            return;
+        root.keybindName = stock.map(b => b.bind).join(", ");
+        root.writeKeybind("add");
+    }
+
+    function writeKeybind(mode: string): void {
+        const script = decodeURIComponent(String(Qt.resolvedUrl("clipboard_bind.lua")).split("?")[0].replace(/^file:\/\//, ""));
+        root.keybindWriter.command = ["lua", script, mode, `${root.stateDir}/keybind-added`];
+        root.keybindWriter.running = true;
     }
 
     // `cliphist list` writes `<id>\t<preview>` per line. Binary entries keep their
@@ -140,6 +185,12 @@ QtObject {
     function onUnload(): void {
         Hooks.clearValue("clipboard.store", "deeadly137/launcherplus/clipboard");
         Hooks.clearValue("launcher.action.clipboard", "deeadly137/launcherplus/clipboard");
+    }
+
+    onUseKeybindChanged: {
+        root.keybindChecked = false;
+        if (!root.useKeybind)
+            root.writeKeybind("remove");
     }
 
     onLauncherActionChanged: Hooks.setValue("launcher.action.clipboard", root.owner, root.launcherAction)

@@ -165,6 +165,8 @@ QtObject {
             return [];
 
         store.refresh(false);
+        if (root.mode === "copy")
+            Qt.callLater(store.claimKeybind);
 
         const needle = String(text ?? "").trim().toLowerCase();
         const favourites = new Set(Array.isArray(store.favouriteClips) ? store.favouriteClips.map(String) : []);

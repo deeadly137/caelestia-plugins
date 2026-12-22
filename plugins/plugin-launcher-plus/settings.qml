@@ -10,6 +10,7 @@ SettingsObject {
         property int historySize: 20
         property bool showImages: true
         property bool showPreview: true
+        property bool useKeybind: true
 
         SettingMeta on action {
             label: "Clipboard command"
@@ -45,6 +46,13 @@ SettingsObject {
             label: "Show preview"
             description: "Show the selected image or the full text next to the list."
             icon: "preview"
+            inputType: SettingMeta.Switch
+        }
+
+        SettingMeta on useKeybind {
+            label: "Use the clipboard key"
+            description: "With the Caelestia dots, their clipboard key opens this list instead of fuzzel. Adds a few lines to hypr-user.lua the first time you use the list; turning this off removes them."
+            icon: "keyboard"
             inputType: SettingMeta.Switch
         }
     }
