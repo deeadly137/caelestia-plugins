@@ -135,7 +135,7 @@ RowLayout {
                         implicitWidth: closeIcon.implicitHeight + Tokens.padding.small * 2
                         implicitHeight: closeIcon.implicitHeight + Tokens.padding.small * 2
                         radius: Tokens.rounding.small
-                        color: Colours.tPalette.surfaceVariant
+                        color: Colours.tPalette.surfaceContainerHighest
 
                         StateLayer {
                             anchors.fill: parent

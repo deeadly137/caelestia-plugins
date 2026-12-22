@@ -9,8 +9,9 @@ import M3Shapes
 import Caelestia
 import Caelestia.Components
 import Caelestia.Config
-import Caelestia.Scheme
 import Caelestia.I18n
+import Caelestia.Scheme
+import Caelestia.Services
 import qs.components
 import qs.components.controls
 import qs.components.effects
@@ -59,8 +60,9 @@ Item {
         return Tr.tr("Good evening");
     }
 
+    // What the shell's own `lock` IPC handler does; the CLI's shell syntax changed in its C++ rewrite
     function lockScreen(): void {
-        Quickshell.execDetached(["caelestia", "shell", "lock", "lock"]);
+        SessionManager.lockRequested();
     }
 
     function openSettings(): void {

@@ -82,7 +82,7 @@ StyledRect {
                 implicitHeight: icon.implicitHeight + Tokens.padding.large
 
                 radius: Tokens.rounding.full
-                color: root.settings.paused ? Colours.palette.surfaceVariant : Colours.palette.secondaryContainer
+                color: root.settings.paused ? Colours.palette.surfaceContainerHighest : Colours.palette.secondaryContainer
 
                 MaterialIcon {
                     id: icon
