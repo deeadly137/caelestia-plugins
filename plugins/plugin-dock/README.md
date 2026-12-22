@@ -48,7 +48,11 @@ Enable the plugin in `~/.config/caelestia/plugins.json`:
 ### Placing the dock
 
 A plugin bar entry is appended to the **end** section of the bar unless a section already lists its
-id. To get a centred dock, list it in the `center` section in `~/.config/caelestia/shell.json`:
+id. The easiest way to move it is the **Layout** section Taskbar+ adds to Nexus → Panels → Taskbar:
+drag Dock to another part of the bar.
+
+Without Taskbar+, list it in the section you want in `~/.config/caelestia/shell.json`. For a centred
+dock:
 
 ```json
 {

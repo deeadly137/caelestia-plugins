@@ -2,10 +2,10 @@
     "name": "taskbarplus",
     "displayName": "Taskbar+",
     "author": "deeadly137",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "api": 1,
     "icon": "dock_to_bottom",
-    "description": "Put the bar on any screen edge (left, right, top or bottom) from Nexus, plus notification and peripheral battery status icons.",
+    "description": "Put the bar on any screen edge (left, right, top or bottom) from Nexus, choose what is on it and where, plus notification and peripheral battery status icons.",
     "banner": "banner.webp",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/deeadly137/caelestia-plugins/tree/main/plugins/plugin-taskbar-plus",
@@ -31,6 +31,13 @@
         {
             "type": "custom",
             "source": "TaskbarPlus.qml"
+        },
+        {
+            "type": "page-extension",
+            "source": "BarLayout.qml",
+            "properties": {
+                "page": "taskbar"
+            }
         },
         {
             "type": "status-icon",

@@ -8,9 +8,18 @@ headsets).
 Like upstream Caelestia, the shell itself has no bar position setting: without this plugin the bar
 is on the left and the Position row is not shown.
 
+## Layout
+
+The **Layout** section at the bottom of the same page lists everything on the bar, including the
+entries other plugins add (the Dock, for example). Drag an entry to reorder it or move it to another
+part of the bar, and use its switch to hide it. Changes apply right away.
+
+This edits the shell's own `bar.entries` in `~/.config/caelestia/shell.json`, so the layout stays if
+you disable the plugin.
+
 ## Requirements
 
-- A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r217** or newer, which has the hooks and settings migration this plugin uses.
+- A plugin-enabled Caelestia Shell build (`caelestia-shell-plugins-git`) **2.5.0.r353** or newer.
 
 ## Settings
 
