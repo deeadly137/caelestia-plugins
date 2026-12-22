@@ -42,8 +42,8 @@ SettingsObject {
         }
 
         SettingMeta on useKeybind {
-            label: "Use the clipboard key"
-            description: "With the Caelestia dots, their clipboard key opens this list instead of fuzzel. Adds a few lines to hypr-user.lua the first time you use the list; turning this off removes them."
+            label: "Use the clipboard keys"
+            description: "With the Caelestia dots, their clipboard and delete-clipboard keys open this list instead of fuzzel. Adds a few lines to hypr-user.lua the first time you use the list; turning this off removes them."
             icon: "keyboard"
             inputType: SettingMeta.Switch
         }
@@ -51,20 +51,12 @@ SettingsObject {
 
     property SettingsObject emoji: SettingsObject {
         property string action: "emoji"
-        property string favouriteAction: "emojifav"
         property int limit: 20
 
         SettingMeta on action {
             label: "Emoji command"
-            description: "Searches emoji. Name after the launcher's command prefix (\">\" by default), so \"emoji\" opens it as \">emoji\"."
+            description: "Searches emoji, to copy or star them. Name after the launcher's command prefix (\">\" by default), so \"emoji\" opens it as \">emoji\"."
             icon: "mood"
-            inputType: SettingMeta.TextField
-        }
-
-        SettingMeta on favouriteAction {
-            label: "Favourites command"
-            description: "Lists emoji as favourite toggles and keeps the launcher open. Name after the launcher's command prefix (\">\" by default), so \"emojifav\" opens it as \">emojifav\"."
-            icon: "star"
             inputType: SettingMeta.TextField
         }
 

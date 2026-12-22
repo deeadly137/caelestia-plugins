@@ -9,12 +9,13 @@ commands after the launcher's action prefix (`>` by default; type `>` to see the
   next time you open the list. The selected image, or the full text of the selected
   clip, is previewed to the right of the list (shell **2.5.0.r358** or newer).
 - **`>emoji`**: emoji search by name or tag (`fire`, `heart`), sorted by favourites and how often
-  you use them. Enter copies the emoji. **`>emojifav`** stars or unstars emoji.
+  you use them. Enter copies the emoji, and the star button on each row (`Ctrl+S`) adds it to your
+  favourites (shell **2.5.0.r364** or newer).
 - **`>keybinds`**: a searchable list of your Hyprland keybinds with readable descriptions. Enter
   runs the bind.
 - **Hide apps**: a button on every app row hides it from the launcher until you show it again.
 
-The `>emojifav` list keeps the launcher open so you can star several entries in a row.
+Starring and deleting keep the launcher open, so you can do several in a row.
 
 ## Opening from a shortcut
 
@@ -22,12 +23,13 @@ The plugin registers two Hyprland global shortcuts, `caelestia-plugins:clipboard
 `caelestia-plugins:emoji`.
 
 **This plugin edits your `hypr-user.lua`.** With the Caelestia dots, the first time you use `>clipboard`
-it adds a marked block to `~/.config/caelestia/hypr-user.lua` that makes the dots' clipboard key
-(`kbClipboard`, including your value from `hypr-vars.lua`) open this list instead of fuzzel, and shows a
-message saying so. The previous file is kept as `hypr-user.lua.bak-launcherplus`. It does nothing if
-`kbClipboard` is empty, if you already bound `caelestia-plugins:clipboard`, or if you use something
-other than the dots' Lua config. While the plugin is disabled the key opens fuzzel again (after a
-Hyprland reload). To undo it, turn off **Use the clipboard key** in the plugin's settings before
+it adds a marked block to `~/.config/caelestia/hypr-user.lua` that makes the dots' clipboard keys
+(`kbClipboard` and `kbClipboardDel`, including your values from `hypr-vars.lua`) open this list instead
+of fuzzel, and shows a message saying so. The previous file is kept as `hypr-user.lua.bak-launcherplus`. It skips a
+key that is empty or that you gave another bind, leaves `kbClipboard` alone if you already bound
+`caelestia-plugins:clipboard` yourself, and only works with the dots' Lua config. While the plugin is
+disabled the keys open fuzzel again (after a Hyprland reload). To undo it, turn off **Use the clipboard
+keys** in the plugin's settings before
 uninstalling, or delete the block.
 
 To bind other keys yourself, use `hypr-user.lua`:
@@ -54,8 +56,8 @@ Scripts can use the shell's IPC instead: `qs -c caelestia ipc call launcher open
 | `hiddenApps` | Desktop entry ids hidden from the launcher. |
 | `clipboard.action` | Command name, default `clipboard`. |
 | `clipboard.historySize`, `clipboard.showImages`, `clipboard.showPreview` | Entries shown per query; include image entries; show the preview. |
-| `clipboard.useKeybind` | Point the dots' clipboard key at this list. |
-| `emoji.action`, `emoji.favouriteAction`, `emoji.limit` | Command names (`emoji`, `emojifav`) and entries shown. |
+| `clipboard.useKeybind` | Point the dots' clipboard keys at this list. |
+| `emoji.action`, `emoji.limit` | Command name (`emoji`) and entries shown. |
 | `keybinds.action`, `keybinds.limit` | Command name (`keybinds`) and entries shown. |
 
 Clipboard favourites are kept in `~/.local/state/caelestia/clipboard/favourites.json` and emoji

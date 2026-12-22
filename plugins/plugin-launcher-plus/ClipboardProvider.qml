@@ -27,8 +27,10 @@ QtObject {
     readonly property int limit: Math.max(1, Number(root.settings?.clipboard?.historySize) || 20)
 
     // The stars that sort first. Read once per launcher open, so a clip doesn't move away while it is
-    // being starred.
-    property var pinned: null
+    // being starred. A plain object, because `query()` runs in a binding and must not trigger it again.
+    readonly property var session: ({
+            pinned: null
+        })
 
     // Shown by the launcher next to the results: the selected image, or the whole text of a clip (the
     // rows only have its first 100 characters). In this file and not its own, because a running shell
@@ -170,9 +172,9 @@ QtObject {
 
         const needle = String(text ?? "").trim().toLowerCase();
         const favourites = new Set(Array.isArray(store.favouriteClips) ? store.favouriteClips.map(String) : []);
-        if (!root.pinned && store.favouritesLoaded)
-            root.pinned = favourites;
-        const pinned = root.pinned ?? favourites;
+        if (store.favouritesLoaded)
+            root.session.pinned = root.session.pinned ?? favourites;
+        const pinned = root.session.pinned ?? favourites;
         const items = Array.isArray(store.items) ? store.items : [];
         const favs = [];
         const rest = [];
