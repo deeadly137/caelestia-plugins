@@ -15,8 +15,9 @@ import Caelestia.Plugins
 // action prefix plus the name (`>clipboard `), it is listed with the stock commands when only the
 // prefix is typed, and choosing it there autocompletes the trigger.
 //
-// A provider with a trigger can also have a `preview` component, shown to the right of its results.
-// The component's `result` property is set to the selected result.
+// A provider with a trigger can also have a `preview` component, shown to the right of its results
+// (receiving `result` and optionally `screenState`), and a `footer` component, shown below its
+// results (optionally receiving `screenState`).
 //
 // The host lives with the launcher, so providers are only loaded while the launcher is open.
 Item {
@@ -27,12 +28,10 @@ Item {
 
     readonly property var providers: {
         CUtils.dependency(Plugins.entryPointsRevision);
-        return Array.from(Plugins.entryPoints(EntryPointType.LauncherProvider))
-            .slice()
-            .sort((a, b) => {
-                const byOrder = (a.properties.order ?? 100) - (b.properties.order ?? 100);
-                return byOrder !== 0 ? byOrder : (a.properties.name ?? "").localeCompare(b.properties.name ?? "");
-            });
+        return Array.from(Plugins.entryPoints(EntryPointType.LauncherProvider)).slice().sort((a, b) => {
+            const byOrder = (a.properties.order ?? 100) - (b.properties.order ?? 100);
+            return byOrder !== 0 ? byOrder : (a.properties.name ?? "").localeCompare(b.properties.name ?? "");
+        });
     }
 
     function actionOf(loader: var): string {
@@ -71,6 +70,19 @@ Item {
             const trigger = root.triggerOf(loader).toLowerCase();
             if (trigger.length > 0 && lower.startsWith(trigger))
                 return loader.item?.preview ?? null;
+        }
+        return null;
+    }
+
+    // The `footer` component of the provider `text` belongs to, if it has one.
+    function footerFor(text: string): Component {
+        void root.revision;
+        const lower = text.toLowerCase();
+        for (let i = 0; i < providerRepeater.count; i++) {
+            const loader = providerRepeater.itemAt(i);
+            const trigger = root.triggerOf(loader).toLowerCase();
+            if (trigger.length > 0 && lower.startsWith(trigger))
+                return loader.item?.footer ?? null;
         }
         return null;
     }
