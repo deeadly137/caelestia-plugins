@@ -9,7 +9,9 @@ IconImage {
 
     required property color colour
 
-    asynchronous: true
+    // The analyser below loads the icon on the main thread, and doing that while the image thread loads
+    // one crashes Qt's icon code
+    asynchronous: false
 
     layer.enabled: true
     layer.effect: Colouriser {
