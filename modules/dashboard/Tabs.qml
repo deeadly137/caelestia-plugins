@@ -28,8 +28,8 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: Tokens.sizes.dashboard.tabIndicatorSpacing
 
+        // One way only: the bar changes its index by itself when tabs are moved or hidden
         currentIndex: root.screenState.dashboardTab
-        onCurrentIndexChanged: root.screenState.dashboardTab = currentIndex
 
         implicitHeight: contentHeight
         background: null
@@ -43,12 +43,14 @@ Item {
 
         Repeater {
             model: ScriptModel {
+                objectProp: "id"
                 values: root.tabs
             }
 
             delegate: Tab {
                 required property var modelData
 
+                tabIndex: root.tabs.findIndex(t => t.id === modelData.id)
                 iconName: modelData.iconName
                 text: modelData.text
             }
@@ -62,7 +64,7 @@ Item {
         anchors.topMargin: 5
 
         implicitWidth: {
-            const tab = bar.currentItem;
+            const tab = bar.contentChildren.find(t => t.current);
             if (tab)
                 return tab.implicitWidth;
             const width = (root.nonAnimWidth - bar.spacing * (bar.count - 1)) / bar.count;
@@ -71,10 +73,10 @@ Item {
         implicitHeight: 3
 
         x: {
-            const tab = bar.currentItem;
+            const tab = bar.contentChildren.find(t => t.current);
             const width = (root.nonAnimWidth - bar.spacing * (bar.count - 1)) / bar.count;
             const tabWidth = tab?.implicitWidth ?? width;
-            return width * bar.currentIndex + (width - tabWidth) / 2;
+            return width * root.screenState.dashboardTab + (width - tabWidth) / 2;
         }
 
         clip: true
@@ -112,8 +114,10 @@ Item {
     component Tab: TabButton {
         id: tab
 
+        // Not `TabBar.index` or `currentItem`, which are wrong once the user has moved a tab
+        required property int tabIndex
         required property string iconName
-        readonly property bool current: TabBar.tabBar.currentItem === this
+        readonly property bool current: tabIndex === root.screenState.dashboardTab
 
         Layout.fillWidth: true
         Layout.preferredWidth: 1 // Uniform width across all tabs
@@ -137,7 +141,7 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
 
-            onPressed: root.screenState.dashboardTab = tab.TabBar.index
+            onPressed: root.screenState.dashboardTab = tab.tabIndex
 
             StateLayer {
                 id: stateLayer
@@ -150,7 +154,7 @@ Item {
 
                 radius: Tokens.rounding.medium
                 color: tab.current ? Colours.palette.primary : Colours.palette.onSurface
-                onClicked: root.screenState.dashboardTab = tab.TabBar.index
+                onClicked: root.screenState.dashboardTab = tab.tabIndex
             }
 
             MaterialIcon {

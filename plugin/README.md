@@ -156,8 +156,31 @@ and shows it to the right of the provider's results, using its implicit width an
 height. It must declare `property var result`, which is set to the selected result object (or `null`),
 including any extra fields `query()` put in it.
 
-A `dashboard-tab` is appended after the stock dashboard tabs, sorted by `properties.order` and name. Its tab
+A `dashboard-tab` goes after the stock dashboard tabs, sorted by `properties.order` and name, until the user
+moves it (see [Slots](#slots)). Its tab
 shows `properties.label` (as in PR #1703; `title` is accepted as an alias) and `properties.icon`.
+
+### Slots
+
+A slot is a list where built-in and plugin items live together, in the order the user picks. The only one so
+far is `dashboard.tabs` (shells from 2.5.0.r385). With at least one plugin tab enabled, Nexus > Panels >
+Dashboard lists all tabs to drag and switch off.
+
+A `dashboard-tab` entry point is in that slot already. A `custom` one joins it with `slot`, the shape used by
+[Yamil Jaskolowski's fork](https://gitlab.com/caelestia-debian-build/shell), where slots come from, so the
+same plugin works in both:
+
+```json
+{
+    "type": "custom",
+    "source": "Tab.qml",
+    "properties": { "slot": "dashboard.tabs", "id": "home", "title": "Home", "icon": "home" }
+}
+```
+
+The choices are saved in `~/.config/caelestia/slots.json` under `<plugin id>/<id>` (`id`, else `name`), so keep
+that stable. A `custom` entry point without a `slot`, or with `"slot": "shell"`, is a service as before; one with
+a slot this shell doesn't have is not loaded. `options` is not supported here: use the manifest's `settingsUi`.
 
 A `utilities-card` is appended to the utilities drawer below the stock cards, sorted by
 `properties.order` and name. The item gets `props`, `screenState` and `popouts` injected when it

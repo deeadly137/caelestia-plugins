@@ -12,6 +12,8 @@ import qs.services
 //
 // A loaded object may define `function onUnload(): void { ... }`; EntryPointLoader calls it before
 // the object is destroyed on a reload, on disable, or on shell shutdown.
+//
+// Entry points with a `slot` are drawn by that slot instead, see Slots.
 Item {
     id: root
 
@@ -36,7 +38,7 @@ Item {
     // Keyed, so enabling or disabling one plugin does not restart every other plugin's services.
     Repeater {
         model: EntryPointModel {
-            entryPoints: Plugins.entryPoints(EntryPointType.Custom)
+            entryPoints: Array.from(Plugins.entryPoints(EntryPointType.Custom)).filter(entry => !Slots.isSlotted(entry))
         }
 
         delegate: EntryPointLoader {

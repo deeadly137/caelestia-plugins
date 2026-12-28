@@ -16,60 +16,40 @@ Item {
     required property ScreenState screenState
     required property FileDialog facePicker
 
-    readonly property var dashboardTabs: {
-        CUtils.dependency(Plugins.entryPointsRevision);
+    // Built-in and plugin tabs in the user's order, see DashboardSlot
+    readonly property var dashboardTabs: DashboardSlot.itemsFor(Config.dashboard).filter(tab => tab.enabled).map(tab => Object.assign({
+            iconName: tab.icon,
+            text: tab.title
+        }, tab))
 
-        const allTabs = [
-            {
-                component: dashComponent,
-                iconName: "dashboard",
-                text: Tr.tr("Dashboard"),
-                enabled: Config.dashboard.showDashboard
-            },
-            {
-                component: mediaComponent,
-                iconName: "queue_music",
-                text: Tr.tr("Media"),
-                enabled: Config.dashboard.showMedia
-            },
-            {
-                component: performanceComponent,
-                iconName: "speed",
-                text: Tr.tr("Performance"),
-                enabled: Config.dashboard.showPerformance
-            },
-            {
-                component: weatherComponent,
-                iconName: "cloud",
-                text: Tr.tr("Weather"),
-                enabled: Config.dashboard.showWeather
-            }
-        ];
-
-        // Plugin dashboard tabs are appended after the built-in ones. `properties.order` sorts
-        // them among themselves; `properties.label` (PR #1703; `title` is accepted too) and `properties.icon`
-        // drive the tab label.
-        const pluginTabs = Plugins.entryPoints(EntryPointType.DashboardTab)
-            .slice()
-            .sort((a, b) => {
-                const byOrder = (a.properties.order ?? 100) - (b.properties.order ?? 100);
-                return byOrder !== 0 ? byOrder : (a.properties.name ?? "").localeCompare(b.properties.name ?? "");
-            })
-            .map(entry => ({
-                entry: entry,
-                iconName: entry.properties.icon ?? "extension",
-                text: entry.properties.label ?? entry.properties.title ?? entry.properties.name ?? Tr.tr("Plugin"),
-                enabled: true
-            }));
-
-        return allTabs.filter(tab => tab.enabled).concat(pluginTabs);
-    }
+    // The open tab by id, so it stays open when other tabs are moved or hidden
+    property string openTabId
 
     readonly property real nonAnimWidth: dashboardTabs.length > 0 ? view.implicitWidth + viewWrapper.anchors.margins * 2 : 0
     readonly property real nonAnimHeight: dashboardTabs.length > 0 ? tabs.implicitHeight + tabs.anchors.topMargin + view.implicitHeight + viewWrapper.anchors.margins * 2 : 0
 
+    function rememberOpenTab(): void {
+        root.openTabId = root.dashboardTabs[root.screenState.dashboardTab]?.id ?? "";
+    }
+
     implicitWidth: nonAnimWidth
     implicitHeight: nonAnimHeight
+
+    onDashboardTabsChanged: {
+        const index = root.dashboardTabs.findIndex(tab => tab.id === root.openTabId);
+        if (index >= 0)
+            root.screenState.dashboardTab = index;
+        root.rememberOpenTab();
+    }
+    Component.onCompleted: root.rememberOpenTab()
+
+    Connections {
+        function onDashboardTabChanged(): void {
+            root.rememberOpenTab();
+        }
+
+        target: root.screenState
+    }
 
     Tabs {
         id: tabs
@@ -101,10 +81,8 @@ Item {
             id: view
 
             readonly property int currentIndex: Math.min(root.screenState.dashboardTab, repeater.count - 1)
-            readonly property Item currentItem: {
-                CUtils.dependency(repeater.count); // Trigger update on count change
-                return repeater.itemAt(currentIndex);
-            }
+            // By the panes' own index and not `repeater.itemAt()`, to follow a pane that is moved
+            readonly property Item currentItem: Array.from(row.children).find(pane => pane.index === currentIndex) ?? null
 
             anchors.fill: parent
 
@@ -148,6 +126,7 @@ Item {
                     id: repeater
 
                     model: ScriptModel {
+                        objectProp: "id"
                         values: root.dashboardTabs
                     }
 
@@ -164,10 +143,15 @@ Item {
 
                         Layout.alignment: Qt.AlignTop
 
-                        sourceComponent: modelData.component ?? pluginTabComponent
+                        sourceComponent: ({
+                                dashboard: dashComponent,
+                                media: mediaComponent,
+                                performance: performanceComponent,
+                                weather: weatherComponent
+                            })[modelData.id] ?? pluginTabComponent
                         onLoaded: {
                             if (modelData.entry)
-                                item.entryPoint = modelData.entry;
+                                item.entryPoint = Qt.binding(() => modelData.entry);
                         }
 
                         Component.onCompleted: active = Qt.binding(() => {

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import qs.modules.dashboard
 import qs.modules.nexus.common
 
 PageBase {
@@ -51,7 +52,29 @@ PageBase {
             text: Tr.tr("Tabs")
         }
 
+        // With plugin tabs, all tabs in one list to drag and switch instead of the stock switches
+        ListEditor {
+            id: tabList
+
+            function labelFor(item: var): string {
+                return item.title;
+            }
+
+            function toggledFor(item: var): bool {
+                return item.enabled;
+            }
+
+            visible: DashboardSlot.hasPluginItems
+            z: 1
+            first: true
+            removable: false
+            values: DashboardSlot.items
+            onItemMoved: (from, to) => DashboardSlot.move(from, to)
+            onItemToggled: (index, checked) => DashboardSlot.setEnabled(index, checked)
+        }
+
         ToggleRow {
+            visible: !tabList.visible
             first: true
             text: Tr.tr("Dashboard")
             checked: Config.dashboard.showDashboard
@@ -59,18 +82,21 @@ PageBase {
         }
 
         ToggleRow {
+            visible: !tabList.visible
             text: Tr.tr("Media")
             checked: Config.dashboard.showMedia
             onToggled: GlobalConfig.dashboard.showMedia = checked
         }
 
         ToggleRow {
+            visible: !tabList.visible
             text: Tr.tr("Performance")
             checked: Config.dashboard.showPerformance
             onToggled: GlobalConfig.dashboard.showPerformance = checked
         }
 
         ToggleRow {
+            visible: !tabList.visible
             last: true
             text: Tr.tr("Weather")
             checked: Config.dashboard.showWeather
