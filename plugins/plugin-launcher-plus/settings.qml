@@ -9,6 +9,9 @@ SettingsObject {
         property int historySize: 20
         property bool showImages: true
         property bool showPreview: true
+        property bool showThumbnails: true
+        property bool showFilters: true
+        property bool richPreview: true
         property bool useKeybind: true
 
         SettingMeta on action {
@@ -38,6 +41,27 @@ SettingsObject {
             label: "Show preview"
             description: "Show the selected image or the full text next to the list."
             icon: "preview"
+            inputType: SettingMeta.Switch
+        }
+
+        SettingMeta on showThumbnails {
+            label: "Show image thumbnails"
+            description: "Render inline image thumbnails in the list using a private runtime cache."
+            icon: "photo_library"
+            inputType: SettingMeta.Switch
+        }
+
+        SettingMeta on showFilters {
+            label: "Show filter tabs"
+            description: "Show All, Text, Images, and Pinned filter tabs and a clear-unpinned button below the list."
+            icon: "filter_list"
+            inputType: SettingMeta.Switch
+        }
+
+        SettingMeta on richPreview {
+            label: "Rich preview pane"
+            description: "Show type and size metadata, colour format copy rows, URL actions, and copy/paste/delete buttons in the preview."
+            icon: "auto_awesome"
             inputType: SettingMeta.Switch
         }
 
