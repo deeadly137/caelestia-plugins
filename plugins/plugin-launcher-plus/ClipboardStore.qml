@@ -21,12 +21,21 @@ QtObject {
     readonly property string launcherAction: String(root.settings?.clipboard?.action ?? "clipboard")
     readonly property string stateDir: `${Paths.state}/clipboard`
     readonly property string favouritesPath: `${root.stateDir}/favourites.json`
+    readonly property string thumbDir: `${Quickshell.env("XDG_RUNTIME_DIR") || Paths.cache}/caelestia-clipboard-thumbs`
+    readonly property int maxThumbCache: 60
 
     // Bumped when a listing lands, so provider bindings that read `items` re-evaluate.
     property int revision: 0
     property var items: []
     property bool loaded: false
     property bool loading: false
+
+    // Runtime tmpfs thumbnail cache (never written to persistent disk).
+    property int thumbRevision: 0
+    property var thumbPaths: ({})
+    property var thumbPending: ({})
+    property var thumbQueue: []
+    property var thumbOrder: []
 
     property var favouriteClips: []
     property bool favouritesLoaded: false
@@ -96,6 +105,40 @@ QtObject {
                 root.refresh(true);
             }
             root.deleteNext();
+        }
+    }
+
+    // Serial image thumbnail decoder writing atomically into private runtime tmpfs.
+    readonly property Process thumbDecoder: Process {
+        property string currentKey: ""
+        property string currentPath: ""
+
+        onExited: code => {
+            const key = root.thumbDecoder.currentKey;
+            const outPath = root.thumbDecoder.currentPath;
+            root.thumbDecoder.currentKey = "";
+            root.thumbDecoder.currentPath = "";
+
+            const pending = Object.assign({}, root.thumbPending);
+            delete pending[key];
+            root.thumbPending = pending;
+
+            if (code === 0 && key && outPath) {
+                const paths = Object.assign({}, root.thumbPaths);
+                paths[key] = `file://${outPath}`;
+                root.thumbPaths = paths;
+
+                const order = root.thumbOrder.filter(k => k !== key);
+                order.push(key);
+                while (order.length > root.maxThumbCache) {
+                    const evicted = order.shift();
+                    root.purgeThumb(evicted);
+                }
+                root.thumbOrder = order;
+                root.thumbRevision++;
+            }
+
+            root.pumpThumbQueue();
         }
     }
 
@@ -252,7 +295,116 @@ QtObject {
         root.items = root.items.filter(item => item.id !== id);
         if (root.favouriteClips.includes(String(id)))
             root.toggleFavourite(id);
+        root.purgeThumb(String(id));
         root.deleteNext();
+    }
+
+    function clearUnpinned(): void {
+        const pinned = new Set(Array.isArray(root.favouriteClips) ? root.favouriteClips.map(String) : []);
+        const toDelete = [];
+        const kept = [];
+
+        for (const item of root.items) {
+            if (pinned.has(String(item.id))) {
+                kept.push(item);
+            } else {
+                toDelete.push(item.id);
+                root.purgeThumb(String(item.id));
+            }
+        }
+
+        if (toDelete.length === 0)
+            return;
+
+        root.deleting = [...root.deleting, ...toDelete];
+        root.items = kept;
+        root.revision++;
+        root.deleteNext();
+        Toaster.toast("History cleared", "Unpinned clipboard entries removed", "delete_sweep");
+    }
+
+    function thumbExtFor(item: var): string {
+        const meta = String(item?.preview ?? "").replace(/^\[\[ binary data /, "").replace(/ \]\]$/, "");
+        const m = meta.match(/^.+?\s+([a-z0-9]+)\s+\d+x\d+$/i);
+        const fmt = m ? m[1].toLowerCase() : "png";
+        return ["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg", "ico", "avif"].includes(fmt) ? fmt : "png";
+    }
+
+    function cachedThumbUrl(item: var): string {
+        if (!item || !item.isImage)
+            return "";
+        return root.thumbPaths[String(item.id)] ?? "";
+    }
+
+    function queueThumbnails(items: var): void {
+        if (!Array.isArray(items) || items.length === 0)
+            return;
+        const pending = Object.assign({}, root.thumbPending);
+        const queued = root.thumbQueue.slice();
+        let added = false;
+
+        for (const item of items) {
+            if (!item || !item.isImage)
+                continue;
+            const key = String(item.id);
+            if (root.thumbPaths[key] || pending[key])
+                continue;
+            pending[key] = true;
+            queued.push({
+                id: Number(item.id),
+                key: key,
+                ext: root.thumbExtFor(item)
+            });
+            added = true;
+        }
+
+        if (!added)
+            return;
+        root.thumbPending = pending;
+        root.thumbQueue = queued;
+        root.pumpThumbQueue();
+    }
+
+    function pumpThumbQueue(): void {
+        if (root.thumbDecoder.running || root.thumbQueue.length === 0)
+            return;
+        const job = root.thumbQueue[0];
+        root.thumbQueue = root.thumbQueue.slice(1);
+        const outPath = `${root.thumbDir}/${job.id}.${job.ext}`;
+        root.thumbDecoder.currentKey = job.key;
+        root.thumbDecoder.currentPath = outPath;
+        root.thumbDecoder.command = ["sh", "-c", "mkdir -p \"$1\" && cliphist decode \"$2\" > \"$3.tmp\" && mv -f \"$3.tmp\" \"$3\"", "sh", root.thumbDir, String(job.id), outPath];
+        root.thumbDecoder.running = true;
+    }
+
+    function purgeThumb(key: string): void {
+        const url = root.thumbPaths[key];
+        if (url) {
+            const paths = Object.assign({}, root.thumbPaths);
+            delete paths[key];
+            root.thumbPaths = paths;
+            Quickshell.execDetached(["rm", "-f", url.replace(/^file:\/\//, "")]);
+        }
+        root.thumbOrder = root.thumbOrder.filter(k => k !== key);
+    }
+
+    function copyCommand(item: var): string {
+        // UTF-16 clips (see ClipboardStore.parse) are converted, or they paste as garbage
+        return `cliphist decode ${Number(item.id)}` + (item.utf16 ? " | iconv -f UTF-16LE -t UTF-8" : "") + " | wl-copy";
+    }
+
+    function copyText(text: string, label: string): void {
+        if (!text)
+            return;
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "sh", text]);
+        Toaster.toast("Copied to clipboard", label || text, "content_copy");
+    }
+
+    function paste(item: var): void {
+        if (!item)
+            return;
+        const pasteSnippet = ["sleep 0.16", "is_term=0", "if command -v hyprctl >/dev/null 2>&1 && [ -n \"$HYPRLAND_INSTANCE_SIGNATURE\" ]; then", "  cls=$(hyprctl activewindow -j 2>/dev/null | sed -n 's/.*\"class\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p' | head -n 1 | tr '[:upper:]' '[:lower:]')", "  case \"$cls\" in *kitty*|*foot*|*alacritty*|*wezterm*|*ghostty*|*konsole*|*terminator*|*tilix*|*urxvt*|*xterm*|*rio*|*warp*) is_term=1 ;; esac", "fi", "if command -v wtype >/dev/null 2>&1; then", "  if [ \"$is_term\" -eq 1 ]; then wtype -M ctrl -M shift -k v -m shift -m ctrl; else wtype -M ctrl -k v -m ctrl; fi", "elif command -v hyprctl >/dev/null 2>&1 && [ -n \"$HYPRLAND_INSTANCE_SIGNATURE\" ]; then", "  if [ \"$is_term\" -eq 1 ]; then hyprctl dispatch sendshortcut 'CTRL SHIFT, v, activewindow'; else hyprctl dispatch sendshortcut 'CTRL, v, activewindow'; fi", "fi"].join("\n");
+        Quickshell.execDetached(["sh", "-c", `${root.copyCommand(item)} && (\n${pasteSnippet}\n)`]);
     }
 
     // One process at a time, since cliphist locks its database
@@ -267,6 +419,7 @@ QtObject {
     function onUnload(): void {
         Hooks.clearValue("clipboard.store", "deeadly137/launcherplus/clipboard");
         Hooks.clearValue("launcher.action.clipboard", "deeadly137/launcherplus/clipboard");
+        Quickshell.execDetached(["rm", "-rf", root.thumbDir]);
     }
 
     onUseKeybindChanged: {
