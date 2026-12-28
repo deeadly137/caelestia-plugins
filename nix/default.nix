@@ -92,7 +92,20 @@ in
   stdenv.mkDerivation {
     inherit version cmakeBuildType;
     pname = "caelestia-shell${lib.optionalString debug "-debug"}";
-    src = ./..;
+    src = lib.fileset.toSource {
+      root = ./..;
+      fileset = lib.fileset.unions [
+        ./../CMakeLists.txt
+        ./../shell.qml
+        ./../LICENSE
+        ./../assets
+        ./../components
+        ./../daemons
+        ./../modules
+        ./../services
+        ./../utils
+      ];
+    };
 
     nativeBuildInputs = [cmake ninja makeWrapper qt6.wrapQtAppsHook];
     buildInputs = [qs plugin xkeyboard-config qt6.qtbase];
