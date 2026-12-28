@@ -65,7 +65,7 @@ Item {
 
             PropertyChanges {
                 root.implicitWidth: root.Tokens.sizes.launcher.itemWidth + (preview.item ? preview.item.implicitWidth + root.Tokens.spacing.medium : 0)
-                root.implicitHeight: Math.min(root.maxHeight, Math.max(appList.implicitHeight > 0 ? appList.implicitHeight : empty.implicitHeight, preview.item?.implicitHeight ?? 0))
+                root.implicitHeight: Math.min(root.maxHeight, Math.max((appList.implicitHeight > 0 ? appList.implicitHeight : empty.implicitHeight) + (providerFooter.item ? providerFooter.item.implicitHeight + root.Tokens.spacing.small : 0), preview.item?.implicitHeight ?? 0))
                 appList.active: true
             }
 
@@ -112,7 +112,8 @@ Item {
 
         anchors.left: parent.left
         anchors.top: parent.top
-        anchors.bottom: parent.bottom
+        anchors.bottom: providerFooter.item ? providerFooter.top : parent.bottom
+        anchors.bottomMargin: providerFooter.item ? root.Tokens.spacing.small : 0
         width: Math.min(parent.width, root.Tokens.sizes.launcher.itemWidth)
 
         sourceComponent: AppList {
@@ -120,6 +121,26 @@ Item {
 
             search: root.search
             screenState: root.screenState
+        }
+    }
+
+    // A launcher provider's footer below its results (e.g. filter tabs or actions)
+    Loader {
+        id: providerFooter
+
+        objectName: "launcherFooter"
+
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        width: appList.width
+
+        sourceComponent: (appList.item as AppList)?.footer ?? null
+
+        Binding {
+            target: providerFooter.item
+            property: "screenState"
+            value: root.screenState
+            when: providerFooter.item !== null && "screenState" in providerFooter.item
         }
     }
 
@@ -149,6 +170,13 @@ Item {
             property: "result"
             value: preview.result
             when: preview.item !== null
+        }
+
+        Binding {
+            target: preview.item
+            property: "screenState"
+            value: root.screenState
+            when: preview.item !== null && "screenState" in preview.item
         }
     }
 
@@ -310,8 +338,8 @@ Item {
         spacing: Tokens.spacing.medium
         padding: Tokens.padding.large
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.horizontalCenter: root.state === "apps" ? appList.horizontalCenter : parent.horizontalCenter
+        anchors.verticalCenter: root.state === "apps" ? appList.verticalCenter : parent.verticalCenter
 
         MaterialIcon {
             text: root.state === "wallpapers" ? "wallpaper_slideshow" : "manage_search"
