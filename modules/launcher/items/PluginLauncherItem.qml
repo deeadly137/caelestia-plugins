@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Widgets
 import Caelestia.Config
 import Caelestia.Scheme
 import qs.components
@@ -8,8 +9,9 @@ import qs.components.controls
 import qs.services
 
 // Row for a result returned by a `launcher-provider` plugin. The host appends the result object to
-// the app list; it carries `name`, an optional `description`/`desc` and an optional `icon`. Without
-// a description the name sits alone, centred on the icon. `actions` adds buttons to the row, shown
+// the app list; it carries `name`, an optional `description`/`desc`, an optional `icon`, and an
+// optional `thumbnail` image URL (falling back to `icon` while loading or on error). Without a
+// description the name sits alone, centred on the icon. `actions` adds buttons to the row, shown
 // while it is hovered or selected.
 Item {
     id: root
@@ -37,26 +39,61 @@ Item {
     }
 
     Item {
+        id: rowContent
+
         anchors.fill: parent
         anchors.leftMargin: Tokens.padding.medium
         anchors.rightMargin: Tokens.padding.medium
         anchors.margins: Tokens.padding.small
 
-        MaterialIcon {
-            id: icon
+        Item {
+            id: leading
+
+            readonly property string thumbnailSource: String(root.modelData?.thumbnail ?? "")
+            readonly property bool hasThumbnail: thumbnailSource.length > 0 && thumb.status === Image.Ready
+            readonly property real slotSize: Math.round(rowContent.height * 0.8)
 
             anchors.verticalCenter: parent.verticalCenter
-            text: root.modelData?.icon ?? "search"
-            color: Colours.palette.onSurfaceVariant
-            fontStyle: Tokens.font.icon.builders.large.scale(1.3).build()
+            implicitWidth: Math.max(icon.implicitWidth, slotSize)
+            implicitHeight: Math.max(icon.implicitHeight, slotSize)
+
+            MaterialIcon {
+                id: icon
+
+                anchors.centerIn: parent
+                visible: !leading.hasThumbnail
+                text: root.modelData?.icon ?? "search"
+                color: Colours.palette.onSurfaceVariant
+                fontStyle: Tokens.font.icon.builders.large.scale(1.3).build()
+            }
+
+            ClippingRectangle {
+                anchors.centerIn: parent
+                width: leading.slotSize
+                height: leading.slotSize
+                radius: Tokens.rounding.small
+                color: Colours.tPalette.surfaceContainerHigh
+                visible: leading.hasThumbnail
+
+                Image {
+                    id: thumb
+
+                    anchors.fill: parent
+                    asynchronous: true
+                    cache: false
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize: Qt.size(96, 96)
+                    source: leading.thumbnailSource
+                }
+            }
         }
 
         Item {
-            anchors.left: icon.right
+            anchors.left: leading.right
             anchors.leftMargin: Tokens.spacing.medium
-            anchors.verticalCenter: icon.verticalCenter
+            anchors.verticalCenter: leading.verticalCenter
 
-            implicitWidth: parent.width - icon.width - actions.width
+            implicitWidth: parent.width - leading.width - actions.width
             implicitHeight: name.implicitHeight + (desc.visible ? desc.implicitHeight : 0)
 
             StyledText {
@@ -64,7 +101,7 @@ Item {
 
                 text: root.modelData?.name ?? ""
                 font: Tokens.font.body.medium
-                width: root.width - icon.width - actions.width - Tokens.rounding.extraLargeIncreased - (actions.width > 0 ? Tokens.spacing.small : 0)
+                width: root.width - leading.width - actions.width - Tokens.rounding.extraLargeIncreased - (actions.width > 0 ? Tokens.spacing.small : 0)
                 elide: Text.ElideRight
             }
 
@@ -77,7 +114,7 @@ Item {
                 color: Colours.palette.outline
 
                 elide: Text.ElideRight
-                width: root.width - icon.width - actions.width - Tokens.rounding.extraLargeIncreased - (actions.width > 0 ? Tokens.spacing.small : 0)
+                width: root.width - leading.width - actions.width - Tokens.rounding.extraLargeIncreased - (actions.width > 0 ? Tokens.spacing.small : 0)
 
                 anchors.top: name.bottom
             }
