@@ -28,9 +28,9 @@ SettingsObject {
     }
 
     SettingMeta on dotsNotices {
-        label: "Offer the unstable dots"
-        description: "If your Caelestia dots are on another branch, offer to switch them to unstable, which this shell needs for now."
-        icon: "science"
+        label: "Dots branch notices"
+        description: "If your Caelestia dots follow a branch that no longer gets updates, such as unstable, offer to switch them."
+        icon: "alt_route"
         inputType: SettingMeta.Switch
     }
 }

@@ -19,7 +19,7 @@ import deeadly137.welcome
 //
 // Shell updates are detected by comparing the installed package's commit with `main` on GitHub;
 // the avatar peeks in from the screen edge opposite the bar, and clicking it opens the update
-// popup (custom message from the repo's `news.json`, a "What's new" view, and an Update button
+// popup (custom message from the repo's `news.json`, the latest commits under "What's new", and an Update button
 // that opens a terminal with `caelestia update`).
 Scope {
     id: root
@@ -37,8 +37,9 @@ Scope {
     property string installedSha: ""
     property var shellInfo: null
     property var pluginInfo: null
-    // The branch the user's dots are on, while they are offered the unstable one
+    // The branch the user's dots are on and the one to move to, while they are offered to switch
     property string dotsBranch: ""
+    property string dotsTarget: ""
 
     function saveState(patch: var): void {
         root.state = Object.assign({}, root.state, patch);
@@ -73,12 +74,13 @@ Scope {
             title: qsTr("Plugin updates ready"),
             message: root.pluginInfo.names
         } : {
-            title: qsTr("Unstable dots available"),
-            message: qsTr("This shell uses the new Caelestia CLI, and only the unstable branch of the dots supports it so far. Without it, the shell may not start at login. Unstable gets changes earlier, so things can break more often.")
+            title: qsTr("Your dots need a switch"),
+            message: qsTr("Your Caelestia dots follow the %1 branch, which no longer gets updates. Switch them to %2 to keep updating.").arg(root.dotsBranch).arg(root.dotsTarget)
         };
         peek.info = Object.assign({}, root.shellInfo ?? alone, {
             pluginCount: root.pluginInfo?.count ?? 0,
-            dotsBranch: root.dotsBranch
+            dotsBranch: root.dotsBranch,
+            dotsTarget: root.dotsTarget
         });
         peek.dragY = Number(root.state.peekY ?? 0) || 0;
         peek.start();
@@ -89,20 +91,15 @@ Scope {
         Quickshell.execDetached([...GlobalConfig.general.apps.terminal, "fish", "-C", "caelestia update"]);
     }
 
-    // Moves the dots to the unstable branch and updates them. The CLI lists the changes and asks before
-    // doing anything. Shells from before the C++ CLI may still have one without `--branch`.
+    // Moves the dots to another branch and updates them. The CLI lists the changes and asks before doing
+    // anything.
     function switchDots(): void {
         const script = `
-            if ! caelestia update --help 2>/dev/null | grep -q -- --branch; then
-                helper=yay
-                command -v paru >/dev/null && helper=paru
-                echo "Installing the new Caelestia CLI first"
-                $helper -S caelestia-cli-git
-            fi && caelestia update --branch unstable
+            caelestia update --branch "$1"
             printf '\\nPress Enter to close '
             read -r _`;
 
-        Quickshell.execDetached([...GlobalConfig.general.apps.terminal, "sh", "-c", script]);
+        Quickshell.execDetached([...GlobalConfig.general.apps.terminal, "sh", "-c", script, "sh", root.dotsTarget]);
     }
 
     function readJson(path: string): var {
@@ -116,46 +113,44 @@ Scope {
     // The branch of the installed Caelestia dots, or "" when the CLI doesn't manage them or they come
     // from someone's fork
     function installedDotsBranch(): string {
-        let source;
-        if (CUtils.fileExists(`${Paths.config}/dots.json`)) {
-            source = root.readJson(`${Paths.config}/dots.json`).source;
-        } else {
-            // The Python CLI kept no `version` in its state, and the source in cli.json
-            const path = `${Paths.state}/dots-state.json`;
-            if (!CUtils.fileExists(path) || root.readJson(path).version !== undefined)
-                return "";
-            source = root.readJson(`${Paths.config}/cli.json`).dots;
-        }
-        if (source?.url && !/caelestia-dots\/caelestia(\.git)?\/?$/.test(source.url))
+        const path = `${Paths.config}/dots.json`;
+        const source = CUtils.fileExists(path) ? root.readJson(path).source : null;
+        if (!source || (source.url && !/caelestia-dots\/caelestia(\.git)?\/?$/.test(source.url)))
             return "";
-        return source?.branch || "main";
+        return source.branch || "main";
     }
 
-    // Offered while `unstableDots` is true in news.json, so it can be stopped without a plugin update
+    // `dotsBranches` in news.json maps a branch of the dots to the one its users should move to, such as
+    // `{ "unstable": "main" }` once unstable is merged and deleted
     function checkDots(): void {
         const branch = root.installedDotsBranch();
-        if (!root.settings.dotsNotices || !branch || branch === "unstable")
+        if (!root.settings.dotsNotices || !branch)
             return;
         const xhr = new XMLHttpRequest();
         xhr.onreadystatechange = function () {
             if (xhr.readyState !== XMLHttpRequest.DONE)
                 return;
+            let target;
             try {
-                if (JSON.parse(xhr.responseText).unstableDots !== true)
-                    return;
+                target = JSON.parse(xhr.responseText).dotsBranches?.[branch];
             } catch (e) {
                 return;
             }
+            if (typeof target !== "string" || !/^[\w][\w.\/-]*$/.test(target) || target === branch)
+                return;
             root.dotsBranch = branch;
+            root.dotsTarget = target;
             // Peeks in for this once; afterwards it is a row in the other notices
-            if (!root.state.dotsOffered) {
+            const offer = `${branch}>${target}`;
+            if (root.state.dotsOffer !== offer) {
                 root.saveState({
-                    dotsOffered: true
+                    dotsOffer: offer
                 });
                 root.showPeek();
             } else if (peek.active) {
                 peek.info = Object.assign({}, peek.info, {
-                    dotsBranch: branch
+                    dotsBranch: branch,
+                    dotsTarget: target
                 });
             }
         };
@@ -183,7 +178,7 @@ Scope {
                 const info = {
                     title: qsTr("Update available"),
                     versionLine: qsTr("%1 new commit(s) on main%2").arg(data.ahead_by).arg(parsed.rev ? ` · installed r${parsed.rev}` : ""),
-                    changes: commits.slice(-4).reverse().map(c => root.shortChange(c.commit.message.split("\n")[0])),
+                    changes: root.recentChanges(commits),
                     compareUrl: data.html_url ?? `${root.repoUrl}/compare/${sha}...main`,
                     headSha: headSha,
                     message: qsTr("There's a new version of Caelestia Shell (with plugins). I'd recommend to update.")
@@ -197,14 +192,20 @@ Scope {
         xhr.send();
     }
 
-    // A commit subject as a short "What's new" line, when news.json has no list of its own
-    function shortChange(subject: string): string {
-        const text = String(subject ?? "").trim();
-        const line = text.charAt(0).toUpperCase() + text.slice(1);
-        return line.length > 40 ? line.slice(0, 39).replace(/\s+$/, "") + "…" : line;
+    // The names of the newest commits for "What's new", without merges and automated ones
+    function recentChanges(commits: var): var {
+        const subject = c => String(c.commit.message).split("\n")[0];
+        return Array.from(commits).filter(c => !/^merge (branch|pull request|remote|upstream)\b|\[CI\]|^chore\(nix\)/i.test(subject(c))).sort((a, b) => Date.parse(b.commit.committer.date) - Date.parse(a.commit.committer.date)).slice(0, 4).map(c => root.shortChange(subject(c)));
     }
 
-    // The maintainer can put a custom message and a short list of changes in `news.json` on main.
+    // "fix(components): elide compact notif bodies (#2459)" → "Elide compact notif bodies"
+    function shortChange(subject: string): string {
+        const text = subject.replace(/^[a-z]+(\([^)]*\))?!?:\s+/, "").replace(/\s*\(#\d+\)$/, "").trim();
+        const line = text.charAt(0).toUpperCase() + text.slice(1);
+        return line.length > 60 ? line.slice(0, 59).replace(/\s+$/, "") + "…" : line;
+    }
+
+    // The maintainer can put a custom message in `news.json` on main.
     function fetchNews(info: var, force: bool): void {
         const xhr = new XMLHttpRequest();
         xhr.onreadystatechange = function () {
@@ -214,9 +215,6 @@ Scope {
                 const news = JSON.parse(xhr.responseText);
                 if (typeof news.message === "string" && news.message.length > 0)
                     info.message = news.message;
-                const changes = Array.isArray(news.changes) ? news.changes.filter(c => typeof c === "string" && c.length > 0) : [];
-                if (changes.length > 0)
-                    info.changes = changes.slice(0, 4);
             } catch (e) {}
             root.shellInfo = info;
             if (force || root.state.dismissedHead !== info.headSha)
@@ -251,20 +249,35 @@ Scope {
         }
     }
 
-    // Preview the update avatar with the real data if we have it, otherwise sample data
+    // Preview the update avatar with the real data if we have it, otherwise as if the newest commits
+    // weren't installed yet
     function testUpdate(): void {
-        if (!root.shellInfo) {
-            const parsed = root.parseVersion(root.state.seenVersion ?? "2.5.0.r1.g0000000");
-            root.shellInfo = {
+        if (root.shellInfo) {
+            root.showPeek();
+            return;
+        }
+        const xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return;
+            let changes = [];
+            try {
+                changes = root.recentChanges(JSON.parse(xhr.responseText));
+            } catch (e) {
+                console.warn("[welcome] could not read the latest commits:", e);
+            }
+            const parsed = root.parseVersion(root.state.seenVersion ?? "");
+            root.fetchNews({
                 title: qsTr("Update available"),
-                versionLine: qsTr("3 new commits on main%1").arg(parsed.rev ? ` · installed r${parsed.rev}` : ""),
-                changes: ["Install asks first, in a popup", "Shell Assets moved to its settings", "Power+: battery, keep awake, power hub", "Classic style in GPU Visualiser"],
+                versionLine: qsTr("%1 new commit(s) on main%2").arg(3).arg(parsed.rev ? ` · installed r${parsed.rev}` : ""),
+                changes: changes,
                 compareUrl: `${root.repoUrl}/commits/main`,
                 headSha: "preview",
                 message: qsTr("There's a new version of Caelestia Shell (with plugins). I'd recommend to update.")
-            };
-        }
-        root.showPeek();
+            }, true);
+        };
+        xhr.open("GET", "https://api.github.com/repos/deeadly137/caelestia-plugins/commits?sha=main&per_page=30");
+        xhr.send();
     }
 
     FileView {
@@ -376,9 +389,10 @@ Scope {
             root.testUpdate();
         }
 
-        // Preview the unstable dots offer
+        // Preview the offer to switch the dots' branch
         function testDots(): void {
-            root.dotsBranch = root.installedDotsBranch() || "main";
+            root.dotsBranch = "unstable";
+            root.dotsTarget = "main";
             root.showPeek();
         }
 

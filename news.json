@@ -1,10 +1,7 @@
 {
-    "message": "Big update: the shell now runs on caelestia-lib and the new caelestia-cli-git. If you use the Caelestia dots, switch them to unstable after updating, or the shell won't start at login: use the button below, or run \"caelestia install --branch unstable\" if there is none. Then update your plugins.",
-    "changes": [
-        "Region picker with annotations",
-        "Redone file picker",
-        "Videos as profile pictures",
-        "More dynamic colour schemes"
-    ],
-    "unstableDots": true
+    "message": "Caelestia Shell 2.7.0 is in, along with the new stable CLI 2.0.0. If your Caelestia dots are on the unstable branch, switch back with \"caelestia update --branch main\". Then update your plugins.",
+    "unstableDots": false,
+    "dotsBranches": {
+        "unstable": "main"
+    }
 }

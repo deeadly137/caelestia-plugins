@@ -7,24 +7,23 @@ A warm welcome to Caelestia Plugins, and a heads-up when an update drops.
   Nexus → Plugins) or **Check later**. It is shown once.
 - **Update available:** the maintainer peeks in from the screen edge opposite the bar (the
   session-menu side), leaning towards the middle, with a bouncing exclamation mark. Click it for a
-  popup in that top corner: a custom message (from the repo's `news.json`), the latest changes,
-  **Update now** (opens a terminal with `caelestia update`), **What's new** (the comparison on
-  GitHub) and **Later** (hides the avatar for that version). Only the upper half of the figure
+  popup in that top corner: a custom message (from the repo's `news.json`),
+  **Update now** (opens a terminal with `caelestia update`), **What's new** (the names of the latest
+  commits) and **Later** (hides the avatar for that version). Only the upper half of the figure
   shows inside the popup.
 - **Plugin updates:** the same avatar appears when updates for your installed plugins are
   available, and the popup gets an **Open Nexus** row. Each set of updates is announced once.
-- **Unstable dots:** if your Caelestia dots were installed with the CLI and aren't on the `unstable`
-  branch, the avatar offers it once, and the popup keeps a **Switch to unstable** button. It opens a
-  terminal with `caelestia update --branch unstable`, which shows what will change and asks before doing
-  anything. If your CLI is too old for that, it installs `caelestia-cli-git` first. To go back later:
-  `caelestia update --branch main`.
+- **Dots branch:** if your Caelestia dots were installed with the CLI and follow a branch that is no longer
+  updated (now `unstable`, which was merged into `main`), the avatar offers to switch them once, and the
+  popup keeps a button for it. It opens a terminal with `caelestia update --branch main`, which shows what
+  will change and asks before doing anything.
 
 Everything can be switched off on the plugin's page, or by disabling the plugin.
 
 ```sh
 qs -c caelestia ipc call welcome show        # the welcome card again (hide closes it)
 qs -c caelestia ipc call welcome testUpdate  # preview the update avatar and popup
-qs -c caelestia ipc call welcome testDots    # preview the unstable dots offer
+qs -c caelestia ipc call welcome testDots    # preview the dots branch offer
 ```
 
 ## Requirements

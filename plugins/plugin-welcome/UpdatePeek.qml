@@ -477,7 +477,7 @@ StyledWindow {
                 }
             }
 
-            // Offers the unstable branch of the dots
+            // Offers to move the dots to another branch
             StyledRect {
                 Layout.fillWidth: true
                 visible: (window.info.dotsBranch ?? "").length > 0
@@ -494,7 +494,7 @@ StyledWindow {
                     spacing: Tokens.spacing.small
 
                     MaterialIcon {
-                        text: "science"
+                        text: "alt_route"
                         color: Colours.palette.primary
                     }
 
@@ -506,7 +506,7 @@ StyledWindow {
                     }
 
                     TextButton {
-                        text: qsTr("Switch to unstable")
+                        text: qsTr("Switch to %1").arg(window.info.dotsTarget ?? "")
                         type: TextButton.Tonal
                         onClicked: {
                             window.dotsRequested();
