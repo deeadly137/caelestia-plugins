@@ -8,7 +8,8 @@ import qs.components.controls
 import qs.services
 
 // Row for a result returned by a `launcher-provider` plugin. The host appends the result object to
-// the app list; it carries `name`, an optional `description`/`desc` and an optional `icon`. Without
+// the app list; it carries `name`, an optional `description`/`desc`, and an optional `icon`
+// (with optional `iconFill` and semantic `iconRole`: primary, secondary, tertiary, error). Without
 // a description the name sits alone, centred on the icon. `actions` adds buttons to the row, shown
 // while it is hovered or selected.
 Item {
@@ -47,7 +48,21 @@ Item {
 
             anchors.verticalCenter: parent.verticalCenter
             text: root.modelData?.icon ?? "search"
-            color: Colours.palette.onSurfaceVariant
+            fill: root.modelData?.iconFill ? 1 : 0
+            color: {
+                switch (root.modelData?.iconRole) {
+                case "primary":
+                    return Colours.palette.primary;
+                case "secondary":
+                    return Colours.palette.secondary;
+                case "tertiary":
+                    return Colours.palette.tertiary;
+                case "error":
+                    return Colours.palette.error;
+                default:
+                    return Colours.palette.onSurfaceVariant;
+                }
+            }
             fontStyle: Tokens.font.icon.builders.large.scale(1.3).build()
         }
 
