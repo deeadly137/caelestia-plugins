@@ -30,6 +30,9 @@ Variants {
         WlrLayershell.layer: win.nativeWallpaper ? WlrLayer.Background : WlrLayer.Bottom
         color: win.nativeWallpaper ? "black" : "transparent"
         surfaceFormat.opaque: false
+        // The background surface has no interactive controls; keep it click-through so moving it
+        // onto the bottom layer (for external wallpapers) cannot intercept input from desktop widgets.
+        mask: Region {}
 
         anchors.top: true
         anchors.bottom: true
