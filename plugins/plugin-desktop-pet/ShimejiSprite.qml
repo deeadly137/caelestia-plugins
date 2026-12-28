@@ -26,8 +26,21 @@ Item {
     readonly property bool matchesScope: (world?.sharedMonitors ?? false) || pet.homeScreen === screenName
     readonly property bool overlapsScreen: world !== null && matchesScope && pet.placed && (x + width > 0) && (x < screenWidth) && (y + height > 0) && (y < screenHeight)
 
+    readonly property rect hitBoxFrac: {
+        const anim = pet.currentAnim;
+        if (anim === "climb")
+            return pet.facingRight ? Qt.rect(0.0, 0.08, 0.58, 0.88) : Qt.rect(0.42, 0.08, 0.58, 0.88);
+        if (anim === "ceiling")
+            return Qt.rect(0.06, 0.34, 0.88, 0.60);
+        if (anim === "flat" || anim === "land")
+            return Qt.rect(0.06, 0.54, 0.88, 0.46);
+        if (anim === "walk" || anim === "sit")
+            return Qt.rect(0.10, 0.38, 0.80, 0.62);
+        return Qt.rect(0.12, 0.26, 0.76, 0.74);
+    }
+
     readonly property Region inputMask: Region {
-        item: root.visible ? root : null
+        item: root.visible ? hitBox : null
     }
 
     // Local pointer drag & rub-to-pet tracking.
@@ -71,10 +84,19 @@ Item {
         target: root.pet
     }
 
+    Item {
+        id: hitBox
+
+        x: root.hitBoxFrac.x * root.width
+        y: root.hitBoxFrac.y * root.height
+        width: root.hitBoxFrac.width * root.width
+        height: root.hitBoxFrac.height * root.height
+    }
+
     MouseArea {
         id: grabArea
 
-        anchors.fill: parent
+        anchors.fill: hitBox
         hoverEnabled: root.world?.interactionsEnabled ?? true
         cursorShape: root.pet.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -85,14 +107,16 @@ Item {
 
             if (mouse.button === Qt.RightButton) {
                 if (root.world.interactionsEnabled)
-                    root.world.openMenu(root.pet, root.screenName, root.x + root.width / 2, root.y);
+                    root.world.openMenu(root.pet, root.screenName, root.x + hitBox.x + hitBox.width / 2, root.y + hitBox.y);
                 return;
             }
 
+            const localX = hitBox.x + mouse.x;
+            const localY = hitBox.y + mouse.y;
             root.pressed = true;
             root.hasDragged = false;
-            root.pressStart = Qt.point(mouse.x, mouse.y);
-            root.dragOffset = Qt.point(mouse.x, mouse.y);
+            root.pressStart = Qt.point(localX, localY);
+            root.dragOffset = Qt.point(localX, localY);
             root.lastWorldX = root.pet.x;
             root.lastWorldY = root.pet.y;
             root.dragVx = 0;
@@ -103,9 +127,12 @@ Item {
             if (!root.world)
                 return;
 
+            const localX = hitBox.x + mouse.x;
+            const localY = hitBox.y + mouse.y;
+
             if (root.pressed) {
-                const movedX = mouse.x - root.pressStart.x;
-                const movedY = mouse.y - root.pressStart.y;
+                const movedX = localX - root.pressStart.x;
+                const movedY = localY - root.pressStart.y;
                 if (!root.hasDragged && (movedX * movedX + movedY * movedY) >= 36) {
                     root.hasDragged = true;
                     root.world.beginDrag(root.pet);
@@ -114,8 +141,8 @@ Item {
                 if (!root.hasDragged)
                     return;
 
-                const worldX = root.screenX + root.x + mouse.x - root.dragOffset.x;
-                const worldY = root.screenY + root.y + mouse.y - root.dragOffset.y;
+                const worldX = root.screenX + root.x + localX - root.dragOffset.x;
+                const worldY = root.screenY + root.y + localY - root.dragOffset.y;
                 root.dragVx = worldX - root.lastWorldX;
                 root.dragVy = worldY - root.lastWorldY;
                 root.lastWorldX = worldX;
@@ -134,17 +161,17 @@ Item {
                 return;
 
             if (root.rubLastX < 0) {
-                root.rubLastX = mouse.x;
+                root.rubLastX = localX;
                 root.rubWindowStart = now;
                 return;
             }
 
-            const dx = mouse.x - root.rubLastX;
+            const dx = localX - root.rubLastX;
             if (Math.abs(dx) < 5)
                 return;
 
             const dir = dx > 0 ? 1 : -1;
-            root.rubLastX = mouse.x;
+            root.rubLastX = localX;
             if (now - root.rubWindowStart > 750) {
                 root.rubFlips = 0;
                 root.rubWindowStart = now;
