@@ -131,7 +131,8 @@ after the item is loaded, but only to pages that declare them, so declare the on
 
 A `launcher-provider` is loaded with the launcher and must define
 `function query(text: string): var` returning an array of result objects. A result needs a `name`
-and may carry `description`/`desc`, `icon`, an `activate(screenState)` function and `keepOpen`
+and may carry `description`/`desc`, `icon` (plus optional `iconFill` and semantic `iconRole`:
+`primary`, `secondary`, `tertiary`, `error`), an `activate(screenState)` function and `keepOpen`
 (default `false`, so the launcher closes after activation). An optional `trigger` property
 restricts the provider to queries starting with that prefix; a matched trigger sends the remainder
 of the query (which may be empty) and shows the results before the stock apps, so Enter runs the
