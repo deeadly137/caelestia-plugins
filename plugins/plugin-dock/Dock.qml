@@ -578,7 +578,9 @@ Item {
 
                         anchors.centerIn: parent
                         implicitSize: Math.round((delegateItem.width || 0) * 0.7)
-                        asynchronous: true
+                        // Not asynchronous: Qt's icon code crashes when the image thread and the main thread
+                        // load theme icons at the same time (issue #11)
+                        asynchronous: false
                         source: {
                             const model = delegateContainer.modelData;
                             if (model?.entry?.icon)
@@ -608,11 +610,15 @@ Item {
                         }
                     }
 
-                    ColouredIcon {
+                    Loader {
                         anchors.fill: icon
-                        source: icon.source
-                        colour: Colours.palette.secondary
-                        visible: root.recolourIcons
+                        active: root.recolourIcons
+
+                        sourceComponent: ColouredIcon {
+                            asynchronous: false
+                            source: icon.source
+                            colour: Colours.palette.secondary
+                        }
                     }
 
                     Loader {

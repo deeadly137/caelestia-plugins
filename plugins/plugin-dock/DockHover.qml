@@ -62,7 +62,7 @@ RowLayout {
                 spacing: Tokens.spacing.medium
 
                 IconImage {
-                    asynchronous: true
+                    asynchronous: false
                     Layout.alignment: Qt.AlignVCenter
                     implicitSize: fallbackDetails.implicitHeight
                     source: root.model ? Icons.getAppIcon(root.model.iconName, "image-missing") : ""
@@ -115,7 +115,7 @@ RowLayout {
                     Layout.maximumWidth: card.targetWidth
 
                     IconImage {
-                        asynchronous: true
+                        asynchronous: false
                         Layout.alignment: Qt.AlignVCenter
                         implicitSize: titleText.implicitHeight
                         source: root.model ? Icons.getAppIcon(root.model.iconName, "image-missing") : ""
