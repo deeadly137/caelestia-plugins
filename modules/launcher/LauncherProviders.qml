@@ -25,6 +25,20 @@ Item {
     // Bumped when a provider finishes loading, so bindings that call `query()` re-evaluate.
     property int revision: 0
 
+    // True once every launcher-provider EntryPointLoader has settled (Ready or Error), so initial
+    // shortcut opens (e.g. `>clipboard `) can resolve provider previews before the drawer slides in.
+    readonly property bool ready: {
+        void root.revision;
+        if (providerRepeater.count < root.providers.length)
+            return false;
+        for (let i = 0; i < providerRepeater.count; i++) {
+            const loader = providerRepeater.itemAt(i);
+            if (!loader || loader.status === EntryPointLoader.Null || loader.status === EntryPointLoader.Loading)
+                return false;
+        }
+        return true;
+    }
+
     readonly property var providers: {
         CUtils.dependency(Plugins.entryPointsRevision);
         return Array.from(Plugins.entryPoints(EntryPointType.LauncherProvider))
@@ -160,6 +174,7 @@ Item {
 
             onItemChanged: root.revision++
             onLoaded: root.revision++
+            onStatusChanged: root.revision++
         }
     }
 

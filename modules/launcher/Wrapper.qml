@@ -16,6 +16,10 @@ Item {
 
     readonly property bool shouldBeActive: screenState.launcher && Config.launcher.enabled
 
+    property bool contentActive: false
+    property string initialSearch: ""
+    readonly property bool contentReady: content.item ? content.item.ready : false
+
     readonly property real maxHeight: {
         let max = screen.height - Config.border.thickness * 2 + Tokens.padding.extraLarge;
         if (screenState.dashboard)
@@ -23,13 +27,26 @@ Item {
         return max;
     }
 
-    property real offsetScale: shouldBeActive ? 0 : 1
+    property real offsetScale: shouldBeActive && contentReady ? 0 : 1
 
     onShouldBeActiveChanged: {
-        if (shouldBeActive)
+        if (shouldBeActive) {
+            initialSearch = ShellState.launcherInitialSearch;
+            ShellState.launcherInitialSearch = "";
+            if (content.item)
+                content.item.applyInitialSearch(initialSearch);
+            contentActive = true;
             implicitHeight = Qt.binding(() => content.implicitHeight);
-        else
+        } else {
             implicitHeight = implicitHeight; // Break binding during close anim
+            if (!visible)
+                contentActive = false;
+        }
+    }
+
+    onVisibleChanged: {
+        if (!visible && !shouldBeActive)
+            contentActive = false;
     }
 
     clip: Hooks.barPosition(Config) === "bottom"
@@ -52,12 +69,13 @@ Item {
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
 
-        active: root.shouldBeActive || root.visible
+        active: root.contentActive
 
         sourceComponent: Content {
             screenState: root.screenState
             panels: root.panels
             maxHeight: root.maxHeight
+            initialSearch: root.initialSearch
         }
     }
 }
