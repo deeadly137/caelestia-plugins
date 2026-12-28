@@ -16,9 +16,17 @@ Item {
     required property ScreenState screenState
     required property var panels
     required property real maxHeight
+    property string initialSearch: ""
 
+    readonly property bool ready: list.ready
     readonly property int padding: Tokens.padding.large
     readonly property int rounding: Tokens.rounding.extraLarge
+
+    function applyInitialSearch(text: string): void {
+        search.text = text;
+        search.cursorPosition = search.text.length;
+        search.forceActiveFocus();
+    }
 
     implicitWidth: listWrapper.width + padding * 2
     implicitHeight: search.height + listWrapper.height + padding + search.anchors.bottomMargin
@@ -50,6 +58,8 @@ Item {
         id: search
 
         objectName: "launcherSearch"
+
+        text: root.initialSearch
 
         anchors.left: parent.left
         anchors.right: parent.right
@@ -109,23 +119,14 @@ Item {
         }
 
         Component.onCompleted: {
-            if (ShellState.launcherInitialSearch) {
-                text = ShellState.launcherInitialSearch;
-                ShellState.launcherInitialSearch = "";
-            }
             forceActiveFocus();
+            cursorPosition = text.length;
         }
 
         Connections {
             function onLauncherChanged(): void {
-                if (root.screenState.launcher) {
-                    if (ShellState.launcherInitialSearch) {
-                        search.text = ShellState.launcherInitialSearch;
-                        ShellState.launcherInitialSearch = "";
-                    }
-                } else {
+                if (!root.screenState.launcher)
                     search.text = "";
-                }
             }
 
             function onSessionChanged(): void {
