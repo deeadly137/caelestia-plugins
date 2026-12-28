@@ -1,7 +1,7 @@
 {
     "name": "desktoppet",
     "author": "deeadly137",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "A Shimeji desktop pet that roams seamlessly across monitors, climbs outer walls, loves being petted and fed treats, and plays with other pets.",
     "banner": "banner.webp",
     "license": "GPL-3.0-only",

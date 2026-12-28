@@ -208,12 +208,12 @@ QtObject {
 
         if (!postLeft && pet.x < postMinX) {
             pet.x = postMinX;
-            pet.vx = Math.abs(pet.vx) * 0.9;
+            pet.vx = Math.abs(pet.vx) * 0.45;
             if (pet.walkTargetActive && !pet.climbing && pet.walkTarget < postMinX)
                 pet.walkTarget = postMinX;
         } else if (!postRight && pet.x > postMaxX) {
             pet.x = postMaxX;
-            pet.vx = -Math.abs(pet.vx) * 0.9;
+            pet.vx = -Math.abs(pet.vx) * 0.45;
             if (pet.walkTargetActive && !pet.climbing && pet.walkTarget > postMaxX)
                 pet.walkTarget = postMaxX;
         }
@@ -234,8 +234,8 @@ QtObject {
         let justLanded = false;
         if (pet.y > postFloorY) {
             pet.y = postFloorY;
-            if (Math.abs(pet.vy) > 3) {
-                pet.vy = -Math.abs(pet.vy) * 0.5;
+            if (Math.abs(pet.vy) > 4.5) {
+                pet.vy = -Math.abs(pet.vy) * 0.3;
             } else {
                 pet.vy = 0;
                 if (!pet.walkTargetActive)
@@ -249,7 +249,7 @@ QtObject {
             }
         } else if (pet.vy < 0 && pet.y < postCeilingY) {
             pet.y = postCeilingY;
-            pet.vy = Math.abs(pet.vy) * 0.5;
+            pet.vy = Math.abs(pet.vy) * 0.35;
         }
 
         return justLanded;

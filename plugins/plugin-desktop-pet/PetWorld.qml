@@ -269,8 +269,8 @@ Scope {
             return;
         pet.clearActivity();
         pet.onGround = false;
-        pet.vy = -7 - Math.random() * 3;
-        pet.vx = isNaN(vxOverride) ? (Math.random() - 0.5) * 6 : vxOverride;
+        pet.vy = -5.5 - Math.random() * 2;
+        pet.vx = isNaN(vxOverride) ? (Math.random() - 0.5) * 4.5 : vxOverride;
         if (Math.abs(pet.vx) > 0.3)
             pet.facingRight = pet.vx > 0;
         pet.setAnim("jump");
@@ -638,24 +638,87 @@ Scope {
         }
     }
 
+    function resolvePetSeparation(timeScale: real): void {
+        if (pets.length < 2)
+            return;
+
+        const minSpacing = petSize * 0.62;
+        const maxPush = 2.4 * timeScale;
+
+        for (let i = 0; i < pets.length; i++) {
+            const a = pets[i];
+            if (!a.placed || a.dragging || !a.onGround || a.climbing || a.ceilingWalk)
+                continue;
+
+            for (let j = i + 1; j < pets.length; j++) {
+                const b = pets[j];
+                if (!b.placed || b.dragging || !b.onGround || b.climbing || b.ceilingWalk)
+                    continue;
+                if (!sharedMonitors && a.homeScreen !== b.homeScreen)
+                    continue;
+                if (Math.abs(a.y - b.y) > petSize * 0.45)
+                    continue;
+
+                const dx = b.x - a.x;
+                const dist = Math.abs(dx);
+                if (dist >= minSpacing)
+                    continue;
+
+                const dir = dist > 0.5 ? Math.sign(dx) : (a.petId < b.petId ? 1 : -1);
+                const push = Math.min(maxPush, (minSpacing - dist) * 0.35);
+
+                const aEating = a.eatingTreatId >= 0;
+                const bEating = b.eatingTreatId >= 0;
+                const aShare = (aEating && !bEating) ? 0 : (!aEating && bEating ? 1 : 0.5);
+                const bShare = 1 - aShare;
+
+                if (aShare > 0) {
+                    const aScope = scopeFor(a);
+                    const aScr = screenOf(a, aScope);
+                    if (aScr) {
+                        let nextAx = a.x - dir * push * aShare;
+                        if (!topology.neighborOnSide(aScr, "left", aScope, 0))
+                            nextAx = Math.max(topology.minX(aScr), nextAx);
+                        if (!topology.neighborOnSide(aScr, "right", aScope, 0))
+                            nextAx = Math.min(topology.maxX(aScr, petSize), nextAx);
+                        a.x = nextAx;
+                    }
+                }
+
+                if (bShare > 0) {
+                    const bScope = scopeFor(b);
+                    const bScr = screenOf(b, bScope);
+                    if (bScr) {
+                        let nextBx = b.x + dir * push * bShare;
+                        if (!topology.neighborOnSide(bScr, "left", bScope, 0))
+                            nextBx = Math.max(topology.minX(bScr), nextBx);
+                        if (!topology.neighborOnSide(bScr, "right", bScope, 0))
+                            nextBx = Math.min(topology.maxX(bScr, petSize), nextBx);
+                        b.x = nextBx;
+                    }
+                }
+            }
+        }
+    }
+
     function tickSocial(now: double): void {
         if (!interactionsEnabled || pets.length < 2)
             return;
 
         for (let i = 0; i < pets.length; i++) {
             const a = pets[i];
-            if (!a.isAvailable || now < a.socialCooldownUntil)
+            if (!a.isAvailable || a.targetTreatId >= 0 || now < a.socialCooldownUntil)
                 continue;
 
             for (let j = i + 1; j < pets.length; j++) {
                 const b = pets[j];
-                if (!b.isAvailable || now < b.socialCooldownUntil)
+                if (!b.isAvailable || b.targetTreatId >= 0 || now < b.socialCooldownUntil)
                     continue;
                 if (!sharedMonitors && a.homeScreen !== b.homeScreen)
                     continue;
 
                 const dx = (b.x + petSize / 2) - (a.x + petSize / 2);
-                if (Math.abs(dx) > petSize * 1.05 || Math.abs(b.y - a.y) > petSize * 0.5)
+                if (Math.abs(dx) > petSize * 0.78 || Math.abs(b.y - a.y) > petSize * 0.45)
                     continue;
 
                 const aChasedB = a.chaseTargetId === b.petId;
@@ -682,7 +745,7 @@ Scope {
                     tagger.setAnim("happy");
                     tagger.patCounter++;
                     tagger.nextDecisionAt = now + 2600;
-                    hopPet(tagged, (tagged.x >= tagger.x ? 1 : -1) * (3 + Math.random() * 2.5));
+                    hopPet(tagged, (tagged.x >= tagger.x ? 1 : -1) * (1.8 + Math.random() * 1.4));
                     spawnParticle("auto_awesome", "tertiary", midX, midY);
                 } else if (Math.random() < 0.45) {
                     a.setAnim("sit");
@@ -727,14 +790,14 @@ Scope {
 
         if (pet.landUntil > 0 && now >= pet.landUntil) {
             pet.landUntil = 0;
-            if (pet.isAvailable)
+            if (pet.isAvailable && !pet.walkTargetActive && pet.targetTreatId < 0 && pet.chaseTargetId < 0)
                 pet.setAnim(catalog.pickIdleAnim());
         }
 
         if (now >= pet.nextDecisionAt)
             decideBehavior(pet, now);
 
-        if (interactionsEnabled && pet.isAvailable && pet.currentAnim === "flat" && now >= pet.napParticleAt) {
+        if (interactionsEnabled && pet.isAvailable && pet.targetTreatId < 0 && pet.currentAnim === "flat" && now >= pet.napParticleAt) {
             pet.napParticleAt = now + 2600 + Math.random() * 2400;
             if (Math.random() < 0.35)
                 spawnParticle("bedtime", "secondary", pet.x + petSize * 0.55, pet.y + petSize * 0.25);
@@ -763,15 +826,36 @@ Scope {
             if (!t) {
                 pet.targetTreatId = -1;
             } else {
-                const offset = (pet.x + petSize / 2 <= t.worldX ? -1 : 1) * petSize * 0.36;
-                const goalX = t.worldX + offset - petSize / 2;
-                if (Math.abs(goalX - pet.x) < 12 && t.onGround) {
+                let firstPet = null;
+                let slot = 0;
+                for (let j = 0; j < pets.length; j++) {
+                    const other = pets[j];
+                    const onTreat = other.targetTreatId === t.treatId || other.eatingTreatId === t.treatId;
+                    if (!onTreat)
+                        continue;
+                    if (!firstPet)
+                        firstPet = other;
+                    if (other.petId === pet.petId)
+                        break;
+                    slot++;
+                }
+                const baseSide = firstPet && (firstPet.x + petSize / 2 > t.worldX) ? 1 : -1;
+                const side = (slot % 2 === 0) ? baseSide : -baseSide;
+                const tier = Math.floor(slot / 2);
+                const rawGoalX = t.worldX + side * petSize * (0.38 + tier * 0.55) - petSize / 2;
+                const tScr = topology.screenAt(t.worldX, t.worldY, scope) ?? scr;
+                const goalX = Math.max(topology.minX(tScr), Math.min(topology.maxX(tScr, petSize), rawGoalX));
+                if (Math.abs(goalX - pet.x) < 12) {
                     pet.vx = 0;
                     pet.walkTargetActive = false;
-                    pet.eatingTreatId = t.treatId;
                     pet.facingRight = t.worldX >= pet.x + petSize / 2;
-                    pet.treatParticleAt = now + 400;
-                    pet.setAnim(t.anim);
+                    if (t.onGround) {
+                        pet.eatingTreatId = t.treatId;
+                        pet.treatParticleAt = now + 400;
+                        pet.setAnim(t.anim);
+                    } else {
+                        pet.setAnim("happy");
+                    }
                     return;
                 }
                 pet.walkTarget = goalX;
@@ -842,6 +926,7 @@ Scope {
             root.tickTreats(dt, timeScale, now);
             for (let i = 0; i < root.pets.length; i++)
                 root.tickPet(root.pets[i], dt, timeScale, now);
+            root.resolvePetSeparation(timeScale);
             root.tickSocial(now);
             root.tickParticles(dt, timeScale);
         }
