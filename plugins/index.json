@@ -137,6 +137,10 @@
             "id": "evergreenpro/dashplus",
             "repo": "https://github.com/deeadly137/caelestia-plugins.git",
             "path": "plugins/Evergreenpro-dashplus"
+        },
+        {
+            "id": "spanishsyntax/pathpicker",
+            "repo": "https://github.com/SpanishSyntax/caelestia-pathpicker.git"
         }
     ]
 }
